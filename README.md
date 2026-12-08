@@ -4,7 +4,7 @@ Odisha Prep is a mock-test platform for Odisha Police, OSSC, and OSSSC exam prep
 
 ## Current stage
 
-The app currently includes a local student preview with chapter-wise Reasoning and English practice, answer review, timers, dark mode, and English/Odia interface labels. The English preview has six 300-question chapters (chapters 1–4, 6 and 7). The question bank and diagram images are staged privately under `private-data/` and are excluded from Git.
+The app currently includes a local student preview with chapter-wise Reasoning, English, Math, and Odia practice, answer review, editable timers, dark mode, and English/Odia interface labels. The Odia preview has three 300-question chapters (900 questions total). Its private bank and source documents are excluded from Git.
 
 Student registration and login, database-backed sessions, administrator MFA, a monitored text-only support inbox, and admin pack-access controls are now implemented. Test APIs require a signed-in administrator or a student with an active pack grant. Practice and grading APIs still return `503` in production because question banks and attempt persistence have not yet been moved to the production database. Do not deploy this preview for students.
 
@@ -55,6 +55,14 @@ npm run db:seed:reasoning
 ## Stage the supplied English chapters
 
 The English importer reads the supplied chapter PDFs (1, 2, 3, 4, 6 and 7) from `D:\ENGLISH OUSSSC`, checks that each 300-question chapter has four options, matches all answers to both the key and detailed explanation, and rejects duplicate multiple-choice items. It stages PDF explanations and target phrases for answer review. Source question text and images remain local and are not pushed to a public repository.
+
+The Odia importer reads the three supplied editable Word chapters from a local source directory. It checks for 300 questions per chapter, A–D options, detailed answer keys, and agreement with any compact answer index. Keep the generated bank private; it is not committed to Git.
+
+```powershell
+python tools/extract_odia_questions.py --source-dir "D:\KAUSHUK MOHANTY MATH APTITUDE"
+```
+
+To stage the extracted Odia bank in the database, configure `DATABASE_URL`, apply the Prisma migration, then run `npm run db:seed:odia`. The importer creates draft tests so an administrator can review and publish them. The local Odia practice preview shows answer colors and the source explanation after submission.
 
 ```powershell
 python tools/extract_english_questions.py

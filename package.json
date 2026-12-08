@@ -13,6 +13,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed:reasoning": "tsx tools/seed_reasoning_import.ts",
     "db:seed:english": "tsx tools/seed_english_import.ts",
+    "db:seed:odia": "tsx tools/seed_odia_import.ts",
     "db:create-admin": "tsx tools/create_admin.ts",
     "db:studio": "prisma studio"
   },

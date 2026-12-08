@@ -148,6 +148,7 @@ export default function MathPage() {
           <a href="/reasoning"><span>⌂</span>Overview</a>
           <a href="/reasoning"><span>▦</span>Reasoning</a>
           <a href="/english"><span>Ab</span>English</a>
+          <a href="/odia"><span>ଓ</span>Odia</a>
           <a className="active" href="/math"><span>∑</span>Math</a>
           <a href="/support"><span>✉</span>Support</a>
           <a href="/login"><span>↪</span>Sign in</a>

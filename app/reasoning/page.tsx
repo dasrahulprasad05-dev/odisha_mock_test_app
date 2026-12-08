@@ -195,6 +195,7 @@ export default function ReasoningPage() {
           <a className="reasoning-nav-item" href="/"><span>⌂</span>Overview</a>
           <a className="reasoning-nav-item selected" href="/reasoning"><span>▦</span>Reasoning</a>
           <a className="reasoning-nav-item" href="/english"><span>Ab</span>English</a>
+          <a className="reasoning-nav-item" href="/odia"><span>ଓ</span>Odia</a>
           <a className="reasoning-nav-item" href="/math"><span>∑</span>Math</a>
           <a className="reasoning-nav-item" href="/support"><span>✉</span>Support</a>
           <a className="reasoning-nav-item" href="/login"><span>↪</span>Sign in</a>
