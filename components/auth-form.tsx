@@ -54,9 +54,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete={mode === "register" ? "new-password" : "current-password"}
-            minLength={mode === "register" ? 12 : 1}
+            minLength={mode === "register" ? 6 : 1}
             maxLength={128}
-            placeholder={mode === "register" ? "At least 12 characters" : "Enter your password"}
+            placeholder={mode === "register" ? "At least 6 characters" : "Enter your password"}
             required
           />
           <button
@@ -70,7 +70,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
         {mode === "register" && (
           <small style={{ color: "var(--ink-soft)", fontWeight: 400 }}>
-            Use at least 12 characters. Avoid a password you use elsewhere.
+            Use at least 6 characters that are easy for you to remember.
           </small>
         )}
       </label>

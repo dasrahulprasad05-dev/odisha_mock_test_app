@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-const Form = z.object({ displayName: z.string().trim().min(2).max(80), email: z.string().trim().email().max(254), password: z.string().min(12).max(128) });
+const Form = z.object({ displayName: z.string().trim().min(2).max(80), email: z.string().trim().email().max(254), password: z.string().min(6).max(128) });
 
 export async function POST(request: NextRequest) {
   if (!apiOriginIsSame(request)) return NextResponse.json({ error: "Request could not be verified." }, { status: 403 });
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     const parsed = Form.safeParse(raw);
     if (!parsed.success) {
       await recordThrottleFailure(failThrottle, 12, 30 * 60_000, 30 * 60_000);
-      return NextResponse.json({ error: "Enter your name, a valid email, and a password of at least 12 characters." }, { status: 400 });
+      return NextResponse.json({ error: "Enter your name, a valid email, and a password of at least 6 characters." }, { status: 400 });
     }
     const email = parsed.data.email.toLowerCase();
     const user = await prisma.user.create({ data: { displayName: parsed.data.displayName.trim(), email, passwordHash: await hashPassword(parsed.data.password), role: "STUDENT" }, select: { id: true } });
