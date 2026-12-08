@@ -146,11 +146,28 @@ export default function SitePreferences() {
   }
 
   return (
-    <div className="site-preferences" aria-label="Site display preferences">
-      <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
-        {theme === "dark" ? "☀" : "☾"}<span>{theme === "dark" ? "Light" : "Dark"}</span>
+    <div className="site-preferences" aria-label="Site display preferences" data-no-translate>
+      <button
+        type="button"
+        className={`theme-toggle ${theme === "dark" ? "is-dark" : ""}`}
+        onClick={toggleTheme}
+        aria-pressed={theme === "dark"}
+        aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+        title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      >
+        <span className="theme-toggle-track" aria-hidden="true">
+          <span className="theme-toggle-thumb">{theme === "dark" ? "☾" : "☀"}</span>
+        </span>
+        <span className="theme-toggle-label">{theme === "dark" ? "Dark" : "Light"}</span>
       </button>
-      <button type="button" onClick={toggleLanguage} aria-label={language === "or" ? "Switch site language to English" : "Switch site language to Odia"} title={language === "or" ? "English" : "ଓଡ଼ିଆ"}>
+      <button
+        type="button"
+        className={`lang-toggle ${language === "or" ? "is-odia" : ""}`}
+        onClick={toggleLanguage}
+        aria-pressed={language === "or"}
+        aria-label={language === "or" ? "Switch site language to English" : "Switch site language to Odia"}
+        title={language === "or" ? "Switch to English" : "ଓଡ଼ିଆରେ ଦେଖନ୍ତୁ"}
+      >
         {language === "or" ? "EN" : "ଓଡ଼ିଆ"}
       </button>
     </div>

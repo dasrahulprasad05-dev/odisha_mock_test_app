@@ -83,10 +83,13 @@ function defaultSecondsForMode(mode: Mode) {
   return mode === "expected" ? 2100 : mode === "chapter" ? 3600 : 4500;
 }
 
+let cachedReasoningCatalog: { chapters: Chapter[]; modes: { fullAvailable: boolean; expectedAvailable: boolean } } | null = null;
+let cachedReasoningHistory: { attempts: SavedAttempt[]; inProgress: ActiveAttemptRow[] } | null = null;
+
 export default function ReasoningPage() {
   const { user, loaded: sessionLoaded, signOut } = useSession();
-  const [chapters, setChapters] = useState<Chapter[]>([]);
-  const [modesAvailable, setModesAvailable] = useState({ fullAvailable: false, expectedAvailable: false });
+  const [chapters, setChapters] = useState<Chapter[]>(() => cachedReasoningCatalog?.chapters ?? []);
+  const [modesAvailable, setModesAvailable] = useState(() => cachedReasoningCatalog?.modes ?? { fullAvailable: false, expectedAvailable: false });
   const [activeTab, setActiveTab] = useState<Mode>("chapter");
   const [query, setQuery] = useState("");
   const [activeQuestion, setActiveQuestion] = useState(0);
@@ -95,11 +98,11 @@ export default function ReasoningPage() {
   const [marked, setMarked] = useState<string[]>([]);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
-  const [history, setHistory] = useState<SavedAttempt[]>([]);
-  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>([]);
+  const [history, setHistory] = useState<SavedAttempt[]>(() => cachedReasoningHistory?.attempts ?? []);
+  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>(() => cachedReasoningHistory?.inProgress ?? []);
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const [confirmSubmit, setConfirmSubmit] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => cachedReasoningCatalog === null);
   const [working, setWorking] = useState(false);
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [notice, setNotice] = useState("");
@@ -133,6 +136,10 @@ export default function ReasoningPage() {
           chapters: Chapter[];
           modes?: { fullAvailable: boolean; expectedAvailable: boolean };
         };
+        cachedReasoningCatalog = {
+          chapters: data.chapters,
+          modes: data.modes ?? { fullAvailable: false, expectedAvailable: false },
+        };
         if (!cancelled) {
           setChapters(data.chapters);
           if (data.modes) setModesAvailable(data.modes);
@@ -155,6 +162,12 @@ export default function ReasoningPage() {
     fetch("/api/attempts/recent?subject=Reasoning", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { attempts?: SavedAttempt[]; inProgress?: ActiveAttemptRow[] } | null) => {
+        if (data) {
+          cachedReasoningHistory = {
+            attempts: data.attempts ?? [],
+            inProgress: data.inProgress ?? [],
+          };
+        }
         if (!cancelled && data) {
           setHistory(data.attempts ?? []);
           setInProgress(data.inProgress ?? []);

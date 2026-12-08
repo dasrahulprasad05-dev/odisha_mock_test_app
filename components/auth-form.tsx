@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { clearSessionCache } from "@/components/use-session";
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [notice, setNotice] = useState("");
@@ -27,6 +28,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         data = {};
       }
       if (!response.ok) throw new Error(data.error ?? `Request failed (HTTP ${response.status}). Check server settings.`);
+      clearSessionCache();
       window.location.assign(data.redirectTo ?? "/");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "This request could not be completed.");

@@ -15,16 +15,29 @@ export type SessionUser = {
   };
 };
 
+let cachedUser: SessionUser | null | undefined = undefined;
+let lastFetchedAt = 0;
+
+export function clearSessionCache() {
+  cachedUser = undefined;
+  lastFetchedAt = 0;
+}
+
 export function useSession() {
   const router = useRouter();
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(() => (cachedUser !== undefined ? cachedUser : null));
+  const [loaded, setLoaded] = useState(() => cachedUser !== undefined);
 
   useEffect(() => {
+    const fresh = cachedUser !== undefined && Date.now() - lastFetchedAt < 30_000;
+    if (fresh) return;
+
     let cancelled = false;
     fetch("/api/auth/session", { cache: "no-store" })
       .then((response) => response.json())
       .then((data: { user: SessionUser | null }) => {
+        cachedUser = data.user;
+        lastFetchedAt = Date.now();
         if (!cancelled) {
           setUser(data.user);
           setLoaded(true);
@@ -40,6 +53,7 @@ export function useSession() {
 
   const signOut = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    clearSessionCache();
     setUser(null);
     router.push("/login");
   }, [router]);

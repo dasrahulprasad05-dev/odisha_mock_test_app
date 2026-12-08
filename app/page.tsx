@@ -30,10 +30,12 @@ const SUBJECTS = [
   { href: "/odia", badge: "ଓ", name: "Odia", count: "900 Qs · 3 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ଓ ବିଶେଷ୍ୟ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
 ];
 
+let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
+
 export default function OverviewPage() {
   const { user, loaded, signOut } = useSession();
-  const [attempts, setAttempts] = useState<AttemptRow[]>([]);
-  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>([]);
+  const [attempts, setAttempts] = useState<AttemptRow[]>(() => cachedOverview?.attempts ?? []);
+  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>(() => cachedOverview?.inProgress ?? []);
 
   useEffect(() => {
     if (!user) return;
@@ -41,6 +43,12 @@ export default function OverviewPage() {
     fetch("/api/attempts/recent?limit=8", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { attempts?: AttemptRow[]; inProgress?: ActiveAttemptRow[] } | null) => {
+        if (data) {
+          cachedOverview = {
+            attempts: data.attempts ?? [],
+            inProgress: data.inProgress ?? [],
+          };
+        }
         if (!cancelled && data) {
           setAttempts(data.attempts ?? []);
           setInProgress(data.inProgress ?? []);

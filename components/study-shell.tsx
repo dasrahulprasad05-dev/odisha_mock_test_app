@@ -33,6 +33,7 @@ export default function StudyShell({
   children: React.ReactNode;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pendingNav, setPendingNav] = useState<NavSection | null>(null);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -42,6 +43,8 @@ export default function StudyShell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
+
+  const currentNav = pendingNav ?? active;
 
   const initial = user ? user.displayName.slice(0, 1).toUpperCase() : "G";
   const subtitle = !user
@@ -66,11 +69,16 @@ export default function StudyShell({
         ? "PACK ACTIVE"
         : "PACK INACTIVE";
 
+  const handleNavClick = (target: NavSection) => {
+    setPendingNav(target);
+    setDrawerOpen(false);
+  };
+
   return (
     <div className={`app-shell ${drawerOpen ? "drawer-open" : ""}`}>
       <div className="app-drawer-backdrop" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
       <aside className="app-sidebar">
-        <Link className="app-brand" href="/" onClick={() => setDrawerOpen(false)}>
+        <Link className="app-brand" href="/" prefetch onClick={() => handleNavClick("overview")}>
           <span className="app-brand-icon">o</span>
           <span className="app-brand-text">
             <span className="app-brand-title">
@@ -82,35 +90,35 @@ export default function StudyShell({
 
         <div className="app-nav-label">STUDY SPACE</div>
         <nav className="app-nav" aria-label="Study navigation">
-          <Link className={`app-nav-link ${active === "overview" ? "active" : ""}`} href="/" onClick={() => setDrawerOpen(false)}>
+          <Link className={`app-nav-link ${currentNav === "overview" ? "active" : ""}`} href="/" prefetch onClick={() => handleNavClick("overview")}>
             <span className="app-nav-icon">⌂</span>Overview
           </Link>
-          <Link className={`app-nav-link ${active === "reasoning" ? "active" : ""}`} href="/reasoning" onClick={() => setDrawerOpen(false)}>
+          <Link className={`app-nav-link ${currentNav === "reasoning" ? "active" : ""}`} href="/reasoning" prefetch onClick={() => handleNavClick("reasoning")}>
             <span className="app-nav-icon">▦</span>Reasoning
           </Link>
-          <Link className={`app-nav-link ${active === "english" ? "active" : ""}`} href="/english" onClick={() => setDrawerOpen(false)}>
+          <Link className={`app-nav-link ${currentNav === "english" ? "active" : ""}`} href="/english" prefetch onClick={() => handleNavClick("english")}>
             <span className="app-nav-icon">Ab</span>English
           </Link>
-          <Link className={`app-nav-link ${active === "odia" ? "active" : ""}`} href="/odia" onClick={() => setDrawerOpen(false)}>
+          <Link className={`app-nav-link ${currentNav === "odia" ? "active" : ""}`} href="/odia" prefetch onClick={() => handleNavClick("odia")}>
             <span className="app-nav-icon">ଓ</span>Odia
           </Link>
-          <Link className={`app-nav-link ${active === "math" ? "active" : ""}`} href="/math" onClick={() => setDrawerOpen(false)}>
+          <Link className={`app-nav-link ${currentNav === "math" ? "active" : ""}`} href="/math" prefetch onClick={() => handleNavClick("math")}>
             <span className="app-nav-icon">∑</span>Math
           </Link>
-          <Link className={`app-nav-link ${active === "support" ? "active" : ""}`} href="/support" onClick={() => setDrawerOpen(false)}>
+          <Link className={`app-nav-link ${currentNav === "support" ? "active" : ""}`} href="/support" prefetch onClick={() => handleNavClick("support")}>
             <span className="app-nav-icon">✉</span>Support
           </Link>
           {user?.role === "ADMIN" && (
-            <Link className={`app-nav-link ${active === "admin" ? "active" : ""}`} href="/admin" onClick={() => setDrawerOpen(false)}>
+            <Link className={`app-nav-link ${currentNav === "admin" ? "active" : ""}`} href="/admin" prefetch onClick={() => handleNavClick("admin")}>
               <span className="app-nav-icon">♧</span>Admin
             </Link>
           )}
           {!user && (
             <>
-              <Link className="app-nav-link" href="/login" onClick={() => setDrawerOpen(false)}>
+              <Link className="app-nav-link" href="/login" prefetch onClick={() => setDrawerOpen(false)}>
                 <span className="app-nav-icon">↪</span>Sign in
               </Link>
-              <Link className="app-nav-link" href="/register" onClick={() => setDrawerOpen(false)}>
+              <Link className="app-nav-link" href="/register" prefetch onClick={() => setDrawerOpen(false)}>
                 <span className="app-nav-icon">＋</span>Register
               </Link>
             </>
@@ -131,7 +139,7 @@ export default function StudyShell({
 
         <div className="app-profile">
           <span className="app-avatar">{initial}</span>
-          <div className="app-profile-meta">
+          <div className="app-profile-meta" data-no-translate>
             <b>{user ? user.displayName : "Guest visitor"}</b>
             <small>{subtitle}</small>
           </div>
@@ -151,8 +159,8 @@ export default function StudyShell({
               ☰
             </button>
             <div className="app-breadcrumb">
-              <span>Odisha Prep</span>
-              <span>/</span>
+              <span className="breadcrumb-root">Odisha Prep</span>
+              <span className="breadcrumb-sep">/</span>
               <b>{breadcrumb}</b>
             </div>
           </div>

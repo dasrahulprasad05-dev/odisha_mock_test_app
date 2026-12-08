@@ -106,17 +106,20 @@ function clock(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+const catalogCache = new Map<string, ChapterMeta[]>();
+const historyCache = new Map<string, { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] }>();
+
 export default function ChapterPracticeRoom({ config }: { config: ChapterSubjectConfig }) {
   const { user, loaded: sessionLoaded, signOut } = useSession();
-  const [chapters, setChapters] = useState<ChapterMeta[]>([]);
+  const [chapters, setChapters] = useState<ChapterMeta[]>(() => catalogCache.get(config.subject) ?? []);
   const [pack, setPack] = useState<TestPack | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [history, setHistory] = useState<AttemptRow[]>([]);
-  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>([]);
+  const [history, setHistory] = useState<AttemptRow[]>(() => historyCache.get(config.subject)?.attempts ?? []);
+  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>(() => historyCache.get(config.subject)?.inProgress ?? []);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [questionIndex, setQuestionIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !catalogCache.has(config.subject));
   const [working, setWorking] = useState(false);
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -150,6 +153,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       .then(async (response) => {
         if (!response.ok) throw new Error(`The ${config.subject} question library could not be loaded.`);
         const data = (await response.json()) as { chapters: ChapterMeta[] };
+        catalogCache.set(config.subject, data.chapters);
         if (!cancelled) setChapters(data.chapters);
       })
       .catch(() => {
@@ -169,6 +173,12 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     fetch(`/api/attempts/recent?subject=${encodeURIComponent(config.subject)}`, { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { attempts?: AttemptRow[]; inProgress?: ActiveAttemptRow[] } | null) => {
+        if (data) {
+          historyCache.set(config.subject, {
+            attempts: data.attempts ?? [],
+            inProgress: data.inProgress ?? [],
+          });
+        }
         if (!cancelled && data) {
           setHistory(data.attempts ?? []);
           setInProgress(data.inProgress ?? []);
