@@ -4,15 +4,17 @@ import AuthForm from "@/components/auth-form";
 export default function RegisterPage() {
   return (
     <main className="account-page">
-      <Link className="english-brand account-brand" href="/">
-        <span className="english-brand-icon">o</span>
-        <span>
-          odisha<span>prep</span>
-          <small>STUDY WITH PURPOSE</small>
+      <Link className="app-brand" href="/" style={{ marginBottom: 18 }}>
+        <span className="app-brand-icon">o</span>
+        <span className="app-brand-text">
+          <span className="app-brand-title">
+            odisha<span>prep</span>
+          </span>
+          <span className="app-brand-sub">STUDY WITH PURPOSE</span>
         </span>
       </Link>
       <section className="account-card">
-        <div className="english-kicker">START PRACTICING</div>
+        <div className="kicker">START PRACTICING</div>
         <h1>Create your student account</h1>
         <p>Sign up to save your test attempts and contact the Odisha Prep administrator through Support.</p>
         <AuthForm mode="register" />

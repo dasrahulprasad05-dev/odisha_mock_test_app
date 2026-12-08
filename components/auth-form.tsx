@@ -5,26 +5,92 @@ import { FormEvent, useState } from "react";
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
     setWorking(true);
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
     try {
-      const response = await fetch(`/api/auth/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values), cache: "no-store" });
-      const data = await response.json() as { error?: string; redirectTo?: string };
+      const response = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+        cache: "no-store",
+      });
+      const data = (await response.json()) as { error?: string; redirectTo?: string };
       if (!response.ok) throw new Error(data.error ?? "This request could not be completed.");
-      window.location.assign(data.redirectTo ?? "/reasoning");
+      window.location.assign(data.redirectTo ?? "/");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "This request could not be completed.");
-    } finally { setWorking(false); }
+    } finally {
+      setWorking(false);
+    }
   }
-  return <form className="account-form" onSubmit={submit}>
-    {mode === "register" && <label>Display name<input name="displayName" autoComplete="name" minLength={2} maxLength={80} required /></label>}
-    <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-    <label>Password<input name="password" type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={mode === "register" ? 12 : 1} maxLength={128} required />{mode === "register" && <small>Use at least 12 characters. Avoid a password you use elsewhere.</small>}</label>
-    {mode === "login" && <label>Administrator verification code <span className="account-optional">admins only</span><input name="totpCode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="6-digit code" /></label>}
-    {notice && <div className="account-notice" role="alert">{notice}</div>}
-    <button className="english-primary account-submit" disabled={working}>{working ? "Please wait…" : mode === "login" ? "Sign in" : "Create student account"}<span>↗</span></button>
-  </form>;
+
+  return (
+    <form className="account-form" onSubmit={submit}>
+      {mode === "register" && (
+        <label>
+          Display name
+          <input name="displayName" autoComplete="name" minLength={2} maxLength={80} placeholder="Your name" required />
+        </label>
+      )}
+      <label>
+        Email
+        <input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" required />
+      </label>
+      <label>
+        Password
+        <div className="account-input-row">
+          <input
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete={mode === "register" ? "new-password" : "current-password"}
+            minLength={mode === "register" ? 12 : 1}
+            maxLength={128}
+            placeholder={mode === "register" ? "At least 12 characters" : "Enter your password"}
+            required
+          />
+          <button
+            type="button"
+            className="account-toggle-pw"
+            onClick={() => setShowPassword((value) => !value)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+        {mode === "register" && (
+          <small style={{ color: "var(--ink-soft)", fontWeight: 400 }}>
+            Use at least 12 characters. Avoid a password you use elsewhere.
+          </small>
+        )}
+      </label>
+      {mode === "login" && (
+        <label>
+          <span>
+            Administrator verification code <span style={{ color: "var(--ink-soft)", fontWeight: 400 }}>(admins only)</span>
+          </span>
+          <input
+            name="totpCode"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            placeholder="6-digit authenticator code"
+          />
+        </label>
+      )}
+      {notice && (
+        <div className="app-notice is-alert" role="alert" style={{ marginBottom: 0 }}>
+          <span>{notice}</span>
+        </div>
+      )}
+      <button className="btn btn-primary" disabled={working} style={{ width: "100%", minHeight: 44 }}>
+        {working ? "Please wait…" : mode === "login" ? "Sign in ↗" : "Create student account ↗"}
+      </button>
+    </form>
+  );
 }

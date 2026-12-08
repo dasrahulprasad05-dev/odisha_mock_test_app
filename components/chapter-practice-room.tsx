@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import SitePreferences from "@/components/site-preferences";
-import StudySidebar, { type NavSection } from "@/components/study-sidebar";
+import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
+import StudyShell, { type NavSection } from "@/components/study-shell";
 import TimerSetupDialog from "@/components/timer-setup-dialog";
 import { useSession } from "@/components/use-session";
 
@@ -29,7 +29,6 @@ type TestPack = {
   title: string;
   durationMinutes: number;
   secondsLeft: number;
-  resumed?: boolean;
   savedAnswers?: Record<string, string>;
   questions: Question[];
 };
@@ -119,6 +118,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
+  const [savingAnswer, setSavingAnswer] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [notice, setNotice] = useState("");
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
@@ -140,7 +140,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       setHistory(data.attempts ?? []);
       setInProgress(data.inProgress ?? []);
     } catch {
-      /* Ignore transient network errors */
+      /* Ignore transient errors */
     }
   }, [config.subject]);
 
@@ -257,15 +257,47 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     return () => window.clearInterval(timer);
   }, [pack, result, submitTest]);
 
-  function selectOption(questionId: string, label: string) {
-    if (!pack || result) return;
-    setAnswers((previous) => ({ ...previous, [questionId]: label }));
-    void fetch("/api/attempts/answer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ attemptId: pack.attemptId, questionId, label }),
-    }).catch(() => undefined);
-  }
+  const selectOption = useCallback(
+    (questionId: string, label: string) => {
+      if (!pack || result) return;
+      setAnswers((previous) => ({ ...previous, [questionId]: label }));
+      setSavingAnswer(true);
+      void fetch("/api/attempts/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attemptId: pack.attemptId, questionId, label }),
+      })
+        .catch(() => undefined)
+        .finally(() => setSavingAnswer(false));
+    },
+    [pack, result],
+  );
+
+  const current = pack?.questions[questionIndex];
+  const totalQuestions = pack?.questions.length ?? 0;
+
+  useEffect(() => {
+    if (!pack || result || confirmSubmit) return;
+    const onKey = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setQuestionIndex((value) => Math.max(0, value - 1));
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1));
+      } else if (current) {
+        const keyMap: Record<string, string> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
+        const mapped = keyMap[event.key.toLowerCase()];
+        if (mapped && current.options.some((o) => o.label === mapped)) {
+          selectOption(current.id, mapped);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmSubmit, current, pack, result, selectOption, totalQuestions]);
 
   function handleChapterClick(chapterNo: number) {
     if (working) return;
@@ -280,8 +312,6 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     setTimerChapter(chapterNo);
   }
 
-  const current = pack?.questions[questionIndex];
-  const totalQuestions = pack?.questions.length ?? 0;
   const visibleChapters = useMemo(
     () => chapters.filter((chapter) => !search || chapter.chapter.toLowerCase().includes(search.toLowerCase())),
     [chapters, search],
@@ -305,486 +335,444 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const cardClass = config.isOdiaText ? "odia-question-card" : "";
-  const reviewCardClass = config.isOdiaText ? "odia-review-card" : "";
+  const odiaClass = config.isOdiaText ? "odia-text" : "";
 
   return (
-    <main className="english-shell">
-      <StudySidebar
-        active={config.nav}
-        user={user}
-        noteTitle={config.sidebarNoteTitle}
-        noteBody={config.sidebarNoteBody}
-        noteHref="#english-chapters"
-        noteLabel="Choose a chapter ↗"
-      />
-
-      <section className="english-main">
-        <header className="english-topbar">
-          <div>
-            You are here <span>/</span> <b>{result ? "Results" : pack ? `${config.subject} test` : config.subject}</b>
-          </div>
-          <div className="english-topbar-tools">
-            {user && (
-              <span className="english-preview">
-                ● &nbsp;{user.role === "ADMIN" ? "ADMIN" : user.pack.active ? "PACK ACTIVE" : "PACK INACTIVE"}
-              </span>
-            )}
-            <SitePreferences />
-            {user ? (
-              <button className="english-secondary" onClick={() => void signOut()}>
-                Sign out
-              </button>
-            ) : (
-              sessionLoaded && (
-                <Link className="english-secondary" href="/login">
-                  Sign in
-                </Link>
-              )
-            )}
-          </div>
-        </header>
-
-        <div className="english-content">
-          {notice && (
-            <div className="english-notice" role="status">
-              {notice}
-              <button aria-label="Dismiss" onClick={() => setNotice("")}>
-                ×
-              </button>
-            </div>
-          )}
-
-          {sessionLoaded && !user && !pack && (
-            <div className="english-draft-banner">
-              <b>SIGN IN REQUIRED</b>
-              <span>
-                Create a student account or sign in to start tests and save your attempts.{" "}
-                <Link href="/login">Sign in</Link> · <Link href="/register">Register</Link>
-              </span>
-            </div>
-          )}
-
-          {sessionLoaded && user?.role === "STUDENT" && !user.pack.active && !pack && (
-            <div className="english-draft-banner">
-              <b>PACK ACTIVATION NEEDED</b>
-              <span>
-                Your account is signed in, but your test pack is not active yet. Message the admin in{" "}
-                <Link href="/support">Support</Link> with your payer name and transaction reference.
-              </span>
-            </div>
-          )}
-
-          {result && pack ? (
-            <section className="english-result">
-              <button className="english-back" onClick={exitTest}>
-                ← Back to {config.subject} chapters
-              </button>
-              <div className="english-result-hero">
-                <div>
-                  <div className="english-kicker">TEST COMPLETE · {pack.title.toUpperCase()}</div>
-                  <h1>
-                    Review your
-                    <br />
-                    <em>{config.subject} practice.</em>
-                  </h1>
-                  <p>Your answers are checked and saved to your account. Green is correct; your wrong choice is red.</p>
-                </div>
-                <div className="english-score">
-                  <b>
-                    {result.scorePercent}
-                    <small>%</small>
-                  </b>
-                  <span>YOUR SCORE</span>
-                </div>
-              </div>
-              <div className="english-result-stats">
-                <article>
-                  <small>Correct</small>
-                  <b>
-                    {result.correctCount}
-                    <i> / {result.total}</i>
-                  </b>
-                </article>
-                <article>
-                  <small>Wrong</small>
-                  <b className="wrong-number">{result.incorrectCount}</b>
-                </article>
-                <article>
-                  <small>Unanswered</small>
-                  <b>{result.unansweredCount}</b>
-                </article>
-                <article>
-                  <small>Progress saved</small>
-                  <b>In your account</b>
-                </article>
-              </div>
-              <div className="english-review-heading">
-                <div>
-                  <div className="english-kicker">ANSWER REVIEW</div>
-                  <h2>Question-by-question review</h2>
-                </div>
-                <button className="english-secondary" onClick={() => setTimerChapter(pack.chapterNo)}>
-                  Try chapter again ↻
-                </button>
-              </div>
-              <div className="english-review-filters" role="group" aria-label="Filter answers">
-                {(["all", "wrong", "empty"] as const).map((filter) => (
-                  <button key={filter} className={reviewFilter === filter ? "active" : ""} onClick={() => setReviewFilter(filter)}>
-                    {filter === "all"
-                      ? `All ${result.total}`
-                      : filter === "wrong"
-                        ? `Wrong ${result.incorrectCount}`
-                        : `Unanswered ${result.unansweredCount}`}
-                  </button>
-                ))}
-              </div>
-              <div className="english-review-list">
-                {visibleReview.map((question) => (
-                  <article className={`english-review-card ${reviewCardClass}`} key={question.id}>
-                    <div className="english-review-top">
-                      <span>QUESTION {String(question.position).padStart(3, "0")}</span>
-                      <b className={question.correct ? "review-good" : question.selected ? "review-bad" : "review-none"}>
-                        {question.correct ? "Correct" : question.selected ? "Incorrect" : "Unanswered"}
-                      </b>
-                    </div>
-                    <h3>{promptWithFocus(question.prompt, question.focusWord)}</h3>
-                    <div className="english-review-options">
-                      {question.options.map((option) => (
-                        <div
-                          key={option.label}
-                          className={`english-review-option ${option.label === question.correctAnswer ? "is-correct" : ""} ${question.selected === option.label && !question.correct ? "is-wrong" : ""}`}
-                        >
-                          <b>{option.label}</b>
-                          <span>{option.text}</span>
-                          {option.label === question.correctAnswer && <i>Correct answer</i>}
-                          {question.selected === option.label && !question.correct && <i>Your answer</i>}
-                        </div>
-                      ))}
-                    </div>
-                    {question.clue && (
-                      <div className="pdf-clue">
-                        <span>{config.clueHeading}</span>
-                        <p>{question.clue}</p>
-                      </div>
-                    )}
-                  </article>
-                ))}
-                {!visibleReview.length && <div className="english-no-review">There are no questions in this group.</div>}
-              </div>
-              <button className="english-primary english-return" onClick={exitTest}>
-                Return to {config.subject} chapters <span>↗</span>
-              </button>
-            </section>
-          ) : pack && current ? (
-            <section className="english-test">
-              <div className="english-test-top">
-                <div>
-                  <button className="english-back" onClick={() => setConfirmSubmit(true)}>
-                    ← Exit test
-                  </button>
-                  <h1>{pack.title}</h1>
-                  <p>
-                    {totalQuestions} questions <span>·</span> {Math.ceil(pack.durationMinutes)} minutes <span>·</span> Autosave active
-                  </p>
-                </div>
-                <div className={`english-timer ${secondsLeft < 300 ? "time-low" : ""}`}>
-                  <small>TIME LEFT</small>
-                  <b>{clock(secondsLeft)}</b>
-                </div>
-              </div>
-              <div className="english-time-track">
-                <i style={{ width: `${Math.max(0, (secondsLeft / (pack.durationMinutes * 60)) * 100)}%` }} />
-              </div>
-              <div className="english-test-layout">
-                <article className={`english-question-card ${cardClass}`}>
-                  <div className="english-question-meta">
-                    <b>QUESTION {String(questionIndex + 1).padStart(3, "0")}</b>
-                    <span>{answers[current.id] ? "ANSWER SELECTED" : "NOT ANSWERED"}</span>
-                  </div>
-                  <h2>{promptWithFocus(current.prompt, current.focusWord)}</h2>
-                  <div className="english-choice-list">
-                    {current.options.map((option) => (
-                      <button
-                        key={option.label}
-                        className={`english-choice ${answers[current.id] === option.label ? "chosen" : ""}`}
-                        onClick={() => selectOption(current.id, option.label)}
-                        aria-pressed={answers[current.id] === option.label}
-                      >
-                        <b>{option.label}</b>
-                        <span>{option.text}</span>
-                        <i>{answers[current.id] === option.label ? "✓" : ""}</i>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="english-test-actions">
-                    <span>
-                      {Object.keys(answers).length} of {totalQuestions} answered
-                    </span>
-                    <div>
-                      <button
-                        className="english-secondary"
-                        disabled={questionIndex === 0}
-                        onClick={() => setQuestionIndex((value) => Math.max(0, value - 1))}
-                      >
-                        ← Previous
-                      </button>
-                      <button
-                        className="english-primary"
-                        onClick={() =>
-                          questionIndex === totalQuestions - 1
-                            ? setConfirmSubmit(true)
-                            : setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1))
-                        }
-                      >
-                        {questionIndex === totalQuestions - 1 ? "Finish test" : "Next question"} <span>→</span>
-                      </button>
-                    </div>
-                  </div>
-                </article>
-                <aside className="english-question-map">
-                  <div className="english-map-head">
-                    <div>
-                      <b>Question map</b>
-                      <small>Choose any question</small>
-                    </div>
-                    <button onClick={() => setConfirmSubmit(true)}>Submit</button>
-                  </div>
-                  <div className="english-map-legend">
-                    <span>
-                      <i className="map-picked" /> Answered
-                    </span>
-                    <span>
-                      <i /> Unanswered
-                    </span>
-                  </div>
-                  <div className="english-map-grid">
-                    {pack.questions.map((question, index) => (
-                      <button
-                        key={question.id}
-                        className={`${questionIndex === index ? "current" : ""} ${answers[question.id] ? "picked" : ""}`}
-                        onClick={() => setQuestionIndex(index)}
-                        aria-label={`Go to question ${index + 1}`}
-                      >
-                        {index + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="english-map-total">
-                    <span>
-                      Answered <b>{Object.keys(answers).length}</b>
-                    </span>
-                    <span>
-                      Remaining <b>{totalQuestions - Object.keys(answers).length}</b>
-                    </span>
-                  </div>
-                  <button className="english-map-submit" onClick={() => setConfirmSubmit(true)}>
-                    Submit test ↗
-                  </button>
-                </aside>
-              </div>
-            </section>
-          ) : (
-            <>
-              <section className="english-welcome">
-                <div>
-                  <div className="english-kicker">ODISHA POLICE · OSSC · OSSSC</div>
-                  <h1>
-                    {config.heroTitleTop}
-                    <br />
-                    <em>{config.heroTitleEm}</em>
-                  </h1>
-                  <p>{config.heroSubtitle}</p>
-                  <a className="english-primary" href="#english-chapters">
-                    Browse chapters <span>↓</span>
-                  </a>
-                </div>
-                <div className="english-welcome-art" aria-hidden="true">
-                  <span className="english-orbit english-orbit-one" />
-                  <span className="english-orbit english-orbit-two" />
-                  <div className="english-book">
-                    <small>{config.bookLabel}</small>
-                    <b>{config.bookIcon}</b>
-                    <span>{config.bookTagline}</span>
-                    <i>✳</i>
-                  </div>
-                  <span className="english-art-badge">
-                    {config.totalBadgeCount}
-                    <br />
-                    <small>MCQs</small>
-                  </span>
-                </div>
-              </section>
-
-              <div className="english-draft-banner">
-                <b>{config.bannerTitle}</b>
-                <span>{config.bannerSubtitle}</span>
-              </div>
-
-              {inProgress.length > 0 && inProgress[0].chapterNo !== null && (
-                <div className="english-draft-banner">
-                  <b>IN-PROGRESS TEST FOUND</b>
-                  <span>
-                    {inProgress[0].title} ({inProgress[0].answeredCount} answered · {Math.ceil(inProgress[0].secondsLeft / 60)} min left){" "}
-                    <button
-                      type="button"
-                      className="english-clear"
-                      onClick={() => void startTest(inProgress[0].chapterNo!, inProgress[0].secondsLeft, true)}
-                    >
-                      Resume test ↗
-                    </button>
-                  </span>
-                </div>
-              )}
-
-              <section className="english-library" id="english-chapters">
-                <div className="english-library-head">
-                  <div>
-                    <div className="english-kicker">CHAPTER-WISE PRACTICE</div>
-                    <h2>{config.libraryTitle}</h2>
-                    <p>{config.librarySubtitle}</p>
-                  </div>
-                  <label className="english-search">
-                    <span>⌕</span>
-                    <input
-                      aria-label="Search chapters"
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search chapters"
-                    />
-                  </label>
-                </div>
-                {loading ? (
-                  <div className="english-loading">Loading {config.subject} chapters…</div>
-                ) : visibleChapters.length ? (
-                  <div className="english-chapter-grid">
-                    {visibleChapters.map((chapter, index) => (
-                      <article
-                        key={chapter.chapterNo}
-                        className="english-chapter-card"
-                        role="button"
-                        tabIndex={working ? -1 : 0}
-                        aria-disabled={working}
-                        aria-label={`Start ${chapter.chapter} test`}
-                        onClick={() => handleChapterClick(chapter.chapterNo)}
-                        onKeyDown={(event) => {
-                          if (!working && (event.key === "Enter" || event.key === " ")) {
-                            event.preventDefault();
-                            handleChapterClick(chapter.chapterNo);
-                          }
-                        }}
-                      >
-                        <div className={`english-chapter-index chapter-color-${index}`}>
-                          <span>0{chapter.chapterNo}</span>
-                          <b>{config.chapterBadges[chapter.chapterNo] ?? String(chapter.chapterNo)}</b>
-                        </div>
-                        <div className="english-chapter-details">
-                          <small>
-                            CHAPTER {String(chapter.chapterNo).padStart(2, "0")} · {chapter.total} QUESTIONS
-                            {chapter.status === "DRAFT" ? " · DRAFT" : ""}
-                          </small>
-                          <h3>{chapter.chapter}</h3>
-                          <p>{config.chapterDescriptions[chapter.chapterNo] ?? ""}</p>
-                          <div>
-                            <span>◷ &nbsp;Set your time</span>
-                            <span>Autosave &amp; clues</span>
-                          </div>
-                        </div>
-                        <span className="english-chapter-open">{working ? "Opening…" : "Start test ↗"}</span>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="english-no-review">
-                    {chapters.length
-                      ? "No chapters match your search."
-                      : `No ${config.subject} chapters are published yet. Administrators can publish them in Admin.`}
-                  </div>
-                )}
-              </section>
-
-              <section className="english-history">
-                <div className="english-library-head">
-                  <div>
-                    <div className="english-kicker">YOUR RECENT ATTEMPTS</div>
-                    <h2>Keep your progress in view</h2>
-                    <p>{user ? "Saved attempts in your Odisha Prep account." : "Sign in to save your attempt history across devices."}</p>
-                  </div>
-                </div>
-                <div className="english-history-panel">
-                  {history.length ? (
-                    history.slice(0, 6).map((item) => (
-                      <article key={item.id}>
-                        <span>✳</span>
-                        <div>
-                          <b>{item.title}</b>
-                          <small>
-                            {new Intl.DateTimeFormat("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "numeric",
-                              minute: "2-digit",
-                            }).format(new Date(item.completedAt))}
-                          </small>
-                        </div>
-                        <strong>{item.scorePercent}%</strong>
-                        <i>
-                          {item.correctCount}/{item.total}
-                        </i>
-                      </article>
-                    ))
-                  ) : (
-                    <div className="english-history-empty">
-                      <b>Your first {config.subject} score will appear here.</b>
-                      <span>Finish a chapter test to start tracking progress in your account.</span>
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              <footer className="english-footer">
-                <span>© 2026 Odisha Prep</span>
-                <span>{config.subject} practice for Odisha Police · OSSC · OSSSC</span>
-              </footer>
-            </>
-          )}
-        </div>
-      </section>
-
-      {confirmSubmit && pack && (
-        <div
-          className="english-modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setConfirmSubmit(false);
-          }}
-        >
-          <section className="english-modal" role="dialog" aria-modal="true" aria-labelledby="english-submit-title">
-            <button className="english-modal-x" aria-label="Close" onClick={() => setConfirmSubmit(false)}>
-              ×
-            </button>
-            <span className="english-modal-icon">✓</span>
-            <div className="english-kicker">CHECK YOUR TEST</div>
-            <h2 id="english-submit-title">Submit your answers?</h2>
-            <p>
-              You have answered <b>{Object.keys(answers).length}</b> of {totalQuestions} questions.
-            </p>
-            {Object.keys(answers).length < totalQuestions && (
-              <div className="english-unanswered-note">
-                {totalQuestions - Object.keys(answers).length} questions remain unanswered. You can submit now or return to the test.
-              </div>
-            )}
-            <div className="english-modal-actions">
-              <button className="english-secondary" onClick={() => setConfirmSubmit(false)}>
-                Keep practicing
-              </button>
-              <button className="english-primary" disabled={working} onClick={() => void submitTest()}>
-                {working ? "Checking…" : "Submit test"} <span>↗</span>
-              </button>
-            </div>
-          </section>
+    <StudyShell
+      active={config.nav}
+      breadcrumb={result ? `${config.subject} · Results` : pack ? `${config.subject} · Test` : config.subject}
+      user={user}
+      loaded={sessionLoaded}
+      onSignOut={() => void signOut()}
+      noteTitle={config.sidebarNoteTitle}
+      noteBody={config.sidebarNoteBody}
+      noteHref="#chapters"
+      noteLabel="Choose a chapter ↗"
+    >
+      {notice && (
+        <div className="app-notice" role="status">
+          <span>{notice}</span>
+          <button aria-label="Dismiss" onClick={() => setNotice("")}>
+            ×
+          </button>
         </div>
       )}
+
+      {sessionLoaded && !user && !pack && (
+        <div className="app-banner is-warning">
+          <div className="app-banner-copy">
+            <b>Sign in required to take tests</b>
+            <span>
+              Create a free student account or sign in to track your scores. <Link href="/login">Sign in</Link> ·{" "}
+              <Link href="/register">Register</Link>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {sessionLoaded && user?.role === "STUDENT" && !user.pack.active && !pack && (
+        <div className="app-banner is-warning">
+          <div className="app-banner-copy">
+            <b>Pack activation needed</b>
+            <span>
+              Message the administrator in <Link href="/support">Support</Link> with your payer name and transaction reference to unlock tests.
+            </span>
+          </div>
+          <Link className="btn btn-secondary btn-sm" href="/support">
+            Open Support ↗
+          </Link>
+        </div>
+      )}
+
+      {result && pack ? (
+        <section>
+          <button className="btn btn-ghost btn-sm" onClick={exitTest} style={{ marginBottom: 14 }}>
+            ← Back to {config.subject} chapters
+          </button>
+          <div className="result-hero">
+            <div>
+              <div className="kicker">TEST COMPLETE · {pack.title}</div>
+              <h1>Review your {config.subject} practice</h1>
+              <p>Your answers are saved in your account. Green marks the right answer; red shows a wrong pick.</p>
+            </div>
+            <div className="score-ring" style={{ "--score": `${result.scorePercent * 3.6}deg` } as React.CSSProperties}>
+              <div>
+                <b>{result.scorePercent}%</b>
+                <span>SCORE</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="stats-grid">
+            <article className="stat-card">
+              <small>Correct</small>
+              <b style={{ color: "var(--success)" }}>
+                {result.correctCount} <i>/ {result.total}</i>
+              </b>
+            </article>
+            <article className="stat-card">
+              <small>Incorrect</small>
+              <b style={{ color: "var(--danger)" }}>{result.incorrectCount}</b>
+            </article>
+            <article className="stat-card">
+              <small>Unanswered</small>
+              <b>{result.unansweredCount}</b>
+            </article>
+            <article className="stat-card">
+              <small>Saved status</small>
+              <b>Synced</b>
+            </article>
+          </div>
+
+          <div className="section-head">
+            <div>
+              <div className="kicker">ANSWER REVIEW</div>
+              <h2>Question-by-question solutions</h2>
+            </div>
+            <button className="btn btn-secondary btn-sm" onClick={() => setTimerChapter(pack.chapterNo)}>
+              Try chapter again ↻
+            </button>
+          </div>
+
+          <div className="filter-pills" role="group" aria-label="Filter answers">
+            {(["all", "wrong", "empty"] as const).map((filter) => (
+              <button key={filter} className={reviewFilter === filter ? "active" : ""} onClick={() => setReviewFilter(filter)}>
+                {filter === "all"
+                  ? `All (${result.total})`
+                  : filter === "wrong"
+                    ? `Wrong (${result.incorrectCount})`
+                    : `Unanswered (${result.unansweredCount})`}
+              </button>
+            ))}
+          </div>
+
+          <div className="review-list">
+            {visibleReview.map((question) => (
+              <article
+                className={`review-card ${odiaClass} ${question.correct ? "is-correct" : question.selected ? "is-wrong" : "is-empty"}`}
+                key={question.id}
+              >
+                <div className="review-card-top">
+                  <span>QUESTION {String(question.position).padStart(3, "0")}</span>
+                  <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
+                    {question.correct ? "Correct" : question.selected ? "Incorrect" : "Unanswered"}
+                  </b>
+                </div>
+                <h3>{promptWithFocus(question.prompt, question.focusWord)}</h3>
+                <div className="review-options">
+                  {question.options.map((option) => (
+                    <div
+                      key={option.label}
+                      className={`review-opt ${option.label === question.correctAnswer ? "is-right" : ""} ${question.selected === option.label && !question.correct ? "is-picked-wrong" : ""}`}
+                    >
+                      <b>{option.label}</b>
+                      <span>{option.text}</span>
+                      {option.label === question.correctAnswer && <i>Correct</i>}
+                      {question.selected === option.label && !question.correct && <i>Yours</i>}
+                    </div>
+                  ))}
+                </div>
+                {question.clue && (
+                  <div className="clue-box">
+                    <span>{config.clueHeading}</span>
+                    <p>{question.clue}</p>
+                  </div>
+                )}
+              </article>
+            ))}
+            {!visibleReview.length && <div className="panel-card empty-box">No questions in this filter.</div>}
+          </div>
+
+          <button className="btn btn-primary" onClick={exitTest}>
+            Return to {config.subject} chapters ↗
+          </button>
+        </section>
+      ) : pack && current ? (
+        <section>
+          <div className="test-header">
+            <div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
+                ← Exit test
+              </button>
+              <h1>{pack.title}</h1>
+              <div className="test-submeta">
+                <span>{totalQuestions} questions</span>
+                <span>·</span>
+                <span>{Math.ceil(pack.durationMinutes)} min</span>
+                <span className="save-badge">{savingAnswer ? "Saving…" : "Saved ✓"}</span>
+              </div>
+            </div>
+            <div className={`timer-box ${secondsLeft < 300 ? "is-low" : ""}`}>
+              <small>TIME LEFT</small>
+              <b>{clock(secondsLeft)}</b>
+            </div>
+          </div>
+
+          <div className="time-bar">
+            <i style={{ width: `${Math.max(0, (secondsLeft / (pack.durationMinutes * 60)) * 100)}%` }} />
+          </div>
+
+          <div className="test-grid">
+            <article key={current.id} className={`question-card ${odiaClass}`}>
+              <div className="question-card-meta">
+                <span>
+                  QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
+                </span>
+                <span>{answers[current.id] ? "ANSWER SELECTED" : "NOT ANSWERED"}</span>
+              </div>
+              <h2 className="question-prompt">{promptWithFocus(current.prompt, current.focusWord)}</h2>
+              <div className="choice-list">
+                {current.options.map((option) => (
+                  <button
+                    key={option.label}
+                    className={`choice-btn ${answers[current.id] === option.label ? "is-chosen" : ""}`}
+                    onClick={() => selectOption(current.id, option.label)}
+                    aria-pressed={answers[current.id] === option.label}
+                  >
+                    <span className="choice-key">{option.label}</span>
+                    <span className="choice-text">{option.text}</span>
+                    <span className="choice-check">{answers[current.id] === option.label ? "✓" : ""}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="question-footer">
+                <span className="kbd-hint">Keys: A–D to answer · ← / → to navigate</span>
+                <div className="question-footer-nav">
+                  <button
+                    className="btn btn-secondary"
+                    disabled={questionIndex === 0}
+                    onClick={() => setQuestionIndex((value) => Math.max(0, value - 1))}
+                  >
+                    ← Previous
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() =>
+                      questionIndex === totalQuestions - 1
+                        ? setConfirmSubmit(true)
+                        : setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1))
+                    }
+                  >
+                    {questionIndex === totalQuestions - 1 ? "Finish test" : "Next question →"}
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <aside className="palette-card">
+              <div className="palette-head">
+                <b>Question map</b>
+                <button className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
+                  Submit
+                </button>
+              </div>
+              <div className="palette-legend">
+                <span>
+                  <i className="dot-ans" /> Answered
+                </span>
+                <span>
+                  <i /> Unanswered
+                </span>
+              </div>
+              <div className="palette-grid">
+                {pack.questions.map((question, index) => (
+                  <button
+                    key={question.id}
+                    className={`palette-btn ${questionIndex === index ? "is-current" : ""} ${answers[question.id] ? "is-answered" : ""}`}
+                    onClick={() => setQuestionIndex(index)}
+                    aria-label={`Go to question ${index + 1}`}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+              </div>
+              <div className="palette-stats">
+                <div>
+                  <small>Answered</small>
+                  <b>{Object.keys(answers).length}</b>
+                </div>
+                <div>
+                  <small>Remaining</small>
+                  <b>{totalQuestions - Object.keys(answers).length}</b>
+                </div>
+                <div>
+                  <small>Total</small>
+                  <b>{totalQuestions}</b>
+                </div>
+              </div>
+              <button className="btn btn-primary" onClick={() => setConfirmSubmit(true)} style={{ width: "100%" }}>
+                Submit test ↗
+              </button>
+            </aside>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="hero-card">
+            <div>
+              <div className="kicker">ODISHA POLICE · OSSC · OSSSC</div>
+              <h1>
+                {config.heroTitleTop} <em>{config.heroTitleEm}</em>
+              </h1>
+              <p>{config.heroSubtitle}</p>
+              <div className="hero-actions">
+                <a className="btn btn-primary" href="#chapters">
+                  Browse chapters ↓
+                </a>
+              </div>
+            </div>
+            <div className="hero-visual" aria-hidden="true">
+              <div className="hero-badge-card">
+                <small>{config.bookLabel}</small>
+                <b>{config.bookIcon}</b>
+                <span>{config.bookTagline}</span>
+              </div>
+              <div className="hero-floating-pill">{config.totalBadgeCount} MCQs</div>
+            </div>
+          </section>
+
+          <div className="app-banner is-success">
+            <div className="app-banner-copy">
+              <b>{config.bannerTitle}</b>
+              <span>{config.bannerSubtitle}</span>
+            </div>
+          </div>
+
+          {inProgress.length > 0 && inProgress[0].chapterNo !== null && (
+            <div className="app-banner">
+              <div className="app-banner-copy">
+                <b>In-progress test available</b>
+                <span>
+                  {inProgress[0].title} · {inProgress[0].answeredCount} answered · {Math.ceil(inProgress[0].secondsLeft / 60)} min left
+                </span>
+              </div>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => void startTest(inProgress[0].chapterNo!, inProgress[0].secondsLeft, true)}
+              >
+                Resume test ↗
+              </button>
+            </div>
+          )}
+
+          <section id="chapters">
+            <div className="section-head">
+              <div>
+                <div className="kicker">CHAPTER-WISE PRACTICE</div>
+                <h2>{config.libraryTitle}</h2>
+                <p>{config.librarySubtitle}</p>
+              </div>
+              <label className="search-input-wrap">
+                <span>⌕</span>
+                <input
+                  aria-label="Search chapters"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search chapters…"
+                />
+              </label>
+            </div>
+
+            {loading ? (
+              <div className="panel-card empty-box">Loading {config.subject} chapters…</div>
+            ) : visibleChapters.length ? (
+              <div className="card-grid cols-2">
+                {visibleChapters.map((chapter, index) => (
+                  <article
+                    key={chapter.chapterNo}
+                    className="chapter-tile"
+                    role="button"
+                    tabIndex={working ? -1 : 0}
+                    aria-disabled={working}
+                    aria-label={`Start ${chapter.chapter} test`}
+                    onClick={() => handleChapterClick(chapter.chapterNo)}
+                    onKeyDown={(event) => {
+                      if (!working && (event.key === "Enter" || event.key === " ")) {
+                        event.preventDefault();
+                        handleChapterClick(chapter.chapterNo);
+                      }
+                    }}
+                  >
+                    <div className="chapter-tile-top">
+                      <span className={`chapter-badge ${index % 3 === 1 ? "tone-1" : index % 3 === 2 ? "tone-2" : ""}`}>
+                        {config.chapterBadges[chapter.chapterNo] ?? String(chapter.chapterNo)}
+                      </span>
+                      <span className="chapter-tag">
+                        CH {String(chapter.chapterNo).padStart(2, "0")} · {chapter.total} Qs
+                        {chapter.status === "DRAFT" ? " · DRAFT" : ""}
+                      </span>
+                    </div>
+                    <h3>{chapter.chapter}</h3>
+                    <p>{config.chapterDescriptions[chapter.chapterNo] ?? ""}</p>
+                    <div className="chapter-tile-foot">
+                      <span>◷ Custom timer · Autosave</span>
+                      <span className="chapter-tile-cta">{working ? "Opening…" : "Start test ↗"}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="panel-card empty-box">
+                {chapters.length
+                  ? "No chapters match your search."
+                  : `No ${config.subject} chapters are published yet. Administrators can publish them in Admin.`}
+              </div>
+            )}
+          </section>
+
+          <section>
+            <div className="section-head">
+              <div>
+                <div className="kicker">YOUR RECENT ATTEMPTS</div>
+                <h2>Keep your progress in view</h2>
+                <p>{user ? "Saved attempts in your Odisha Prep account." : "Sign in to save your attempt history."}</p>
+              </div>
+            </div>
+            <div className="history-panel">
+              {history.length ? (
+                history.slice(0, 6).map((item) => (
+                  <article className="history-row" key={item.id}>
+                    <span className="history-icon">✳</span>
+                    <div className="history-info">
+                      <b>{item.title}</b>
+                      <small>
+                        {new Intl.DateTimeFormat("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        }).format(new Date(item.completedAt))}
+                      </small>
+                    </div>
+                    <div className="history-score">
+                      <strong>{item.scorePercent}%</strong>
+                      <span>
+                        {item.correctCount}/{item.total}
+                      </span>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <div className="empty-box">Your first {config.subject} score will appear here once you complete a test.</div>
+              )}
+            </div>
+          </section>
+
+          <footer className="app-footer">
+            <span>© 2026 Odisha Prep</span>
+            <span>{config.subject} practice for Odisha Police · OSSC · OSSSC</span>
+          </footer>
+        </>
+      )}
+
+      <ConfirmSubmitDialog
+        open={confirmSubmit && Boolean(pack)}
+        answered={Object.keys(answers).length}
+        total={totalQuestions}
+        working={working}
+        onClose={() => setConfirmSubmit(false)}
+        onConfirm={() => void submitTest()}
+      />
 
       <TimerSetupDialog
         open={timerChapter !== null}
@@ -795,6 +783,6 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           if (chapter !== null) void startTest(chapter, seconds, false);
         }}
       />
-    </main>
+    </StudyShell>
   );
 }

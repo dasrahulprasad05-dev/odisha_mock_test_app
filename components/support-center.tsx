@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type User = { id: string; displayName: string; email: string; role: "STUDENT" | "ADMIN" };
@@ -16,6 +16,7 @@ export default function SupportCenter() {
   const [body, setBody] = useState("");
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
+  const endRef = useRef<HTMLDivElement | null>(null);
 
   const fetchMessages = useCallback(async (target: string, role: "STUDENT" | "ADMIN", markRead: boolean) => {
     const query = new URLSearchParams();
@@ -103,6 +104,10 @@ export default function SupportCenter() {
     };
   }, [studentId, user, fetchMessages, fetchConversations]);
 
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length]);
+
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!body.trim() || working || !user) return;
@@ -130,17 +135,18 @@ export default function SupportCenter() {
     }
   }
 
-  if (!user) return <div className="english-loading">Loading your secure inbox…</div>;
+  if (!user) return <div className="panel-card empty-box">Loading your secure inbox…</div>;
+
   return (
-    <div className={`support-layout ${user.role === "ADMIN" ? "support-admin-layout" : ""}`}>
+    <div className={`support-layout ${user.role === "ADMIN" ? "is-admin" : ""}`}>
       {user.role === "ADMIN" && (
-        <aside className="support-inbox">
+        <aside className="panel-card support-inbox">
           <h2>Student inbox</h2>
           {conversations.length ? (
             conversations.map((item) => (
               <button
                 key={item.id}
-                className={`support-conversation ${studentId === item.id ? "active" : ""}`}
+                className={`support-conv ${studentId === item.id ? "active" : ""}`}
                 onClick={() => {
                   setStudentId(item.id);
                   setNotice("");
@@ -153,25 +159,27 @@ export default function SupportCenter() {
               </button>
             ))
           ) : (
-            <p>No messages yet. Student conversations appear here when they contact Support.</p>
+            <p style={{ color: "var(--ink-muted)", fontSize: 13 }}>No messages yet.</p>
           )}
         </aside>
       )}
-      <section className="support-chat">
+
+      <section className="panel-card support-chat">
         <header>
           <div>
-            <div className="english-kicker">PRIVATE SUPPORT</div>
+            <div className="kicker">PRIVATE SUPPORT</div>
             <h2>
               {user.role === "ADMIN"
                 ? conversations.find((item) => item.id === studentId)?.displayName ?? "Select a conversation"
                 : "Message the Odisha Prep team"}
             </h2>
           </div>
-          <span>Admin-monitored</span>
+          <span className="status-pill">Admin-monitored</span>
         </header>
+
         <div className="support-messages" aria-live="polite">
           {messages.map((message) => (
-            <article key={message.id} className={message.senderId === user.id ? "mine" : "theirs"}>
+            <article key={message.id} className={`support-msg ${message.senderId === user.id ? "mine" : ""}`}>
               <small>
                 {message.senderName} · {new Date(message.createdAt).toLocaleString()}
               </small>
@@ -179,23 +187,38 @@ export default function SupportCenter() {
             </article>
           ))}
           {!messages.length && (
-            <div className="support-empty">
+            <div className="empty-box" style={{ margin: "auto" }}>
               {user.role === "ADMIN" && !studentId
                 ? "Choose a student conversation to read and reply."
-                : "No messages yet. Send a message to start the conversation."}
+                : "No messages yet. Send a message below to start."}
             </div>
           )}
+          <div ref={endRef} />
         </div>
-        <p className="support-privacy">
-          Messages can be read by Odisha Prep administrators. Use Support for study, pack activation (payer name &amp; transaction reference), or account help. Do not send passwords, one-time codes, or bank/card credentials.
-        </p>
+
         {notice && (
-          <div className="account-notice" role="alert">
-            {notice}
+          <div className="app-notice is-alert" role="alert">
+            <span>{notice}</span>
           </div>
         )}
+
         <form onSubmit={send} className="support-compose">
-          <label htmlFor="support-message">Your message</label>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+            <label htmlFor="support-message" style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-secondary)" }}>
+              Your message
+            </label>
+            {user.role === "STUDENT" && !body && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() =>
+                  setBody("Hi Admin, please activate my test pack.\nPayer name: \nTransaction reference: ")
+                }
+              >
+                Use pack activation template
+              </button>
+            )}
+          </div>
           <textarea
             id="support-message"
             value={body}
@@ -203,16 +226,15 @@ export default function SupportCenter() {
             maxLength={4000}
             rows={3}
             disabled={user.role === "ADMIN" && !studentId}
-            placeholder="Write a message…"
+            placeholder="Write a message… (Do not share passwords, OTPs, or card/bank details)"
           />
-          <div>
-            <small>{body.length}/4000</small>
+          <div className="support-compose-foot">
+            <small style={{ color: "var(--ink-soft)" }}>{body.length}/4000 · Never share passwords or OTPs</small>
             <button
-              className="english-primary"
+              className="btn btn-primary"
               disabled={working || !body.trim() || (user.role === "ADMIN" && !studentId)}
             >
-              {working ? "Sending…" : "Send message"}
-              <span>↗</span>
+              {working ? "Sending…" : "Send message ↗"}
             </button>
           </div>
         </form>

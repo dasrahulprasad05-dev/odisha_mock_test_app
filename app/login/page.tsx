@@ -4,15 +4,17 @@ import AuthForm from "@/components/auth-form";
 export default function LoginPage() {
   return (
     <main className="account-page">
-      <Link className="english-brand account-brand" href="/">
-        <span className="english-brand-icon">o</span>
-        <span>
-          odisha<span>prep</span>
-          <small>STUDY WITH PURPOSE</small>
+      <Link className="app-brand" href="/" style={{ marginBottom: 18 }}>
+        <span className="app-brand-icon">o</span>
+        <span className="app-brand-text">
+          <span className="app-brand-title">
+            odisha<span>prep</span>
+          </span>
+          <span className="app-brand-sub">STUDY WITH PURPOSE</span>
         </span>
       </Link>
       <section className="account-card">
-        <div className="english-kicker">WELCOME BACK</div>
+        <div className="kicker">WELCOME BACK</div>
         <h1>Sign in to Odisha Prep</h1>
         <p>Student accounts use email and password. Administrators also enter an authenticator code.</p>
         <AuthForm mode="login" />

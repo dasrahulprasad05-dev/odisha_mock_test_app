@@ -15,10 +15,16 @@ const ODIA: Record<string, string> = {
   "Choose an Odia chapter": "ଓଡ଼ିଆ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ", "Choose a Math chapter": "ଗଣିତ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
   "CHAPTER-WISE PRACTICE": "ଅଧ୍ୟାୟ ଅନୁସାରେ ଅଭ୍ୟାସ", "YOUR RECENT ATTEMPTS": "ଆପଣଙ୍କ ସାମ୍ପ୍ରତିକ ପରୀକ୍ଷା",
   "Keep your progress in view": "ଆପଣଙ୍କ ଅଗ୍ରଗତି ଦେଖନ୍ତୁ", "Your first English score will appear here.": "ଆପଣଙ୍କ ପ୍ରଥମ ଇଂରାଜୀ ଫଳ ଏଠାରେ ଦେଖାଯିବ।",
-  "Clear history": "ଇତିହାସ ହଟାନ୍ତୁ", "Start test ↗": "ପରୀକ୍ଷା ଆରମ୍ଭ ↗", "Opening…": "ଖୋଲୁଛି…",
+  "Tests completed": "ସମାପ୍ତ ପରୀକ୍ଷା", "Average score": "ହାରାହାରି ସ୍କୋର", "Question library": "ପ୍ରଶ୍ନ ଭଣ୍ଡାର",
+  "Open Reasoning ↗": "ଯୁକ୍ତି ଖୋଲନ୍ତୁ ↗", "Create student account": "ଛାତ୍ର ଖାତା ଖୋଲନ୍ତୁ",
+  "Choose a subject": "ବିଷୟ ବାଛନ୍ତୁ", "Your saved scores": "ଆପଣଙ୍କ ସଂରକ୍ଷିତ ଫଳ",
+  "Start test ↗": "ପରୀକ୍ଷା ଆରମ୍ଭ ↗", "Opening…": "ଖୋଲୁଛି…",
   "← Exit test": "← ପରୀକ୍ଷାରୁ ବାହାରନ୍ତୁ", "← Back to English chapters": "← ଇଂରାଜୀ ଅଧ୍ୟାୟକୁ ଫେରନ୍ତୁ",
   "← Back to reasoning": "← ଯୁକ୍ତି ଅଧ୍ୟାୟକୁ ଫେରନ୍ତୁ", "← Previous": "← ପୂର୍ବବର୍ତ୍ତୀ",
-  "Next question →": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ →", "Finish test →": "ପରୀକ୍ଷା ସମାପ୍ତ →", "Submit test ↗": "ପରୀକ୍ଷା ଦାଖଲ ↗",
+  "Next question →": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ →", "Finish test": "ପରୀକ୍ଷା ସମାପ୍ତ", "Submit test ↗": "ପରୀକ୍ଷା ଦାଖଲ ↗",
+  "Browse chapters ↓": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ ↓", "Explore chapters ↓": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ ↓",
+  "Search chapters…": "ଅଧ୍ୟାୟ ଖୋଜନ୍ତୁ…", "Find a chapter…": "ଅଧ୍ୟାୟ ଖୋଜନ୍ତୁ…",
+  "Saved ✓": "ସଂରକ୍ଷିତ ✓", "Saving…": "ସଂରକ୍ଷଣ ହେଉଛି…",
   "Question map": "ପ୍ରଶ୍ନ ତାଲିକା", "Choose any question": "ଯେକୌଣସି ପ୍ରଶ୍ନ ବାଛନ୍ତୁ", "Jump to any question": "ଯେକୌଣସି ପ୍ରଶ୍ନକୁ ଯାଆନ୍ତୁ",
   Answered: "ଉତ୍ତର ଦିଆଗଲା", Unanswered: "ଉତ୍ତର ଦିଆଯାଇନି", Correct: "ସଠିକ୍", Wrong: "ଭୁଲ୍", Incorrect: "ଭୁଲ୍",
   "TIME LEFT": "ବାକି ସମୟ", "Submit your answers?": "ଆପଣଙ୍କ ଉତ୍ତର ଦାଖଲ କରିବେ?", "Keep practicing": "ଅଭ୍ୟାସ ଜାରି ରଖନ୍ତୁ",
@@ -30,10 +36,10 @@ const ODIA: Record<string, string> = {
   "Mark for review": "ପୁନଃଦେଖିବାକୁ ଚିହ୍ନଟ", "Marked for review": "ପୁନଃଦେଖିବାକୁ ଚିହ୍ନଟ ହୋଇଛି",
   "You are here": "ଆପଣ ଏଠାରେ ଅଛନ୍ତି", Results: "ଫଳାଫଳ", "English test": "ଇଂରାଜୀ ପରୀକ୍ଷା",
   "Chapter-wise practice": "ଅଧ୍ୟାୟ ଅନୁସାରେ ଅଭ୍ୟାସ", "Choose your next chapter": "ପରବର୍ତ୍ତୀ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
-  "English, made": "ଇଂରାଜୀ ହେଉ", "clearer with practice.": "ଅଭ୍ୟାସରେ ସହଜ।", "Browse chapters ↓": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ ↓",
+  "English, made": "ଇଂରାଜୀ ହେଉ", "clearer with practice.": "ଅଭ୍ୟାସରେ ସହଜ।",
   "Search chapters": "ଅଧ୍ୟାୟ ଖୋଜନ୍ତୁ", "Find a chapter": "ଅଧ୍ୟାୟ ଖୋଜନ୍ତୁ", "English practice": "ଇଂରାଜୀ ଅଭ୍ୟାସ",
   "Remaining": "ବାକି", "Try this test again": "ପରୀକ୍ଷା ପୁଣି ଦିଅନ୍ତୁ",
-  "Finish test": "ପରୀକ୍ଷା ସମାପ୍ତ କରନ୍ତୁ", "Next question": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ", Previous: "ପୂର୍ବବର୍ତ୍ତୀ",
+  "Next question": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ", Previous: "ପୂର୍ବବର୍ତ୍ତୀ",
   "CHAPTER-WISE MOCKS": "ଅଧ୍ୟାୟ ଅନୁସାରେ ମକ୍ ପରୀକ୍ଷା", "FULL-LENGTH MOCKS": "ପୂର୍ଣ୍ଣ ଦୈର୍ଘ୍ୟର ମକ୍ ପରୀକ୍ଷା",
   "MOST EXPECTED": "ସବୁଠାରୁ ସମ୍ଭାବ୍ୟ", "Your recent attempts": "ଆପଣଙ୍କ ସାମ୍ପ୍ରତିକ ପରୀକ୍ଷା",
   "Recent progress": "ସାମ୍ପ୍ରତିକ ଅଗ୍ରଗତି", "Chapter library": "ଅଧ୍ୟାୟ ତାଲିକା",
@@ -84,7 +90,7 @@ function translatePage(language: Language, originals: WeakMap<Text, string>) {
   while ((node = walker.nextNode())) {
     const text = node as Text;
     const parent = text.parentElement;
-    if (!parent || parent.closest("[data-no-translate],.english-question-card,.english-review-card,.question-copy,.review-card,.answer-option,.review-option,.explanation")) continue;
+    if (!parent || parent.closest("[data-no-translate],.question-card,.review-card,.choice-btn,.review-opt,.clue-box,.support-msg,.odia-text")) continue;
     const original = originals.get(text) ?? text.nodeValue ?? "";
     if (!originals.has(text)) originals.set(text, original);
     const translated = translateText(original, language);
