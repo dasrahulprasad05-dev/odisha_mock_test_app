@@ -1,6 +1,41 @@
 "use client";
+
 import SitePreferences from "@/components/site-preferences";
+import StudySidebar from "@/components/study-sidebar";
 import SupportCenter from "@/components/support-center";
+import { useSession } from "@/components/use-session";
+
 export default function SupportPage() {
-  return <main className="english-shell"><aside className="english-sidebar"><a className="english-brand" href="/reasoning"><span className="english-brand-icon">o</span><span>odisha<span>prep</span><small>STUDY WITH PURPOSE</small></span></a><div className="english-nav-label">STUDY SPACE</div><nav className="english-nav"><a href="/reasoning">⌂ &nbsp;Overview</a><a href="/reasoning">▦ &nbsp;Reasoning</a><a href="/english">Ab &nbsp;English</a><a href="/math">∑ &nbsp;Math</a><a className="active" href="/support">✉ &nbsp;Support</a></nav><div className="english-profile"><span>S</span><div><b>Secure support</b><small>Private to your account</small></div></div></aside><section className="english-main"><header className="english-topbar"><div>You are here <span>/</span> <b>Support</b></div><div className="english-topbar-tools"><SitePreferences /><button className="english-secondary" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.assign("/login"); }}>Sign out</button></div></header><div className="english-content"><section className="support-page-head"><div className="english-kicker">ACCOUNT HELP</div><h1>Support conversation</h1><p>Send a private message to the Odisha Prep administrators. Your conversation is available only to you and the admin team.</p></section><SupportCenter /></div></section></main>;
+  const { user, signOut } = useSession();
+
+  return (
+    <main className="english-shell">
+      <StudySidebar active="support" user={user} />
+      <section className="english-main">
+        <header className="english-topbar">
+          <div>
+            You are here <span>/</span> <b>Support</b>
+          </div>
+          <div className="english-topbar-tools">
+            <SitePreferences />
+            {user && (
+              <button className="english-secondary" onClick={() => void signOut()}>
+                Sign out
+              </button>
+            )}
+          </div>
+        </header>
+        <div className="english-content">
+          <section className="support-page-head">
+            <div className="english-kicker">ACCOUNT HELP</div>
+            <h1>Support conversation</h1>
+            <p>
+              Send a private message to the Odisha Prep administrators. Your conversation is available only to you and the admin team.
+            </p>
+          </section>
+          <SupportCenter />
+        </div>
+      </section>
+    </main>
+  );
 }

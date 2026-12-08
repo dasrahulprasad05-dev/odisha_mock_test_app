@@ -163,9 +163,11 @@ model QuestionAsset {
   mimeType    String   @default("image/png")
   altText     String
   position    Int      @default(0)
+  data        Bytes?
   createdAt   DateTime @default(now())
   question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   @@index([questionId, position])
+  @@index([storageKey])
   @@unique([questionId, storageKey])
 }
 
@@ -181,19 +183,20 @@ model Option {
 }
 
 model Attempt {
-  id           String        @id @default(cuid())
-  studentId    String
-  testId       String
-  status       AttemptStatus @default(IN_PROGRESS)
-  startedAt    DateTime      @default(now())
-  submittedAt  DateTime?
-  score        Float?
-  correctCount Int?
-  wrongCount   Int?
-  blankCount   Int?
-  student      User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  test         Test          @relation(fields: [testId], references: [id], onDelete: Restrict)
-  answers      AttemptAnswer[]
+  id              String        @id @default(cuid())
+  studentId       String
+  testId          String
+  status          AttemptStatus @default(IN_PROGRESS)
+  startedAt       DateTime      @default(now())
+  durationSeconds Int?
+  submittedAt     DateTime?
+  score           Float?
+  correctCount    Int?
+  wrongCount      Int?
+  blankCount      Int?
+  student         User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  test            Test          @relation(fields: [testId], references: [id], onDelete: Restrict)
+  answers         AttemptAnswer[]
   @@index([studentId, submittedAt])
   @@index([testId, status])
 }

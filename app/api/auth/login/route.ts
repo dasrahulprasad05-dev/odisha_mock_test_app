@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { apiOriginIsSame, authThrottleKey, clearThrottle, clientAddress, createSession, decryptAdminTotpSecret, hashPassword, readJsonLimited, recordThrottleFailure, throttleBlocked, verifyPassword, verifyTotp, SESSION_COOKIE } from "@/lib/auth";
+import { apiOriginIsSame, authThrottleKey, cleanupExpiredAuthRecords, clearThrottle, clientAddress, createSession, decryptAdminTotpSecret, hashPassword, readJsonLimited, recordThrottleFailure, throttleBlocked, verifyPassword, verifyTotp, SESSION_COOKIE } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -38,8 +38,11 @@ export async function POST(request: NextRequest) {
     }
   }
   await Promise.all([clearThrottle(pairKey), clearThrottle(ipKey)]);
+  if (Math.random() < 0.05) {
+    void cleanupExpiredAuthRecords().catch(() => undefined);
+  }
   const session = await createSession(user.id, user.role === "ADMIN");
-  const response = NextResponse.json({ ok: true, role: user.role, redirectTo: user.role === "ADMIN" ? "/admin" : "/reasoning" }, { headers: { "Cache-Control": "no-store" } });
+  const response = NextResponse.json({ ok: true, role: user.role, redirectTo: user.role === "ADMIN" ? "/admin" : "/" }, { headers: { "Cache-Control": "no-store" } });
   response.cookies.set(SESSION_COOKIE, session.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: session.expiresAt });
   return response;
 }

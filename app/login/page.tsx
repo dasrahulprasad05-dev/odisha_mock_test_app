@@ -1,4 +1,29 @@
+import Link from "next/link";
 import AuthForm from "@/components/auth-form";
+
 export default function LoginPage() {
-  return <main className="account-page"><a className="english-brand account-brand" href="/reasoning"><span className="english-brand-icon">o</span><span>odisha<span>prep</span><small>STUDY WITH PURPOSE</small></span></a><section className="account-card"><div className="english-kicker">WELCOME BACK</div><h1>Sign in to Odisha Prep</h1><p>Student accounts use email and password. Administrators also enter an authenticator code.</p><AuthForm mode="login" /><div className="account-switch">New to Odisha Prep? <a href="/register">Create a student account</a></div><a className="account-back" href="/reasoning">← Back to practice preview</a></section><footer className="account-safety">Never share your password or authenticator code with anyone.</footer></main>;
+  return (
+    <main className="account-page">
+      <Link className="english-brand account-brand" href="/">
+        <span className="english-brand-icon">o</span>
+        <span>
+          odisha<span>prep</span>
+          <small>STUDY WITH PURPOSE</small>
+        </span>
+      </Link>
+      <section className="account-card">
+        <div className="english-kicker">WELCOME BACK</div>
+        <h1>Sign in to Odisha Prep</h1>
+        <p>Student accounts use email and password. Administrators also enter an authenticator code.</p>
+        <AuthForm mode="login" />
+        <div className="account-switch">
+          New to Odisha Prep? <Link href="/register">Create a student account</Link>
+        </div>
+        <Link className="account-back" href="/">
+          ← Back to Odisha Prep
+        </Link>
+      </section>
+      <footer className="account-safety">Never share your password or authenticator code with anyone.</footer>
+    </main>
+  );
 }

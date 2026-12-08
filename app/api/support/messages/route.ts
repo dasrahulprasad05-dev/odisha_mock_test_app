@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
   const actor = await getActor();
   if (!actor) return NextResponse.json({ error: "Sign in to open Support." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const requestedStudent = request.nextUrl.searchParams.get("studentId");
+  const markRead = request.nextUrl.searchParams.get("markRead") !== "0";
   let studentId = actor.id;
   if (actor.role === "ADMIN") {
     if (!requestedStudent) return NextResponse.json({ error: "Choose a student conversation." }, { status: 400 });
@@ -19,7 +20,9 @@ export async function GET(request: NextRequest) {
   } else if (requestedStudent && requestedStudent !== actor.id) {
     return NextResponse.json({ error: "You can only open your own conversation." }, { status: 403 });
   }
-  await prisma.supportMessage.updateMany({ where: { studentId, senderId: { not: actor.id }, readAt: null }, data: { readAt: new Date() } });
+  if (markRead) {
+    await prisma.supportMessage.updateMany({ where: { studentId, senderId: { not: actor.id }, readAt: null }, data: { readAt: new Date() } });
+  }
   const messages = await prisma.supportMessage.findMany({ where: { studentId }, orderBy: { createdAt: "desc" }, take: 500, include: { sender: { select: { id: true, displayName: true, role: true } } } });
   return NextResponse.json({ studentId, messages: messages.reverse().map(({ id, body, createdAt, senderId, sender }) => ({ id, body, createdAt, senderId, senderName: sender.displayName, senderRole: sender.role })) }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -44,7 +47,7 @@ export async function POST(request: NextRequest) {
   }
   const key = await authThrottleKey(`support:${actor.id}`);
   if (await throttleBlocked(key)) return NextResponse.json({ error: "You are sending messages too quickly. Please wait a minute." }, { status: 429 });
-  await recordThrottleFailure(key, 8, 60_000, 60_000);
+  await recordThrottleFailure(key, 12, 60_000, 60_000);
   const message = await prisma.supportMessage.create({ data: { senderId: actor.id, studentId, body: parsed.data.body }, select: { id: true, body: true, createdAt: true } });
   return NextResponse.json({ message }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

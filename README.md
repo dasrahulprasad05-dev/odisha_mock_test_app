@@ -4,9 +4,16 @@ Odisha Prep is a mock-test platform for Odisha Police, OSSC, and OSSSC exam prep
 
 ## Current stage
 
-The app currently includes a local student preview with chapter-wise Reasoning, English, Math, and Odia practice, answer review, editable timers, dark mode, and English/Odia interface labels. The Odia preview has three 300-question chapters (900 questions total). Its private bank and source documents are excluded from Git.
+Odisha Prep runs end-to-end against PostgreSQL for student/admin authentication, MFA, support conversations, pack access grants, question banks (Reasoning, English, Math, and Odia), incremental answer autosave, server-side grading, and saved attempt history. Reasoning figure crops are stored in `QuestionAsset.data` in PostgreSQL during seeding so authenticated asset delivery works in both local and serverless deployments without committing `private-data/` to Git.
 
-Student registration and login, database-backed sessions, administrator MFA, a monitored text-only support inbox, and admin pack-access controls are now implemented. Test APIs require a signed-in administrator or a student with an active pack grant. Practice and grading APIs still return `503` in production because question banks and attempt persistence have not yet been moved to the production database. Do not deploy this preview for students.
+## Launch checklist (PostgreSQL + Seed + Publish)
+
+1. Configure `.env` (locally) or host environment variables (`DATABASE_URL`, `AUTH_SECRET`, `APP_URL`).
+2. Run `npm install`, `npm run db:generate`, and `npm run db:migrate:deploy`.
+3. Seed all four question banks into PostgreSQL:
+   - `npm run db:seed:all` (seeds as `DRAFT`, preserving any already `PUBLISHED` tests), or pass `--publish` to each script (`tsx tools/seed_reasoning_import.ts --publish`, etc.).
+   - Individual seed commands: `npm run db:seed:reasoning`, `npm run db:seed:english`, `npm run db:seed:math`, `npm run db:seed:odia`.
+4. Create the initial administrator with `npm run db:create-admin`, add the printed TOTP URI to an authenticator app, sign in at `/login`, and publish reviewed tests in `/admin` → **Tests & publishing**.
 
 The current pack model is one grant per student that unlocks every published test for an admin-selected time window. Students can self-register in the planned flow. There is no online payment processing. The future request flow will ask for a payer name and transaction reference through a private conversation; it must not request bank/card credentials or one-time codes.
 

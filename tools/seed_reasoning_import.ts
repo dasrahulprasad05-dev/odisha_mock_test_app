@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prisma } from "../lib/prisma.js";
+import { shouldPublishSeed, upsertTestWithQuestions } from "./seed_helper.js";
 
 type ImportedOption = { label: string; text: string; isCorrect: boolean };
 type ImportedQuestion = {
@@ -23,65 +24,96 @@ type ImportBank = {
 };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const file = path.resolve(here, "../private-data/imports/ssc-cgl-warrior-reasoning/questions.json");
+const privateRoot = path.resolve(here, "../private-data");
+const file = path.resolve(privateRoot, "imports/ssc-cgl-warrior-reasoning/questions.json");
 
-async function main() {
-  if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL before seeding the question bank.");
-  const bank = JSON.parse(await readFile(file, "utf8")) as ImportBank;
-
-  for (const chapter of bank.chapters) {
-    const questions = bank.questions.filter((question) => question.id.startsWith(`reasoning-ch${String(chapter.chapterNo).padStart(2, "0")}-`));
-    const slug = `reasoning-book-chapter-${String(chapter.chapterNo).padStart(2, "0")}`;
-    const test = await prisma.test.upsert({
-      where: { slug },
-      create: {
-        title: `Reasoning · ${chapter.chapter}`,
-        slug,
-        description: "Draft question bank from a supplied reasoning book plus clearly labeled original questions. Review before publishing.",
-        exam: "Reasoning (source book import)",
-        subject: "Reasoning",
-        chapter: chapter.chapter,
-        sourceBook: bank.source,
-        category: "CHAPTER_WISE",
-        status: "DRAFT",
-        durationMins: 60,
-        totalMarks: 100,
-        negativeMarks: 0
-      },
-      update: {
-        title: `Reasoning · ${chapter.chapter}`,
-        description: "Draft question bank from a supplied reasoning book plus clearly labeled original questions. Review before publishing.",
-        sourceBook: bank.source,
-        status: "DRAFT"
-      }
-    });
-
-    for (const question of questions) {
-      const base = {
-        prompt: question.prompt,
-        explanation: question.explanation,
-        sourcePage: question.sourcePage,
-        isOriginal: question.isOriginal,
-        position: question.position
-      };
-      await prisma.question.upsert({
-        where: { id: question.id },
-        create: {
-          id: question.id,
-          testId: test.id,
-          ...base,
-          options: { create: question.options },
-          media: { create: question.media.map((asset, position) => ({ ...asset, position })) }
-        },
-        update: {
-          ...base,
-          options: { deleteMany: {}, create: question.options },
-          media: { deleteMany: {}, create: question.media.map((asset, position) => ({ ...asset, position })) }
-        }
-      });
-    }
-    console.log(`${chapter.chapterNo}. ${chapter.chapter}: ${questions.length} draft questions saved`);
+async function readAssetBytes(storageKey: string): Promise<Buffer | null> {
+  try {
+    return await readFile(path.resolve(privateRoot, storageKey));
+  } catch {
+    return null;
   }
 }
 
-main().finally(async () => prisma.$disconnect());
+async function main() {
+  if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL before seeding the question bank.");
+  const publish = shouldPublishSeed();
+  const bank = JSON.parse(await readFile(file, "utf8")) as ImportBank;
+
+  for (const chapter of bank.chapters) {
+    const questions = bank.questions.filter((question) =>
+      question.id.startsWith(`reasoning-ch${String(chapter.chapterNo).padStart(2, "0")}-`),
+    );
+    const slug = `reasoning-book-chapter-${String(chapter.chapterNo).padStart(2, "0")}`;
+
+    const questionsWithMedia = await Promise.all(
+      questions.map(async (q) => ({
+        id: q.id,
+        position: q.position,
+        prompt: q.prompt,
+        explanation: q.explanation,
+        sourcePage: q.sourcePage,
+        isOriginal: q.isOriginal,
+        options: q.options,
+        media: await Promise.all(
+          q.media.map(async (asset, position) => ({
+            ...asset,
+            position,
+            data: await readAssetBytes(asset.storageKey),
+          })),
+        ),
+      })),
+    );
+
+    await upsertTestWithQuestions({
+      slug,
+      title: `Reasoning · ${chapter.chapter}`,
+      description: "Reasoning chapter test with diagram figures and explanations.",
+      exam: "Odisha Police / OSSC / OSSSC",
+      subject: "Reasoning",
+      chapter: chapter.chapter,
+      sourceBook: bank.source,
+      category: "CHAPTER_WISE",
+      durationMins: 60,
+      totalMarks: questions.length,
+      questions: questionsWithMedia,
+      publish,
+    });
+    console.log(`${chapter.chapterNo}. ${chapter.chapter}: ${questions.length} questions saved (${publish ? "PUBLISHED" : "DRAFT/preserved"})`);
+  }
+
+  // Seed composite Full-Length and Most-Expected Reasoning mock definitions
+  await upsertTestWithQuestions({
+    slug: "reasoning-full-mock",
+    title: "Full reasoning mock",
+    description: "100-question reasoning paper mixed across all 28 chapters.",
+    exam: "Odisha Police / OSSC / OSSSC",
+    subject: "Reasoning",
+    chapter: null,
+    sourceBook: bank.source,
+    category: "FULL_LENGTH",
+    durationMins: 75,
+    totalMarks: 100,
+    questions: [],
+    publish,
+  });
+
+  await upsertTestWithQuestions({
+    slug: "reasoning-most-expected",
+    title: "Most expected practice",
+    description: "56 high-yield source-book questions (2 per chapter across all 28 chapters).",
+    exam: "Odisha Police / OSSC / OSSSC",
+    subject: "Reasoning",
+    chapter: null,
+    sourceBook: bank.source,
+    category: "MOST_EXPECTED",
+    durationMins: 35,
+    totalMarks: 56,
+    questions: [],
+    publish,
+  });
+
+  console.log("Reasoning Full-Length and Most-Expected mocks configured.");
+}
+
+main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => prisma.$disconnect());

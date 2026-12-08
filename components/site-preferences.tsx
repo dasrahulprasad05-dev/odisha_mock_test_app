@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 type Language = "en" | "or";
 
 const ODIA: Record<string, string> = {
-  "STUDY SPACE": "ଅଧ୍ୟୟନ ସ୍ଥାନ", Overview: "ସମୀକ୍ଷା", Reasoning: "ଯୁକ୍ତି", English: "ଇଂରାଜୀ", Odia: "ଓଡ଼ିଆ",
+  "STUDY SPACE": "ଅଧ୍ୟୟନ ସ୍ଥାନ", Overview: "ସମୀକ୍ଷା", Reasoning: "ଯୁକ୍ତି", English: "ଇଂରାଜୀ", Odia: "ଓଡ଼ିଆ", Math: "ଗଣିତ",
+  Support: "ସହାୟତା", "Sign in": "ସାଇନ୍ ଇନ୍", Register: "ପଞ୍ଜୀକରଣ", "Sign out": "ସାଇନ୍ ଆଉଟ୍", Admin: "ପ୍ରଶାସକ",
   "My progress": "ମୋର ଅଗ୍ରଗତି", "Access & help": "ପ୍ରବେଶ ଓ ସହାୟତା", "My study space": "ମୋର ଅଧ୍ୟୟନ ସ୍ଥାନ",
   "Need help?": "ସହାୟତା ଦରକାର?", "LOCAL PREVIEW": "ସ୍ଥାନୀୟ ପୂର୍ବଦୃଶ୍ୟ", "Student preview": "ଛାତ୍ର ପୂର୍ବଦୃଶ୍ୟ",
   "Words become": "ଶବ୍ଦ ହୁଏ", "marks with practice.": "ଅଭ୍ୟାସରେ ନମ୍ବର।", "Choose a chapter": "ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
   "Browse chapters": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ", "Choose an English chapter": "ଇଂରାଜୀ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
-  "Choose an Odia chapter": "ଓଡ଼ିଆ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
+  "Choose an Odia chapter": "ଓଡ଼ିଆ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ", "Choose a Math chapter": "ଗଣିତ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
   "CHAPTER-WISE PRACTICE": "ଅଧ୍ୟାୟ ଅନୁସାରେ ଅଭ୍ୟାସ", "YOUR RECENT ATTEMPTS": "ଆପଣଙ୍କ ସାମ୍ପ୍ରତିକ ପରୀକ୍ଷା",
   "Keep your progress in view": "ଆପଣଙ୍କ ଅଗ୍ରଗତି ଦେଖନ୍ତୁ", "Your first English score will appear here.": "ଆପଣଙ୍କ ପ୍ରଥମ ଇଂରାଜୀ ଫଳ ଏଠାରେ ଦେଖାଯିବ।",
   "Clear history": "ଇତିହାସ ହଟାନ୍ତୁ", "Start test ↗": "ପରୀକ୍ଷା ଆରମ୍ଭ ↗", "Opening…": "ଖୋଲୁଛି…",
@@ -40,6 +41,35 @@ const ODIA: Record<string, string> = {
   "Practice for Odisha Police, OSSC and OSSSC exams.": "ଓଡ଼ିଶା ପୋଲିସ୍, OSSC ଓ OSSSC ପରୀକ୍ଷା ପାଇଁ ଅଭ୍ୟାସ କରନ୍ତୁ।",
 };
 
+const PREF_EVENT = "odisha-prep-pref-change";
+
+function subscribePrefs(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(PREF_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(PREF_EVENT, callback);
+  };
+}
+
+function getThemeSnapshot(): Theme {
+  try {
+    const saved = localStorage.getItem("odisha-prep-theme");
+    return saved === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getLanguageSnapshot(): Language {
+  try {
+    const saved = localStorage.getItem("odisha-prep-language");
+    return saved === "or" ? "or" : "en";
+  } catch {
+    return "en";
+  }
+}
+
 function translateText(value: string, language: Language) {
   if (language === "en") return value;
   const leading = value.match(/^\s*/)?.[0] ?? "";
@@ -63,22 +93,12 @@ function translatePage(language: Language, originals: WeakMap<Text, string>) {
 }
 
 export default function SitePreferences() {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [language, setLanguage] = useState<Language>("en");
+  const theme = useSyncExternalStore(subscribePrefs, getThemeSnapshot, () => "light" as Theme);
+  const language = useSyncExternalStore(subscribePrefs, getLanguageSnapshot, () => "en" as Language);
   const originals = useRef(new WeakMap<Text, string>());
 
   useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem("odisha-prep-theme");
-      const savedLanguage = localStorage.getItem("odisha-prep-language");
-      if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
-      if (savedLanguage === "or" || savedLanguage === "en") setLanguage(savedLanguage);
-    } catch { /* Preferences still work for the current page. */ }
-  }, []);
-
-  useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("odisha-prep-theme", theme); } catch { /* Keep the in-memory preference. */ }
   }, [theme]);
 
   useEffect(() => {
@@ -86,12 +106,29 @@ export default function SitePreferences() {
     apply();
     const observer = new MutationObserver(apply);
     observer.observe(document.body, { childList: true, characterData: true, subtree: true });
-    try { localStorage.setItem("odisha-prep-language", language); } catch { /* Keep the in-memory preference. */ }
     return () => observer.disconnect();
   }, [language]);
 
-  return <div className="site-preferences" aria-label="Site display preferences">
-    <button type="button" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"} title={theme === "dark" ? "Light mode" : "Dark mode"}>{theme === "dark" ? "☀" : "☾"}<span>{theme === "dark" ? "Light" : "Dark"}</span></button>
-    <button type="button" onClick={() => setLanguage((value) => value === "or" ? "en" : "or")} aria-label={language === "or" ? "Switch site language to English" : "Switch site language to Odia"} title={language === "or" ? "English" : "ଓଡ଼ିଆ"}>{language === "or" ? "EN" : "ଓଡ଼ିଆ"}</button>
-  </div>;
+  function toggleTheme() {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("odisha-prep-theme", next); } catch { /* Ignore storage failures. */ }
+    window.dispatchEvent(new Event(PREF_EVENT));
+  }
+
+  function toggleLanguage() {
+    const next: Language = language === "or" ? "en" : "or";
+    try { localStorage.setItem("odisha-prep-language", next); } catch { /* Ignore storage failures. */ }
+    window.dispatchEvent(new Event(PREF_EVENT));
+  }
+
+  return (
+    <div className="site-preferences" aria-label="Site display preferences">
+      <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
+        {theme === "dark" ? "☀" : "☾"}<span>{theme === "dark" ? "Light" : "Dark"}</span>
+      </button>
+      <button type="button" onClick={toggleLanguage} aria-label={language === "or" ? "Switch site language to English" : "Switch site language to Odia"} title={language === "or" ? "English" : "ଓଡ଼ିଆ"}>
+        {language === "or" ? "EN" : "ଓଡ଼ିଆ"}
+      </button>
+    </div>
+  );
 }

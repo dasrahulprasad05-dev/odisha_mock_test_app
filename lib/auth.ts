@@ -46,11 +46,14 @@ function secretKey() {
 
 export function hashOpaqueToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
 export function hashThrottleKey(value: string) { return createHmac("sha256", secretKey()).update(value).digest("hex"); }
+
 export function clientAddress(request: Request) {
-  const direct = request.headers.get("x-real-ip")?.trim();
-  if (direct) return direct.slice(0, 80);
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean);
-  return (forwarded?.at(-1) || "unknown").slice(0, 80);
+  const platformIp =
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("cf-connecting-ip")?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return (platformIp || "unknown").slice(0, 80);
 }
 
 export async function readJsonLimited(request: Request, maxBytes: number): Promise<unknown> {
@@ -160,18 +163,44 @@ export async function getActor(): Promise<Actor | null> {
   return { id: session.user.id, email: session.user.email, displayName: session.user.displayName, role: session.user.role, mfaVerifiedAt: session.mfaVerifiedAt };
 }
 
+export async function getPackSummary(userId: string) {
+  const now = new Date();
+  const active = await prisma.accessGrant.findFirst({
+    where: { studentId: userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
+    orderBy: { expiresAt: "desc" },
+    select: { status: true, startsAt: true, expiresAt: true },
+  });
+  if (active) {
+    return { active: true, status: active.status, expiresAt: active.expiresAt.toISOString() };
+  }
+  const latest = await prisma.accessGrant.findFirst({
+    where: { studentId: userId },
+    orderBy: { createdAt: "desc" },
+    select: { status: true, expiresAt: true },
+  });
+  return { active: false, status: latest?.status ?? null, expiresAt: latest?.expiresAt.toISOString() ?? null };
+}
+
 export async function hasActivePack(userId: string) {
-  return Boolean(await prisma.accessGrant.findFirst({ where: { studentId: userId, status: "ACTIVE", startsAt: { lte: new Date() }, expiresAt: { gt: new Date() } }, select: { id: true } }));
+  const now = new Date();
+  return Boolean(await prisma.accessGrant.findFirst({ where: { studentId: userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } }, select: { id: true } }));
 }
 
 export function apiOriginIsSame(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
   try {
-    const originUrl = new URL(origin);
-    const requestHost = new URL(request.url).host;
-    if (originUrl.host !== requestHost) return false;
-    return request.headers.get("sec-fetch-site") !== "cross-site";
+    const originHost = new URL(origin).host;
+    const allowedHosts = new Set<string>([new URL(request.url).host]);
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    if (forwardedHost) allowedHosts.add(forwardedHost);
+    const hostHeader = request.headers.get("host")?.trim();
+    if (hostHeader) allowedHosts.add(hostHeader);
+    if (process.env.APP_URL) {
+      try { allowedHosts.add(new URL(process.env.APP_URL).host); } catch { /* Ignore invalid APP_URL. */ }
+    }
+    return allowedHosts.has(originHost);
   } catch { return false; }
 }
 
@@ -192,3 +221,19 @@ export async function recordThrottleFailure(key: string, limit: number, windowMs
 }
 
 export async function clearThrottle(key: string) { await prisma.authThrottle.deleteMany({ where: { key } }); }
+
+export async function cleanupExpiredAuthRecords() {
+  const now = new Date();
+  const staleWindow = new Date(now.getTime() - 24 * 60 * 60_000);
+  await Promise.all([
+    prisma.session.deleteMany({ where: { expiresAt: { lte: now } } }),
+    prisma.authThrottle.deleteMany({
+      where: {
+        OR: [
+          { blockedUntil: { lte: now } },
+          { blockedUntil: null, windowStartedAt: { lte: staleWindow } },
+        ],
+      },
+    }),
+  ]);
+}

@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
-import { getReasoningBank } from "@/lib/reasoning-bank";
+import { getActor } from "@/lib/auth";
+import { getSubjectCatalog } from "@/lib/test-engine";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json({ error: "Student access is not configured yet." }, { status: 503, headers: { "Cache-Control": "no-store" } });
-  }
-  const bank = await getReasoningBank();
-  return NextResponse.json({
-    status: bank.status,
-    chapters: bank.chapters.map(({ chapterNo, chapter, total, bookQuestionsImported, originalQuestionsAdded }) => ({
-      chapterNo, chapter, total, bookQuestionsImported, originalQuestionsAdded,
-    })),
-  }, { headers: { "Cache-Control": "no-store" } });
+  const actor = await getActor();
+  const isAdmin = actor?.role === "ADMIN";
+  const result = await getSubjectCatalog("Reasoning", isAdmin);
+  return NextResponse.json(
+    {
+      status: result.chapters.length ? "READY" : "UNPUBLISHED",
+      chapters: result.chapters,
+      modes: "modes" in result ? result.modes : { fullAvailable: false, expectedAvailable: false },
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
