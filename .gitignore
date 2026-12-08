@@ -14,3 +14,8 @@ __pycache__/
 /.deps/
 /tmp/
 /private-data/
+/question-pdfs/inbox/*
+!/question-pdfs/inbox/README.md
+*.pdf
+*.docx
+*.doc
