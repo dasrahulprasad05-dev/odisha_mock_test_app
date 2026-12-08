@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getReasoningBank, publicQuestion, selectReasoningQuestions, type TestMode } from "@/lib/reasoning-bank";
+import { requireStudentPack } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,8 @@ export async function GET(request: NextRequest) {
   if (process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "Student access is not configured yet." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
+  const auth = await requireStudentPack();
+  if (auth.response) return auth.response;
   const params = request.nextUrl.searchParams;
   const rawMode = params.get("mode") ?? "chapter";
   if (!(["chapter", "full", "expected"] as string[]).includes(rawMode)) {

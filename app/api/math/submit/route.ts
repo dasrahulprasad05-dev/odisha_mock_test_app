@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getMathBank, selectMathQuestions } from "@/lib/math-bank";
+import { apiOriginIsSame, requireStudentPack } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 const Submission = z.object({ chapterNo: z.number().int().min(1).max(4), questionIds: z.array(z.string().regex(/^math-ch0[1-4]-q\d{3}$/)).length(300), answers: z.record(z.string(), z.enum(["A", "B", "C", "D"])) });
 export async function POST(request: NextRequest) {
+  if (!apiOriginIsSame(request)) return NextResponse.json({ error: "Request could not be verified." }, { status: 403 });
   if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Student access is not configured yet." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  const auth = await requireStudentPack();
+  if (auth.response) return auth.response;
   if (Number(request.headers.get("content-length") ?? 0) > 100_000) return NextResponse.json({ error: "That submission is too large." }, { status: 413 });
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "That submission could not be read." }, { status: 400 }); }

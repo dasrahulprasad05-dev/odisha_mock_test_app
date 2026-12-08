@@ -196,6 +196,9 @@ export default function ReasoningPage() {
           <a className="reasoning-nav-item selected" href="/reasoning"><span>▦</span>Reasoning</a>
           <a className="reasoning-nav-item" href="/english"><span>Ab</span>English</a>
           <a className="reasoning-nav-item" href="/math"><span>∑</span>Math</a>
+          <a className="reasoning-nav-item" href="/support"><span>✉</span>Support</a>
+          <a className="reasoning-nav-item" href="/login"><span>↪</span>Sign in</a>
+          <a className="reasoning-nav-item" href="/register"><span>＋</span>Register</a>
           <button className="reasoning-nav-item" onClick={() => document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" })}><span>◔</span>My progress</button>
           <button className="reasoning-nav-item" onClick={() => setNotice("Progress is saved in this browser preview. Sign in will be added with the account system.")}><span>♧</span>Access &amp; help</button>
         </nav>

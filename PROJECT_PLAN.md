@@ -8,7 +8,7 @@ A free-to-use mock-test platform for Odisha exam preparation, starting with Odis
 
 - **Web app and server:** Next.js (TypeScript, App Router). One codebase for the student/admin interface and server-side API routes.
 - **Database:** PostgreSQL, accessed through Prisma ORM.
-- **Authentication:** Auth.js with database-backed sessions, secure password hashing, email verification, and a separate administrator role. Require MFA for administrator accounts.
+- **Authentication:** Database-backed opaque sessions, scrypt password hashes, server-side student/admin roles, and authenticator-based MFA for administrators. Email verification and password recovery require an email provider and remain deployment prerequisites.
 - **Background work:** A small job worker for PDF parsing and other tasks that should not block web requests.
 - **PDF storage:** Private object storage (such as an S3-compatible service); never expose uploaded source PDFs as public files.
 - **Deployment:** A managed application host and managed PostgreSQL with automated backups, TLS, secret storage, and separate development/production environments.
@@ -98,5 +98,6 @@ Treat 100 simultaneous active students as a capacity target to verify, not a gua
 ## Remaining product choices
 
 - Set the first pack durations and clarify whether the access period starts when the admin approves or on a date the admin chooses. Proposed default: it starts at approval and the admin chooses the duration.
+- Configure email verification and account recovery with a transactional email provider before production accounts are opened.
 - Decide the scoring rules, negative marking, timer behavior, and whether explanations are shown immediately or after a test closes.
 - Decide whether shared rankings are opt-in and whether display names are pseudonyms. Proposed default: let students choose a display name and offer a leaderboard visibility setting.

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getReasoningBank, selectReasoningQuestions, type TestMode } from "@/lib/reasoning-bank";
+import { apiOriginIsSame, requireStudentPack } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +13,12 @@ const SubmissionSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!apiOriginIsSame(request)) return NextResponse.json({ error: "Request could not be verified." }, { status: 403 });
   if (process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "Student access is not configured yet." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
+  const auth = await requireStudentPack();
+  if (auth.response) return auth.response;
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 64_000) return NextResponse.json({ error: "That submission is too large." }, { status: 413 });
   let body: unknown;

@@ -155,6 +155,9 @@ export default function EnglishPage() {
           <a href="/reasoning"><span>▦</span>Reasoning</a>
           <a href="/math"><span>∑</span>Math</a>
           <a className="active" href="/english"><span>Ab</span>English</a>
+          <a href="/support"><span>✉</span>Support</a>
+          <a href="/login"><span>↪</span>Sign in</a>
+          <a href="/register"><span>＋</span>Register</a>
         </nav>
         <div className="english-sidebar-bottom"><span>✳</span><b>Words become<br />marks with practice.</b><p>Work through the questions, then use the PDF clues to review your answers.</p><a href="#english-chapters">Choose a chapter ↗</a></div>
         <div className="english-profile"><span>S</span><div><b>Student preview</b><small>Progress on this device</small></div></div>

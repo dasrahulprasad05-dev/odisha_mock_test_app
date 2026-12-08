@@ -6,23 +6,26 @@ Odisha Prep is a mock-test platform for Odisha Police, OSSC, and OSSSC exam prep
 
 The app currently includes a local student preview with chapter-wise Reasoning and English practice, answer review, timers, dark mode, and English/Odia interface labels. The English preview has six 300-question chapters (chapters 1–4, 6 and 7). The question bank and diagram images are staged privately under `private-data/` and are excluded from Git.
 
-Student registration, database-backed attempt history, entitlement checks for signed-in students, admin tools, and manual access requests still need implementation. Practice and grading APIs run only in development mode; production APIs return `503` until access control is connected. Do not deploy this preview for students.
+Student registration and login, database-backed sessions, administrator MFA, a monitored text-only support inbox, and admin pack-access controls are now implemented. Test APIs require a signed-in administrator or a student with an active pack grant. Practice and grading APIs still return `503` in production because question banks and attempt persistence have not yet been moved to the production database. Do not deploy this preview for students.
 
 The current pack model is one grant per student that unlocks every published test for an admin-selected time window. Students can self-register in the planned flow. There is no online payment processing. The future request flow will ask for a payer name and transaction reference through a private conversation; it must not request bank/card credentials or one-time codes.
 
 ## Run locally
 
 1. Install Node.js 24.11+ and Docker Desktop (or PostgreSQL 15+).
-2. Copy `.env.example` to `.env`; set a random `POSTGRES_PASSWORD`, use the same value in `DATABASE_URL`, and set a random `AUTH_SECRET`.
+2. Copy `.env.example` to `.env`; set a random `POSTGRES_PASSWORD`, use the same value in `DATABASE_URL`, and set a unique random `AUTH_SECRET` of at least 32 characters.
 3. Run `docker compose up -d database` to start a local database bound to this computer only.
 4. Run `npm install`, `npm run db:generate`, and `npm run db:migrate`.
-5. Run `npm run dev` and open `http://localhost:3000`. The reasoning preview is at `/reasoning`; English chapter tests are at `/english`.
+5. Create the initial administrator from a local terminal. Set `ADMIN_EMAIL`, `ADMIN_DISPLAY_NAME`, and a unique `ADMIN_PASSWORD` of at least 16 characters in the terminal environment, then run `npm run db:create-admin`. Save the printed authenticator setup URI privately and add it to an authenticator app. The command is one-time and there is no public admin registration.
+6. Run `npm run dev` and open `http://localhost:3000`. Student registration is at `/register`, sign-in is at `/login`, the support inbox is at `/support`, and the protected admin workspace is at `/admin`.
+
+Students sign up with a display name, email, and password of at least 12 characters. Sign-in uses database-backed sessions whose random tokens are stored only as hashes; passwords use scrypt. Admin sign-in additionally requires a time-based authenticator code, which cannot be reused, and access changes require an MFA-authenticated session from the last 10 minutes. Student/admin role checks run in the server handlers. Support is a plain-text, admin-visible conversation; students are told not to share passwords, one-time codes, or sensitive personal information. Sign-up email verification and password recovery are not configured because no email provider is connected.
 
 ## Security notes
 
 - Never rely on browser-only role checks. Enforce student/admin access on the server in every protected handler.
 - Keep answer keys server-side; do not send correctness fields to the student before grading.
-- Create admin accounts through a controlled process and require MFA before production use.
+- Create the initial admin only through the one-time local setup command; require MFA before production use.
 - Use private storage for uploaded PDFs, protect secrets in the host's secret manager, and enable database backups before launch.
 - Shared rankings should use student-selected display names and be opt-in. Do not show emails or private support messages.
 - The page Content Security Policy uses a fresh per-request nonce. Production also sends HSTS; serve the production site over HTTPS.
