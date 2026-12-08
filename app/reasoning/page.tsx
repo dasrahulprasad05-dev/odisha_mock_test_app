@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SitePreferences from "@/components/site-preferences";
+import TimerSetupDialog from "@/components/timer-setup-dialog";
 
 type Mode = "chapter" | "full" | "expected";
 type Chapter = { chapterNo: number; chapter: string; total: number; bookQuestionsImported: number; originalQuestionsAdded: number };
@@ -45,6 +46,7 @@ export default function ReasoningPage() {
   const [notice, setNotice] = useState("");
   const [today, setToday] = useState("");
   const [saved, setSaved] = useState(false);
+  const [pendingTimer, setPendingTimer] = useState<{ mode: Mode; chapterNo?: number } | null>(null);
 
   useEffect(() => {
     setToday(new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date()));
@@ -74,7 +76,7 @@ export default function ReasoningPage() {
   const timePercent = testPack ? Math.max(0, (secondsLeft / (testPack.durationMinutes * 60)) * 100) : 100;
   const allQuestions = testPack?.questions ?? [];
 
-  const startTest = useCallback(async (mode: Mode, chapterNo?: number) => {
+  const startTest = useCallback(async (mode: Mode, chapterNo?: number, durationSeconds?: number) => {
     setWorking(true);
     setNotice("");
     try {
@@ -83,11 +85,12 @@ export default function ReasoningPage() {
       const response = await fetch(`/api/reasoning/questions?${params.toString()}`, { cache: "no-store" });
       const data = await response.json() as TestPack & { error?: string };
       if (!response.ok) throw new Error(data.error ?? "The test could not be opened.");
-      setTestPack(data);
+      const adjusted = { ...data, durationMinutes: durationSeconds ? durationSeconds / 60 : data.durationMinutes };
+      setTestPack(adjusted);
       setAnswers({});
       setMarked([]);
       setActiveQuestion(0);
-      setSecondsLeft(data.durationMinutes * 60);
+      setSecondsLeft(durationSeconds ?? data.durationMinutes * 60);
       setResult(null);
       setConfirmSubmit(false);
       setSaved(false);
@@ -192,6 +195,7 @@ export default function ReasoningPage() {
           <a className="reasoning-nav-item" href="/"><span>⌂</span>Overview</a>
           <a className="reasoning-nav-item selected" href="/reasoning"><span>▦</span>Reasoning</a>
           <a className="reasoning-nav-item" href="/english"><span>Ab</span>English</a>
+          <a className="reasoning-nav-item" href="/math"><span>∑</span>Math</a>
           <button className="reasoning-nav-item" onClick={() => document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" })}><span>◔</span>My progress</button>
           <button className="reasoning-nav-item" onClick={() => setNotice("Progress is saved in this browser preview. Sign in will be added with the account system.")}><span>♧</span>Access &amp; help</button>
         </nav>
@@ -226,7 +230,7 @@ export default function ReasoningPage() {
                 <article><span className="result-stat-icon gray">–</span><small>Unanswered</small><b>{result.unansweredCount}<i> questions</i></b></article>
                 <article><span className="result-stat-icon violet">◷</span><small>Progress saved</small><b>{saved ? "This device" : "Not saved"}<i> locally</i></b></article>
               </div>
-              <div className="review-header"><div><div className="eyebrow"><span /> ANSWER REVIEW</div><h2>Learn from this attempt</h2></div><button className="outline-action" onClick={() => void startTest(testPack.mode, testPack.chapterNo)}>Try this test again <span>↻</span></button></div>
+              <div className="review-header"><div><div className="eyebrow"><span /> ANSWER REVIEW</div><h2>Learn from this attempt</h2></div><button className="outline-action" onClick={() => testPack.mode === "chapter" ? setPendingTimer({ mode: "chapter", chapterNo: testPack.chapterNo }) : void startTest(testPack.mode, testPack.chapterNo)}>Try this test again <span>↻</span></button></div>
               <div className="review-filters" role="group" aria-label="Filter answer review">
                 {(["all", "incorrect", "unanswered"] as ResultFilter[]).map((filter) => <button key={filter} className={resultFilter === filter ? "active" : ""} onClick={() => setResultFilter(filter)}>{filter === "all" ? `All ${result.total}` : filter === "incorrect" ? `Incorrect ${result.incorrectCount}` : `Unanswered ${result.unansweredCount}`}</button>)}
               </div>
@@ -282,7 +286,7 @@ export default function ReasoningPage() {
               </section>
 
               {activeTab === "chapter" ? <section id="chapter-library" className="chapter-section"><div className="library-heading"><div><div className="eyebrow"><span /> CHAPTER LIBRARY</div><h2>Choose a topic to practice</h2><p>Each chapter test has up to 100 questions with instant answer review.</p></div><label className="search-field"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a chapter" aria-label="Find a chapter" /><kbd>/</kbd></label></div>
-                {loading ? <div className="loading-state"><span className="loading-spinner" />Preparing the reasoning library…</div> : <div className="chapter-grid">{visibleChapters.map((chapter, index) => <article className={`chapter-card ${working ? "chapter-loading" : ""}`} key={chapter.chapterNo} role="button" tabIndex={working ? -1 : 0} aria-label={`Open ${chapter.chapter} practice test`} aria-disabled={working} onClick={() => { if (!working) void startTest("chapter", chapter.chapterNo); }} onKeyDown={(event) => { if (!working && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); void startTest("chapter", chapter.chapterNo); } }}><div className="chapter-card-top"><span className={`chapter-icon chapter-tone-${index % 6}`}>{iconFor(index)}</span><span className="chapter-number">CHAPTER {String(chapter.chapterNo).padStart(2, "0")}</span></div><h3>{chapter.chapter}</h3><div className="chapter-card-meta"><span>{chapter.total} questions</span><span>·</span><span>60 min</span></div><div className="chapter-card-bottom"><span>{chapter.bookQuestionsImported} book · {chapter.originalQuestionsAdded} new</span><span className="chapter-open-label">{working ? "Opening…" : "Start test ↗"}</span></div></article>)}</div>}
+                {loading ? <div className="loading-state"><span className="loading-spinner" />Preparing the reasoning library…</div> : <div className="chapter-grid">{visibleChapters.map((chapter, index) => <article className={`chapter-card ${working ? "chapter-loading" : ""}`} key={chapter.chapterNo} role="button" tabIndex={working ? -1 : 0} aria-label={`Open ${chapter.chapter} practice test`} aria-disabled={working} onClick={() => { if (!working) setPendingTimer({ mode: "chapter", chapterNo: chapter.chapterNo }); }} onKeyDown={(event) => { if (!working && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); setPendingTimer({ mode: "chapter", chapterNo: chapter.chapterNo }); } }}><div className="chapter-card-top"><span className={`chapter-icon chapter-tone-${index % 6}`}>{iconFor(index)}</span><span className="chapter-number">CHAPTER {String(chapter.chapterNo).padStart(2, "0")}</span></div><h3>{chapter.chapter}</h3><div className="chapter-card-meta"><span>{chapter.total} questions</span><span>·</span><span>Set your time</span></div><div className="chapter-card-bottom"><span>{chapter.bookQuestionsImported} book · {chapter.originalQuestionsAdded} new</span><span className="chapter-open-label">{working ? "Opening…" : "Start test ↗"}</span></div></article>)}</div>}
                 {!loading && !visibleChapters.length && <div className="empty-review">No chapters match that search.</div>}
               </section> : <section className="selected-mock-section"><div className="selected-mock-card"><div className="selected-mock-art"><span>{activeTab === "full" ? "75:00" : "56"}</span><div className="mock-art-shape">{activeTab === "full" ? "∴" : "✳"}</div></div><div className="selected-mock-copy"><div className="eyebrow"><span /> {activeTab === "full" ? "MIXED EXAM PRACTICE" : "BALANCED CHAPTER PRACTICE"}</div><h2>{activeTab === "full" ? "Full reasoning mock" : "Most expected practice"}</h2><p>{activeTab === "full" ? "A 100-question reasoning paper with items mixed across 25 topics. Settle in and work at your own pace." : "Two source-book questions from each of the 28 chapters, for a broad and balanced revision session."}</p><div className="mock-facts"><span>▦ &nbsp;{activeTab === "full" ? "100 questions" : "56 questions"}</span><span>◷ &nbsp;{activeTab === "full" ? "75 minutes" : "35 minutes"}</span><span>✳ &nbsp;Reasoning</span></div><button className="primary-button" disabled={working} onClick={() => void startTest(activeTab)}>{working ? "Preparing test…" : "Start practice"} <span>↗</span></button><small className="mock-disclosure">“Most expected” is a revision set, not a prediction of exam questions.</small></div></div><div className="mock-info-row"><div><b>Answer review</b><span>See correct answers after you submit.</span></div><div><b>Flexible pace</b><span>Pause to review, then submit when ready.</span></div><div><b>Progress history</b><span>Scores stay saved in this browser.</span></div></div></section>}
 
@@ -295,6 +299,7 @@ export default function ReasoningPage() {
       </section>
 
       {confirmSubmit && testPack && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmSubmit(false); }}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><button className="modal-close" aria-label="Close" onClick={() => setConfirmSubmit(false)}>×</button><span className="confirm-icon">✓</span><div className="eyebrow"><span /> CHECK YOUR TEST</div><h2 id="confirm-title">Ready to see your results?</h2><p>You’ve answered <b>{Object.keys(answers).length}</b> of {allQuestions.length} questions and marked <b>{marked.length}</b> for review.</p>{allQuestions.length - Object.keys(answers).length > 0 && <div className="unanswered-note">{allQuestions.length - Object.keys(answers).length} questions are still unanswered. You can submit now or go back.</div>}<div className="modal-actions"><button className="outline-action" onClick={() => setConfirmSubmit(false)}>Keep practicing</button><button className="primary-button" disabled={working} onClick={() => void submitTest()}>{working ? "Checking…" : "Submit test"} <span>↗</span></button></div></section></div>}
+      <TimerSetupDialog open={pendingTimer !== null} onClose={() => setPendingTimer(null)} defaultSeconds={3600} onStart={(seconds) => { const pending = pendingTimer; setPendingTimer(null); if (pending) void startTest(pending.mode, pending.chapterNo, seconds); }} />
     </main>
   );
 }
