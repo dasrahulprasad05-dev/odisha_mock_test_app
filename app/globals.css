@@ -95,8 +95,15 @@ html[data-theme="dark"] {
 }
 
 html {
+  box-sizing: border-box;
   scroll-behavior: smooth;
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
