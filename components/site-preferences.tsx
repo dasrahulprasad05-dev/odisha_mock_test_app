@@ -84,17 +84,34 @@ function translateText(value: string, language: Language) {
   return `${leading}${ODIA[core] ?? core}${trailing}`;
 }
 
-function translatePage(language: Language, originals: WeakMap<Text, string>) {
+function translatePage(
+  language: Language,
+  originals: WeakMap<Text, string>,
+  lastWritten: WeakMap<Text, string>,
+) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
     const text = node as Text;
     const parent = text.parentElement;
-    if (!parent || parent.closest("[data-no-translate],.question-card,.review-card,.choice-btn,.review-opt,.clue-box,.support-msg,.odia-text")) continue;
-    const original = originals.get(text) ?? text.nodeValue ?? "";
-    if (!originals.has(text)) originals.set(text, original);
+    if (
+      !parent ||
+      parent.closest(
+        "[data-no-translate],.question-card,.review-card,.choice-btn,.review-opt,.clue-box,.support-msg,.odia-text,.app-profile-meta",
+      )
+    ) {
+      continue;
+    }
+    const current = text.nodeValue ?? "";
+    if (lastWritten.has(text) && current !== lastWritten.get(text)) {
+      originals.set(text, current);
+    } else if (!originals.has(text)) {
+      originals.set(text, current);
+    }
+    const original = originals.get(text) ?? current;
     const translated = translateText(original, language);
-    if (text.nodeValue !== translated) text.nodeValue = translated;
+    lastWritten.set(text, translated);
+    if (current !== translated) text.nodeValue = translated;
   }
 }
 
@@ -102,13 +119,14 @@ export default function SitePreferences() {
   const theme = useSyncExternalStore(subscribePrefs, getThemeSnapshot, () => "light" as Theme);
   const language = useSyncExternalStore(subscribePrefs, getLanguageSnapshot, () => "en" as Language);
   const originals = useRef(new WeakMap<Text, string>());
+  const lastWritten = useRef(new WeakMap<Text, string>());
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   useEffect(() => {
-    const apply = () => translatePage(language, originals.current);
+    const apply = () => translatePage(language, originals.current, lastWritten.current);
     apply();
     const observer = new MutationObserver(apply);
     observer.observe(document.body, { childList: true, characterData: true, subtree: true });
