@@ -19,8 +19,14 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         body: JSON.stringify(values),
         cache: "no-store",
       });
-      const data = (await response.json()) as { error?: string; redirectTo?: string };
-      if (!response.ok) throw new Error(data.error ?? "This request could not be completed.");
+      const rawText = await response.text();
+      let data: { error?: string; redirectTo?: string } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as { error?: string; redirectTo?: string }) : {};
+      } catch {
+        data = {};
+      }
+      if (!response.ok) throw new Error(data.error ?? `Request failed (HTTP ${response.status}). Check server settings.`);
       window.location.assign(data.redirectTo ?? "/");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "This request could not be completed.");
