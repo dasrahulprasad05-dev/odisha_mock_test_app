@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+/.deps/
+/tmp/
+/private-data/

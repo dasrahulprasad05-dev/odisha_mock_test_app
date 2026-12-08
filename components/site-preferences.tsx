@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Theme = "light" | "dark";
+type Language = "en" | "or";
+
+const ODIA: Record<string, string> = {
+  "STUDY SPACE": "ଅଧ୍ୟୟନ ସ୍ଥାନ", Overview: "ସମୀକ୍ଷା", Reasoning: "ଯୁକ୍ତି", English: "ଇଂରାଜୀ",
+  "My progress": "ମୋର ଅଗ୍ରଗତି", "Access & help": "ପ୍ରବେଶ ଓ ସହାୟତା", "My study space": "ମୋର ଅଧ୍ୟୟନ ସ୍ଥାନ",
+  "Need help?": "ସହାୟତା ଦରକାର?", "LOCAL PREVIEW": "ସ୍ଥାନୀୟ ପୂର୍ବଦୃଶ୍ୟ", "Student preview": "ଛାତ୍ର ପୂର୍ବଦୃଶ୍ୟ",
+  "Words become": "ଶବ୍ଦ ହୁଏ", "marks with practice.": "ଅଭ୍ୟାସରେ ନମ୍ବର।", "Choose a chapter": "ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
+  "Browse chapters": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ", "Choose an English chapter": "ଇଂରାଜୀ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
+  "CHAPTER-WISE PRACTICE": "ଅଧ୍ୟାୟ ଅନୁସାରେ ଅଭ୍ୟାସ", "YOUR RECENT ATTEMPTS": "ଆପଣଙ୍କ ସାମ୍ପ୍ରତିକ ପରୀକ୍ଷା",
+  "Keep your progress in view": "ଆପଣଙ୍କ ଅଗ୍ରଗତି ଦେଖନ୍ତୁ", "Your first English score will appear here.": "ଆପଣଙ୍କ ପ୍ରଥମ ଇଂରାଜୀ ଫଳ ଏଠାରେ ଦେଖାଯିବ।",
+  "Clear history": "ଇତିହାସ ହଟାନ୍ତୁ", "Start test ↗": "ପରୀକ୍ଷା ଆରମ୍ଭ ↗", "Opening…": "ଖୋଲୁଛି…",
+  "← Exit test": "← ପରୀକ୍ଷାରୁ ବାହାରନ୍ତୁ", "← Back to English chapters": "← ଇଂରାଜୀ ଅଧ୍ୟାୟକୁ ଫେରନ୍ତୁ",
+  "← Back to reasoning": "← ଯୁକ୍ତି ଅଧ୍ୟାୟକୁ ଫେରନ୍ତୁ", "← Previous": "← ପୂର୍ବବର୍ତ୍ତୀ",
+  "Next question →": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ →", "Finish test →": "ପରୀକ୍ଷା ସମାପ୍ତ →", "Submit test ↗": "ପରୀକ୍ଷା ଦାଖଲ ↗",
+  "Question map": "ପ୍ରଶ୍ନ ତାଲିକା", "Choose any question": "ଯେକୌଣସି ପ୍ରଶ୍ନ ବାଛନ୍ତୁ", "Jump to any question": "ଯେକୌଣସି ପ୍ରଶ୍ନକୁ ଯାଆନ୍ତୁ",
+  Answered: "ଉତ୍ତର ଦିଆଗଲା", Unanswered: "ଉତ୍ତର ଦିଆଯାଇନି", Correct: "ସଠିକ୍", Wrong: "ଭୁଲ୍", Incorrect: "ଭୁଲ୍",
+  "TIME LEFT": "ବାକି ସମୟ", "Submit your answers?": "ଆପଣଙ୍କ ଉତ୍ତର ଦାଖଲ କରିବେ?", "Keep practicing": "ଅଭ୍ୟାସ ଜାରି ରଖନ୍ତୁ",
+  "Submit test": "ପରୀକ୍ଷା ଦାଖଲ କରନ୍ତୁ", "Try chapter again ↻": "ଅଧ୍ୟାୟ ପୁଣି ଦିଅନ୍ତୁ ↻", "Try this test again ↻": "ପରୀକ୍ଷା ପୁଣି ଦିଅନ୍ତୁ ↻",
+  "TEST COMPLETE": "ପରୀକ୍ଷା ସମାପ୍ତ", "ANSWER REVIEW": "ଉତ୍ତର ସମୀକ୍ଷା", "Question-by-question clues": "ପ୍ରତ୍ୟେକ ପ୍ରଶ୍ନର ସୂଚନା",
+  "Learn from this attempt": "ଏହି ପରୀକ୍ଷାରୁ ଶିଖନ୍ତୁ", "CLUE FROM THE PDF": "PDF ରୁ ସୂଚନା", "Return to English chapters": "ଇଂରାଜୀ ଅଧ୍ୟାୟକୁ ଫେରନ୍ତୁ",
+  "Return to chapter library": "ଅଧ୍ୟାୟ ତାଲିକାକୁ ଫେରନ୍ତୁ", "All": "ସବୁ", "Correct answer": "ସଠିକ୍ ଉତ୍ତର",
+  "PRACTICE PREVIEW": "ଅଭ୍ୟାସ ପୂର୍ବଦୃଶ୍ୟ", "SOURCE BOOK": "ପ୍ରଶ୍ନ ପୁସ୍ତକ", "ORIGINAL PRACTICE": "ନୂତନ ଅଭ୍ୟାସ",
+  "Mark for review": "ପୁନଃଦେଖିବାକୁ ଚିହ୍ନଟ", "Marked for review": "ପୁନଃଦେଖିବାକୁ ଚିହ୍ନଟ ହୋଇଛି",
+  "You are here": "ଆପଣ ଏଠାରେ ଅଛନ୍ତି", Results: "ଫଳାଫଳ", "English test": "ଇଂରାଜୀ ପରୀକ୍ଷା",
+  "Chapter-wise practice": "ଅଧ୍ୟାୟ ଅନୁସାରେ ଅଭ୍ୟାସ", "Choose your next chapter": "ପରବର୍ତ୍ତୀ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
+  "English, made": "ଇଂରାଜୀ ହେଉ", "clearer with practice.": "ଅଭ୍ୟାସରେ ସହଜ।", "Browse chapters ↓": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ ↓",
+  "Search chapters": "ଅଧ୍ୟାୟ ଖୋଜନ୍ତୁ", "Find a chapter": "ଅଧ୍ୟାୟ ଖୋଜନ୍ତୁ", "English practice": "ଇଂରାଜୀ ଅଭ୍ୟାସ",
+  "Remaining": "ବାକି", "Try this test again": "ପରୀକ୍ଷା ପୁଣି ଦିଅନ୍ତୁ",
+  "Finish test": "ପରୀକ୍ଷା ସମାପ୍ତ କରନ୍ତୁ", "Next question": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ", Previous: "ପୂର୍ବବର୍ତ୍ତୀ",
+  "CHAPTER-WISE MOCKS": "ଅଧ୍ୟାୟ ଅନୁସାରେ ମକ୍ ପରୀକ୍ଷା", "FULL-LENGTH MOCKS": "ପୂର୍ଣ୍ଣ ଦୈର୍ଘ୍ୟର ମକ୍ ପରୀକ୍ଷା",
+  "MOST EXPECTED": "ସବୁଠାରୁ ସମ୍ଭାବ୍ୟ", "Your recent attempts": "ଆପଣଙ୍କ ସାମ୍ପ୍ରତିକ ପରୀକ୍ଷା",
+  "Recent progress": "ସାମ୍ପ୍ରତିକ ଅଗ୍ରଗତି", "Chapter library": "ଅଧ୍ୟାୟ ତାଲିକା",
+  "Select your test": "ପରୀକ୍ଷା ବାଛନ୍ତୁ", "Question-by-question review": "ପ୍ରତ୍ୟେକ ପ୍ରଶ୍ନର ସମୀକ୍ଷା",
+  "Practice for Odisha Police, OSSC and OSSSC exams.": "ଓଡ଼ିଶା ପୋଲିସ୍, OSSC ଓ OSSSC ପରୀକ୍ଷା ପାଇଁ ଅଭ୍ୟାସ କରନ୍ତୁ।",
+};
+
+function translateText(value: string, language: Language) {
+  if (language === "en") return value;
+  const leading = value.match(/^\s*/)?.[0] ?? "";
+  const trailing = value.match(/\s*$/)?.[0] ?? "";
+  const core = value.trim();
+  return `${leading}${ODIA[core] ?? core}${trailing}`;
+}
+
+function translatePage(language: Language, originals: WeakMap<Text, string>) {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const text = node as Text;
+    const parent = text.parentElement;
+    if (!parent || parent.closest("[data-no-translate],.english-question-card,.english-review-card,.question-copy,.review-card,.answer-option,.review-option,.explanation")) continue;
+    const original = originals.get(text) ?? text.nodeValue ?? "";
+    if (!originals.has(text)) originals.set(text, original);
+    const translated = translateText(original, language);
+    if (text.nodeValue !== translated) text.nodeValue = translated;
+  }
+}
+
+export default function SitePreferences() {
+  const [theme, setTheme] = useState<Theme>("light");
+  const [language, setLanguage] = useState<Language>("en");
+  const originals = useRef(new WeakMap<Text, string>());
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("odisha-prep-theme");
+      const savedLanguage = localStorage.getItem("odisha-prep-language");
+      if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
+      if (savedLanguage === "or" || savedLanguage === "en") setLanguage(savedLanguage);
+    } catch { /* Preferences still work for the current page. */ }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("odisha-prep-theme", theme); } catch { /* Keep the in-memory preference. */ }
+  }, [theme]);
+
+  useEffect(() => {
+    const apply = () => translatePage(language, originals.current);
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    try { localStorage.setItem("odisha-prep-language", language); } catch { /* Keep the in-memory preference. */ }
+    return () => observer.disconnect();
+  }, [language]);
+
+  return <div className="site-preferences" aria-label="Site display preferences">
+    <button type="button" onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"} title={theme === "dark" ? "Light mode" : "Dark mode"}>{theme === "dark" ? "☀" : "☾"}<span>{theme === "dark" ? "Light" : "Dark"}</span></button>
+    <button type="button" onClick={() => setLanguage((value) => value === "or" ? "en" : "or")} aria-label={language === "or" ? "Switch site language to English" : "Switch site language to Odia"} title={language === "or" ? "English" : "ଓଡ଼ିଆ"}>{language === "or" ? "EN" : "ଓଡ଼ିଆ"}</button>
+  </div>;
+}
