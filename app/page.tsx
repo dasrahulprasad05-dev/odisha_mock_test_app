@@ -26,7 +26,7 @@ type ActiveAttemptRow = {
 const SUBJECTS = [
   { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,800 Qs · 28 chapters", desc: "Chapter-wise, 100-question full mock, and 56-question expected set with visual figures." },
   { href: "/english", badge: "Ab", name: "English", count: "2,100 Qs · 7 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, and tenses." },
-  { href: "/math", badge: "∑", name: "Math", count: "1,800 Qs · 6 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, and ratio & proportion." },
+  { href: "/math", badge: "∑", name: "Math", count: "2,700 Qs · 9 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, and mensuration." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "1,800 Qs · 6 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ଓ ପ୍ରତିଶବ୍ଦ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
   { href: "/computer", badge: "⌘", name: "Computer", count: "2,100 Qs · 7 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, and Digital Payments." },
 ];
@@ -84,7 +84,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            10,600+ curated mock questions across Reasoning, English, Math, Odia, and Computer—with instant autosave, keyboard shortcuts, and detailed solutions.
+            11,500+ curated mock questions across Reasoning, English, Math, Odia, and Computer—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/reasoning">
@@ -105,7 +105,7 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>10.6k</b>
+            <b>11.5k</b>
             <span>5 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>

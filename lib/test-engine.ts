@@ -20,6 +20,8 @@ const MATH_SLUG_CHAPTER: Record<string, number> = {
   "math-percentage": 4,
   "math-profit-and-loss": 5,
   "math-ratio-and-proportion": 6,
+  "math-simple-interest": 8,
+  "math-mensuration": 9,
 };
 
 const COMPUTER_SLUG_CHAPTER: Record<string, number> = {

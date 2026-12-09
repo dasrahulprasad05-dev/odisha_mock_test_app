@@ -27,10 +27,18 @@ QUESTION_FILES = [
     {"chapterNo": 4, "chapter": "Percentage", "pdf": Path(r"D:\OUSSSC MATH\Ch04_Percentage_300_MCQs.pdf")},
     {"chapterNo": 5, "chapter": "Profit and Loss", "pdf": Path(r"D:\OUSSSC MATH\Ch05_Profit_and_Loss_300_MCQs.pdf")},
     {"chapterNo": 6, "chapter": "Ratio and Proportion", "pdf": Path(r"D:\OUSSSC MATH\Ch06_Ratio_and_Proportion_300_MCQs.pdf")},
+    {"chapterNo": 7, "chapter": "Profit and Loss", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch07_Profit_and_Loss_300_MCQs.pdf", "format": "q_dot"},
+    {"chapterNo": 8, "chapter": "Simple Interest", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch08_Simple_Interest_300_MCQs.pdf", "format": "q_dot"},
+    {"chapterNo": 9, "chapter": "Mensuration", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch09_Mensuration_300_MCQs.pdf", "format": "q_dot"},
 ]
 HEADER = re.compile(r"(?m)^\s*Odisha Police Constable 2026\s*\|\s*Maths\s*\|[^\n]*\n?", re.IGNORECASE)
+HEADER_QDOT = re.compile(r"(?m)^\s*Maths\s*\|\s*Chapter\s+\d+:[^\n]*\n?", re.IGNORECASE)
 PAGE_NO = re.compile(r"(?m)^\s*-\s*\d+\s*-\s*$")
 SECTION = re.compile(r"(?m)^\s*SECTION\s+\d+\s*:\s*[^\n]*\n(?:[^\n]*\n)?", re.IGNORECASE)
+SECTION_QDOT = re.compile(
+    r"(?m)^\s*SECTION\s+[A-E]\s*:[^\n]*\n(?:[^\n]*questions\s*•\s*Q\d+\s+to\s+Q\d+[^\n]*\n?)?",
+    re.IGNORECASE,
+)
 SOLUTION = re.compile(
     r"(?ms)^\s*Q\s*(\d{1,3})\.\s*Ans:\s*\(([A-D])\)\s*([^\n]*)\n?(.*?)(?=^\s*Q\s*\d{1,3}\.\s*Ans:|\Z)",
     re.IGNORECASE,
@@ -149,14 +157,121 @@ def normalize_answer(value: str) -> str:
     return re.sub(r"[\s,]+", "", value)
 
 
+def clean_qdot_text(value: str) -> str:
+    value = HEADER_QDOT.sub("", value)
+    value = SECTION_QDOT.sub("", value)
+    value = value.replace("\u00a0", " ").replace("\ufffd", "")
+    return re.sub(r"[ \t]+", " ", value).strip()
+
+
+def extract_questions_qdot(pdf: Any) -> dict[int, dict[str, Any]]:
+    cleaned_pages: list[str] = []
+    source_pages: dict[int, int] = {}
+    for page_index, page in enumerate(pdf.pages):
+        text = page.extract_text(x_tolerance=2, y_tolerance=3) or ""
+        if re.search(r"(?m)^\s*ANSWER KEY\s*$", text, re.IGNORECASE):
+            break
+        if page_index < 2:
+            continue
+        cleaned = clean_qdot_text(text)
+        for match in re.finditer(r"(?m)^\s*Q(\d{1,3})\.\s*", cleaned):
+            num = int(match.group(1))
+            if num not in source_pages:
+                source_pages[num] = page_index + 1
+        cleaned_pages.append(cleaned)
+
+    full_text = "\n".join(cleaned_pages)
+    result: dict[int, dict[str, Any]] = {}
+    for match in re.finditer(r"(?ms)^\s*Q(\d{1,3})\.\s*(.*?)(?=^\s*Q\d{1,3}\.\s*|\Z)", full_text):
+        number = int(match.group(1))
+        if not (1 <= number <= 300):
+            continue
+        body = match.group(2).strip()
+        a_match = re.search(r"(?m)^\s*\(A\)", body)
+        if not a_match:
+            raise ValueError(f"Question {number}: missing option (A).")
+        prompt = re.sub(r"\s+", " ", body[:a_match.start()]).strip()
+        option_block = body[a_match.start():]
+        choices = list(OPTION.finditer(option_block))
+        if len(choices) < 4 or [item.group(1) for item in choices[:4]] != list("ABCD"):
+            raise ValueError(f"Question {number}: missing options A-D.")
+        option_map: dict[str, str] = {}
+        for choice_index, choice in enumerate(choices[:4]):
+            end = choices[choice_index + 1].start() if choice_index < 3 else len(option_block)
+            option_map[choice.group(1)] = re.sub(r"\s+", " ", option_block[choice.end():end]).strip()
+        if not prompt or any(not option_map.get(label) for label in "ABCD"):
+            raise ValueError(f"Question {number}: empty prompt or option.")
+        result[number] = {
+            "prompt": prompt,
+            "options": option_map,
+            "sourcePage": source_pages.get(number, 3),
+        }
+    if set(result) != set(range(1, 301)):
+        missing = sorted(set(range(1, 301)) - set(result))
+        raise ValueError(f"Q-dot question extraction found {len(result)} items; missing: {missing[:20]}.")
+    return result
+
+
+def extract_answer_key_qdot(pdf: Any) -> dict[int, str]:
+    pages: list[str] = []
+    in_key = False
+    for page in pdf.pages:
+        text = page.extract_text() or ""
+        if re.search(r"(?m)^\s*ANSWER KEY\s*$", text, re.IGNORECASE):
+            in_key = True
+        if in_key and re.search(r"(?m)^\s*ANSWERS WITH EXPLANATIONS\s*$", text, re.IGNORECASE):
+            break
+        if in_key:
+            pages.append(clean_qdot_text(text))
+    result = {
+        int(number): label.upper()
+        for number, label in re.findall(r"(?<!\d)(\d{1,3})\.\s*([A-D])\b", "\n".join(pages), re.IGNORECASE)
+    }
+    if set(result) != set(range(1, 301)):
+        missing = sorted(set(range(1, 301)) - set(result))
+        raise ValueError(f"Q-dot answer key has {len(result)} entries; missing: {missing[:20]}.")
+    return result
+
+
+def extract_solutions_qdot(pdf: Any) -> dict[int, dict[str, str]]:
+    pages: list[str] = []
+    in_solutions = False
+    for page in pdf.pages:
+        text = page.extract_text(x_tolerance=2, y_tolerance=3) or ""
+        if re.search(r"(?m)^\s*ANSWERS WITH EXPLANATIONS\s*$", text, re.IGNORECASE):
+            in_solutions = True
+        if in_solutions:
+            cleaned = clean_qdot_text(text)
+            cleaned = re.sub(r"(?m)^\s*ANSWERS WITH EXPLANATIONS\s*$", "", cleaned, flags=re.IGNORECASE)
+            cleaned = re.sub(r"(?m)^\s*Understand the method, not just the answer\s*$", "", cleaned, flags=re.IGNORECASE)
+            pages.append(cleaned.strip())
+    text = "\n".join(pages)
+    result: dict[int, dict[str, str]] = {}
+    for match in SOLUTION.finditer(text):
+        number = int(match.group(1))
+        answer_text = re.sub(r"\s+", " ", match.group(3)).strip()
+        explanation = re.sub(r"\s+", " ", match.group(4)).strip()
+        if 1 <= number <= 300:
+            result[number] = {"label": match.group(2).upper(), "answerText": answer_text, "explanation": explanation}
+    if set(result) != set(range(1, 301)):
+        missing = sorted(set(range(1, 301)) - set(result))
+        raise ValueError(f"Q-dot solutions have {len(result)} entries; missing: {missing[:20]}.")
+    return result
+
+
 def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
     source = chapter["pdf"]
     if not source.is_file():
         raise FileNotFoundError(f"PDF not found: {source}")
     with pdfplumber.open(source) as pdf:
-        questions = extract_questions(pdf)
-        answer_key = extract_answer_key(pdf)
-        solutions = extract_solutions(pdf)
+        if chapter.get("format") == "q_dot":
+            questions = extract_questions_qdot(pdf)
+            answer_key = extract_answer_key_qdot(pdf)
+            solutions = extract_solutions_qdot(pdf)
+        else:
+            questions = extract_questions(pdf)
+            answer_key = extract_answer_key(pdf)
+            solutions = extract_solutions(pdf)
 
     staged: list[dict[str, Any]] = []
     seen: dict[tuple[str, tuple[str, ...]], int] = {}
