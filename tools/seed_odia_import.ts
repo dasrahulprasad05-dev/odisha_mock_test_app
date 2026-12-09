@@ -19,6 +19,15 @@ type Bank = {
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = path.resolve(here, "../private-data/imports/odia-ousssc/questions.json");
 
+const CHAPTER_SLUGS: Record<number, string> = {
+  1: "sabda-bhed",
+  2: "linga-bachana-purusha",
+  3: "bisheshya",
+  4: "bisheshana",
+  5: "sarbanama",
+  6: "pratishabda",
+};
+
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL before seeding the Odia question bank.");
   const publish = shouldPublishSeed();
@@ -28,7 +37,7 @@ async function main() {
       question.id.startsWith(`odia-ch${String(chapter.chapterNo).padStart(2, "0")}-`),
     );
     if (!questions.length) throw new Error(`${chapter.chapter} has no questions.`);
-    const slug = `odia-${chapter.chapterNo}-${chapter.chapterNo === 1 ? "sabda-bhed" : chapter.chapterNo === 2 ? "linga-bachana-purusha" : "bisheshya"}`;
+    const slug = `odia-${chapter.chapterNo}-${CHAPTER_SLUGS[chapter.chapterNo] ?? `chapter-${chapter.chapterNo}`}`;
     await upsertTestWithQuestions({
       slug,
       title: `ଓଡ଼ିଆ · ${chapter.chapter}`,

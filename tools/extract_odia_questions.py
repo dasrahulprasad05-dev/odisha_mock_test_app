@@ -18,8 +18,13 @@ FILES = {
     1: ("Odia_Chapter_1_Shabda_Bhed_Editable.docx", "ଶବ୍ଦ ଭେଦ"),
     2: ("Odia_Chapter_2_Linga_Bachana_Purusha_Editable.docx", "ଲିଙ୍ଗ, ବଚନ ଓ ପୁରୁଷ"),
     3: ("Odia_Chapter_3_Bisheshya_Editable.docx", "ବିଶେଷ୍ୟ"),
+    4: ("Odia_Ch04_Bisheshana_300MCQ.docx", "ବିଶେଷଣ"),
+    5: ("Odia_Ch05_Sarbanama_300MCQ.docx", "ସର୍ବନାମ"),
+    6: ("Odia_Ch06_Pratishabda_300MCQ.docx", "ପ୍ରତିଶବ୍ଦ"),
 }
 ANSWER_RE = re.compile(r"^Q\s*(\d{1,3})\s*\.\s*ଉତ୍ତର\s*:\s*\(([ABCD])\)\s*(.*)$")
+ANSWER_KEY_HEADER_RE = re.compile(r"^(?:\(?Answer Key\)?|ଉତ୍ତର\s*ସୂଚୀ(?:\s*\(Answer Key\))?)$")
+PDF_PAGE_RE = re.compile(r"^PDF\s*ପୃଷ୍ଠା\s*\d+$")
 OPTION_RE = re.compile(r"^([ABCD])\s+(.+)$")
 NUMBER_RE = re.compile(r"^(\d{1,3})(.*)$")
 
@@ -37,9 +42,25 @@ def paragraphs(path: Path) -> list[str]:
 
 def clean_fragment(value: str) -> str:
     # Some Word paragraphs split the Odia e-sign between adjacent runs/paragraphs.
-    value = re.sub(r"^େ(?=[^\s])", "", value).strip()
+    value = re.sub(r"^େ\s*", "", value).strip()
+    # Collapse doubled Odia vowel signs and duplicate consonants after repha from PDF-to-Word conversion.
+    value = re.sub(r"([\u0b3e-\u0b4c])\1+", r"\1", value)
+    value = re.sub(r"\u0b30\u0b4d([\u0b15-\u0b39])\1", "\u0b30\u0b4d\\1", value)
     # Correct clear duplicate-character typos found in the supplied editable source.
     return value.replace("ମୂର୍ଖଖତା", "ମୂର୍ଖତା")
+
+
+def join_odia_parts(existing: str, fragment: str, raw: str) -> str:
+    if not existing:
+        return fragment
+    no_space_split = (
+        re.match(r"^େ[^\s]", raw)
+        or raw.startswith(("ୈ", "ୋ", "ୌ", "।"))
+        or (existing.endswith("ଯେ") and fragment.startswith("ଉଁ"))
+        or (existing.endswith("ଦ୍ୟୁ") and fragment.startswith("ତ୍"))
+    )
+    separator = "" if no_space_split else " "
+    return (existing + separator + fragment).strip()
 
 
 def extract(path: Path, chapter_no: int, chapter_name: str) -> tuple[list[dict], list[str]]:
@@ -53,8 +74,12 @@ def extract(path: Path, chapter_no: int, chapter_name: str) -> tuple[list[dict],
     issues: list[str] = []
 
     for raw in source:
+        if PDF_PAGE_RE.match(raw):
+            continue
         line = clean_fragment(raw)
-        if "ଉତ୍ତର ସୂଚୀ" in line:
+        if not line:
+            continue
+        if ANSWER_KEY_HEADER_RE.match(line):
             phase = "answer-index"
             current_question = None
             continue
@@ -71,7 +96,7 @@ def extract(path: Path, chapter_no: int, chapter_name: str) -> tuple[list[dict],
             key = current_answer
             if key in question_rows:
                 question_rows[key]["answer"] = answer_match.group(2)
-                question_rows[key]["answerText"] = answer_match.group(3).strip()
+                question_rows[key]["answerText"] = clean_fragment(answer_match.group(3))
                 explanations[key] = []
                 if key in answer_index and answer_index[key] != answer_match.group(2):
                     issues.append(f"Q{key} answer key mismatch: index {answer_index[key]}, explanation {answer_match.group(2)}")
@@ -84,6 +109,9 @@ def extract(path: Path, chapter_no: int, chapter_name: str) -> tuple[list[dict],
             if match:
                 number = int(match.group(1))
                 tail = clean_fragment(match.group(2))
+                # Ignore cover/title numbers (like 300 MCQ) before Question 1 begins.
+                if not question_rows and number != 1:
+                    continue
                 if 1 <= number <= 300:
                     if number in question_rows:
                         current = question_rows[number]
@@ -95,20 +123,28 @@ def extract(path: Path, chapter_no: int, chapter_name: str) -> tuple[list[dict],
                         current_question = number
                     current_answer = None
                     continue
+            if not current_question:
+                continue
             option_match = OPTION_RE.match(line)
             if current_question and option_match:
                 question_rows[current_question]["options"].append({"label": option_match.group(1), "text": clean_fragment(option_match.group(2))})
             elif current_question and not question_rows[current_question]["options"]:
-                separator = "" if raw.startswith(("େ", "ୈ", "ୋ", "ୌ")) else " "
-                question_rows[current_question]["prompt"] = (question_rows[current_question]["prompt"] + separator + line).strip()
+                question_rows[current_question]["prompt"] = join_odia_parts(question_rows[current_question]["prompt"], line, raw)
             elif current_question and question_rows[current_question]["options"]:
                 # Continuation text in an option is uncommon but can be present after a Word line wrap.
                 last = question_rows[current_question]["options"][-1]
-                last["text"] = (last["text"] + " " + line).strip()
+                last["text"] = join_odia_parts(last["text"], line, raw)
             continue
 
         if current_answer and current_answer in question_rows:
-            explanations.setdefault(current_answer, []).append(line)
+            row = question_rows[current_answer]
+            if not explanations.get(current_answer) and (
+                (row.get("answerText", "").endswith("ଯେ") and line.startswith("ଉଁ"))
+                or (row.get("answerText", "").endswith("ଦ୍ୟୁ") and line.startswith("ତ୍"))
+            ):
+                row["answerText"] = join_odia_parts(row.get("answerText", ""), line, raw)
+            else:
+                explanations.setdefault(current_answer, []).append(line)
 
     questions = []
     for position in range(1, 301):
@@ -153,10 +189,21 @@ def main() -> None:
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("private-data/imports/odia-ousssc/questions.json"))
     args = parser.parse_args()
+    existing_bank = json.loads(args.output.read_text(encoding="utf-8")) if args.output.is_file() else {}
+    existing_chapters = {ch["chapterNo"]: ch for ch in existing_bank.get("chapters", [])}
+    existing_by_chapter: dict[int, list[dict]] = {}
+    for q in existing_bank.get("questions", []):
+        existing_by_chapter.setdefault(q["chapterNo"], []).append(q)
+
     chapters, questions, errors = [], [], []
     for number, (filename, title) in FILES.items():
         path = args.source_dir / filename
         if not path.is_file():
+            if number in existing_chapters and len(existing_by_chapter.get(number, [])) == 300:
+                chapters.append(existing_chapters[number])
+                questions.extend(existing_by_chapter[number])
+                print(f"Chapter {number}: preserved {len(existing_by_chapter[number])} existing questions")
+                continue
             errors.append(f"Missing source document: {path}")
             continue
         imported, chapter_errors = extract(path, number, title)

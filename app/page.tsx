@@ -27,7 +27,7 @@ const SUBJECTS = [
   { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,800 Qs · 28 chapters", desc: "Chapter-wise, 100-question full mock, and 56-question expected set with visual figures." },
   { href: "/english", badge: "Ab", name: "English", count: "2,100 Qs · 7 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, and tenses." },
   { href: "/math", badge: "∑", name: "Math", count: "1,200 Qs · 4 chapters", desc: "Number system, simplification, HCF/LCM, decimals, fractions, and percentages." },
-  { href: "/odia", badge: "ଓ", name: "Odia", count: "900 Qs · 3 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ଓ ବିଶେଷ୍ୟ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
+  { href: "/odia", badge: "ଓ", name: "Odia", count: "1,800 Qs · 6 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ଓ ପ୍ରତିଶବ୍ଦ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
 ];
 
 let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -83,7 +83,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            7,000+ curated mock questions across Reasoning, English, Math, and Odia—with instant autosave, keyboard shortcuts, and detailed solutions.
+            7,900+ curated mock questions across Reasoning, English, Math, and Odia—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/reasoning">
