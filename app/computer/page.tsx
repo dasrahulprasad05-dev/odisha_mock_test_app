@@ -7,17 +7,17 @@ export default function ComputerPage() {
         nav: "computer",
         subject: "Computer",
         apiBase: "/api/computer",
-        totalBadgeCount: "1,800",
+        totalBadgeCount: "2,100",
         bookLabel: "COMPUTER PRACTICE",
         bookIcon: "⌘",
-        bookTagline: "BASICS · HARDWARE · OS · I/O · MS OFFICE · INTERNET",
+        bookTagline: "BASICS · HARDWARE · OS · I/O · MS OFFICE · INTERNET · DIGITAL PAY",
         heroTitleTop: "Computer, made",
         heroTitleEm: "clearer with practice.",
         heroSubtitle:
-          "Chapter-wise Computer awareness practice with 1,800 questions, answer keys and explanations from your PDFs.",
+          "Chapter-wise Computer awareness practice with 2,100 questions, answer keys and explanations from your PDFs.",
         bannerTitle: "QUESTION BANK CHECKED",
         bannerSubtitle:
-          "All 1,800 questions have answer keys and PDF explanations; duplicate multiple-choice items were not found.",
+          "All 2,100 questions have answer keys and PDF explanations; duplicate multiple-choice items were not found.",
         libraryTitle: "Choose a Computer chapter",
         librarySubtitle:
           "Each chapter includes 300 questions. Answers autosave as you go; submit once to see explanations.",
@@ -25,7 +25,7 @@ export default function ComputerPage() {
         sidebarNoteBody:
           "Work through the questions, then use the PDF explanations to review every answer.",
         clueHeading: "EXPLANATION FROM THE PDF",
-        chapterBadges: { 1: "PC", 2: "HW", 3: "OS", 4: "IO", 5: "MS", 6: "NET" },
+        chapterBadges: { 1: "PC", 2: "HW", 3: "OS", 4: "IO", 5: "MS", 6: "NET", 7: "PAY" },
         chapterDescriptions: {
           1: "Introduction, history, generations, types of computers, CPU, memory, number systems, and terms.",
           2: "Motherboard, processor, RAM/ROM, storage, ports, system & application software, and shortcuts.",
@@ -33,6 +33,7 @@ export default function ComputerPage() {
           4: "Keyboards, mice, scanners, OCR/OMR/MICR, monitors, printers, plotters, speakers, and I/O ports.",
           5: "MS Office suite, MS Word formatting, Excel formulas & sheets, PowerPoint slides, and shortcuts.",
           6: "Internet protocols, HTTP/DNS/IP, web browsers, search engines, E-mail SMTP/IMAP/POP3, and cyber safety.",
+          7: "UPI, BHIM, NEFT/RTGS/IMPS, cards & ATM, AePS, BBPS, FASTag, e-RUPI, Digital Rupee, and fraud safety.",
         },
       }}
     />

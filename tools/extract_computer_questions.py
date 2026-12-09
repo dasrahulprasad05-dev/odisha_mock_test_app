@@ -49,6 +49,11 @@ QUESTION_FILES = [
         "chapter": "Internet and E-mail",
         "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch06_Internet_and_Email_300MCQ.pdf",
     },
+    {
+        "chapterNo": 7,
+        "chapter": "Digital Payment Systems",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch07_Digital_Payment_Systems_300MCQ.pdf",
+    },
 ]
 
 SPLIT_X = 290.0
