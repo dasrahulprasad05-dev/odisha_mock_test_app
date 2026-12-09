@@ -28,7 +28,7 @@ const SUBJECTS = [
   { href: "/english", badge: "Ab", name: "English", count: "2,100 Qs · 7 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, and tenses." },
   { href: "/math", badge: "∑", name: "Math", count: "1,800 Qs · 6 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, and ratio & proportion." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "1,800 Qs · 6 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ଓ ପ୍ରତିଶବ୍ଦ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
-  { href: "/computer", badge: "⌘", name: "Computer", count: "600 Qs · 2 chapters", desc: "Basics of computers, generations, memory, hardware, software, ports, and Windows shortcuts." },
+  { href: "/computer", badge: "⌘", name: "Computer", count: "1,200 Qs · 4 chapters", desc: "Basics, hardware & software, operating systems, MS Office, and Windows shortcuts." },
 ];
 
 let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -84,7 +84,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            9,100+ curated mock questions across Reasoning, English, Math, Odia, and Computer—with instant autosave, keyboard shortcuts, and detailed solutions.
+            9,700+ curated mock questions across Reasoning, English, Math, Odia, and Computer—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/reasoning">
@@ -105,7 +105,7 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>9.1k</b>
+            <b>9.7k</b>
             <span>5 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>

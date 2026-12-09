@@ -29,6 +29,16 @@ QUESTION_FILES = [
         "chapter": "Computer Hardware and Software",
         "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch02_Hardware_and_Software_300MCQ.pdf",
     },
+    {
+        "chapterNo": 3,
+        "chapter": "Operating Systems",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch03_Operating_Systems_300MCQ.pdf",
+    },
+    {
+        "chapterNo": 5,
+        "chapter": "MS Office Basics",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch05_MS_Office_Basics_300MCQ.pdf",
+    },
 ]
 
 SPLIT_X = 290.0
