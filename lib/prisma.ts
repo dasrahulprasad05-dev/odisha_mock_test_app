@@ -14,7 +14,7 @@ function createPrismaClient(): PrismaClient {
   const maxConnections = Number(process.env.PG_POOL_MAX ?? 10);
   const max = Number.isFinite(maxConnections) && maxConnections > 0 ? maxConnections : 10;
 
-  if (connectionString.includes("neon.tech")) {
+  if (connectionString.includes("neon.tech") && process.env.PRISMA_DRIVER !== "pg") {
     neonConfig.poolQueryViaFetch = true;
     if (typeof WebSocket !== "undefined") {
       neonConfig.webSocketConstructor = WebSocket;

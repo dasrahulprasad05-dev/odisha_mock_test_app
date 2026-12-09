@@ -54,6 +54,7 @@ export async function upsertTestWithQuestions(params: {
     publish,
   } = params;
 
+  process.env.PRISMA_DRIVER ??= "pg";
   const now = new Date();
   const test = await prisma.test.upsert({
     where: { slug },
@@ -116,24 +117,38 @@ export async function upsertTestWithQuestions(params: {
       }
 
       const toUpdate = questions.filter((q) => existingSet.has(q.id));
-      for (let i = 0; i < toUpdate.length; i += 25) {
-        const chunk = toUpdate.slice(i, i + 25);
-        await Promise.all(
-          chunk.map((q) =>
-            tx.question.update({
-              where: { id: q.id },
-              data: {
-                testId: test.id,
-                position: q.position,
-                prompt: q.prompt,
-                focusWord: q.focusWord ?? null,
-                explanation: q.explanation ?? null,
-                sourcePage: q.sourcePage ?? null,
-                isOriginal: q.isOriginal,
-              },
-            }),
-          ),
-        );
+      if (toUpdate.length) {
+        const updateIds = toUpdate.map((q) => q.id);
+        const testIds = toUpdate.map(() => test.id);
+        const positions = toUpdate.map((q) => q.position);
+        const prompts = toUpdate.map((q) => q.prompt);
+        const focusWords = toUpdate.map((q) => q.focusWord ?? null);
+        const explanations = toUpdate.map((q) => q.explanation ?? null);
+        const sourcePages = toUpdate.map((q) => q.sourcePage ?? null);
+        const isOriginals = toUpdate.map((q) => q.isOriginal);
+
+        await tx.$executeRaw`
+          UPDATE "Question" AS q
+          SET
+            "testId" = v."testId",
+            "position" = v."position",
+            "prompt" = v."prompt",
+            "focusWord" = v."focusWord",
+            "explanation" = v."explanation",
+            "sourcePage" = v."sourcePage",
+            "isOriginal" = v."isOriginal"
+          FROM UNNEST(
+            ${updateIds}::text[],
+            ${testIds}::text[],
+            ${positions}::int4[],
+            ${prompts}::text[],
+            ${focusWords}::text[],
+            ${explanations}::text[],
+            ${sourcePages}::int4[],
+            ${isOriginals}::boolean[]
+          ) AS v("id", "testId", "position", "prompt", "focusWord", "explanation", "sourcePage", "isOriginal")
+          WHERE q."id" = v."id"
+        `;
       }
 
       await tx.option.deleteMany({ where: { questionId: { in: ids } } });
