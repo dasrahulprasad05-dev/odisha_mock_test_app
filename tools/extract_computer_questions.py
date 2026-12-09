@@ -54,6 +54,16 @@ QUESTION_FILES = [
         "chapter": "Digital Payment Systems",
         "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch07_Digital_Payment_Systems_300MCQ.pdf",
     },
+    {
+        "chapterNo": 8,
+        "chapter": "Cyber Safety",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch08_Cyber_Safety_300MCQ.pdf",
+    },
+    {
+        "chapterNo": 9,
+        "chapter": "Social Media Awareness",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch09_Social_Media_Awareness_300MCQ.pdf",
+    },
 ]
 
 SPLIT_X = 290.0
