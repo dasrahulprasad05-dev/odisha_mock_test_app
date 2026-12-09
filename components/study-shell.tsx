@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import SitePreferences from "@/components/site-preferences";
 import type { SessionUser } from "@/components/use-session";
 
-export type NavSection = "overview" | "reasoning" | "english" | "odia" | "math" | "support" | "admin";
+export type NavSection = "overview" | "reasoning" | "english" | "odia" | "math" | "computer" | "support" | "admin";
 
 export default function StudyShell({
   active,
@@ -104,6 +104,9 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "math" ? "active" : ""}`} href="/math" prefetch onClick={() => handleNavClick("math")}>
             <span className="app-nav-icon">∑</span>Math
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "computer" ? "active" : ""}`} href="/computer" prefetch onClick={() => handleNavClick("computer")}>
+            <span className="app-nav-icon">⌘</span>Computer
           </Link>
           <Link className={`app-nav-link ${currentNav === "support" ? "active" : ""}`} href="/support" prefetch onClick={() => handleNavClick("support")}>
             <span className="app-nav-icon">✉</span>Support

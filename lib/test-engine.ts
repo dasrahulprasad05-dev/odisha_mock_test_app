@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-export type SubjectName = "English" | "Math" | "Odia" | "Reasoning";
+export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer";
 export type ReasoningMode = "chapter" | "full" | "expected";
 
 const ENGLISH_SLUG_CHAPTER: Record<string, number> = {
@@ -22,6 +22,11 @@ const MATH_SLUG_CHAPTER: Record<string, number> = {
   "math-ratio-and-proportion": 6,
 };
 
+const COMPUTER_SLUG_CHAPTER: Record<string, number> = {
+  "computer-basics-of-computers": 1,
+  "computer-computer-hardware-and-software": 2,
+};
+
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {
   if (subject === "Reasoning") {
     const match = slug.match(/^reasoning-book-chapter-(\d{2})$/);
@@ -39,6 +44,11 @@ export function chapterNoFromSlug(subject: SubjectName, slug: string): number | 
   if (subject === "Math") {
     if (MATH_SLUG_CHAPTER[slug]) return MATH_SLUG_CHAPTER[slug];
     const match = slug.match(/^math-ch(\d+)-/);
+    return match ? Number(match[1]) : null;
+  }
+  if (subject === "Computer") {
+    if (COMPUTER_SLUG_CHAPTER[slug]) return COMPUTER_SLUG_CHAPTER[slug];
+    const match = slug.match(/^computer-ch(\d+)-/);
     return match ? Number(match[1]) : null;
   }
   return null;

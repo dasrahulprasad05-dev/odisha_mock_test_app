@@ -67,7 +67,7 @@ type ActiveAttemptRow = {
 
 export type ChapterSubjectConfig = {
   nav: Exclude<NavSection, "overview" | "reasoning" | "support" | "admin">;
-  subject: "English" | "Math" | "Odia";
+  subject: "English" | "Math" | "Odia" | "Computer";
   apiBase: string;
   totalBadgeCount: string;
   bookLabel: string;

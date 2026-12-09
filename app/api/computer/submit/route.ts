@@ -1,0 +1,8 @@
+import { NextRequest } from "next/server";
+import { handleChapterSubmit } from "@/lib/chapter-api";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(request: NextRequest) {
+  return handleChapterSubmit(request, "Computer", [1, 2]);
+}
