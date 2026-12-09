@@ -35,9 +35,19 @@ QUESTION_FILES = [
         "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch03_Operating_Systems_300MCQ.pdf",
     },
     {
+        "chapterNo": 4,
+        "chapter": "Input and Output Devices",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch04_Input_and_Output_Devices_300MCQ.pdf",
+    },
+    {
         "chapterNo": 5,
         "chapter": "MS Office Basics",
         "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch05_MS_Office_Basics_300MCQ.pdf",
+    },
+    {
+        "chapterNo": 6,
+        "chapter": "Internet and E-mail",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch06_Internet_and_Email_300MCQ.pdf",
     },
 ]
 

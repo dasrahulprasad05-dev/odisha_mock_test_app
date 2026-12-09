@@ -26,7 +26,9 @@ const COMPUTER_SLUG_CHAPTER: Record<string, number> = {
   "computer-basics-of-computers": 1,
   "computer-computer-hardware-and-software": 2,
   "computer-operating-systems": 3,
+  "computer-input-and-output-devices": 4,
   "computer-ms-office-basics": 5,
+  "computer-internet-and-e-mail": 6,
 };
 
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {
