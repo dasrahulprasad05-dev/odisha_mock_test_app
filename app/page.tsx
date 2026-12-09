@@ -87,8 +87,14 @@ export default function OverviewPage() {
             12,100+ curated mock questions across Reasoning, English, Math, Odia, and Computer—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
-            <Link className="btn btn-primary" href="/reasoning">
-              Open Reasoning ↗
+            <Link className="btn btn-primary" href="/dashboard">
+              My Dashboard ↗
+            </Link>
+            <Link className="btn btn-secondary" href="/paper-1">
+              Paper 1 Full Mock
+            </Link>
+            <Link className="btn btn-secondary" href="/paper-2">
+              Paper 2 Full Mock
             </Link>
             {!user && loaded && (
               <Link className="btn btn-secondary" href="/register">
@@ -120,7 +126,16 @@ export default function OverviewPage() {
               {inProgress[0].subject} · {inProgress[0].title} ({inProgress[0].answeredCount} answered · {Math.ceil(inProgress[0].secondsLeft / 60)} min left)
             </span>
           </div>
-          <Link className="btn btn-primary btn-sm" href={`/${inProgress[0].subject.toLowerCase()}`}>
+          <Link
+            className="btn btn-primary btn-sm"
+            href={
+              inProgress[0].subject === "Paper 1"
+                ? "/paper-1"
+                : inProgress[0].subject === "Paper 2"
+                  ? "/paper-2"
+                  : `/${inProgress[0].subject.toLowerCase()}`
+            }
+          >
             Open {inProgress[0].subject} ↗
           </Link>
         </div>
@@ -150,6 +165,45 @@ export default function OverviewPage() {
       <section>
         <div className="section-head">
           <div>
+            <div className="kicker">FULL-LENGTH EXAM MOCKS</div>
+            <h2>Paper 1 &amp; Paper 2 Simulator</h2>
+            <p>100 questions each in 120 minutes with real exam negative marking and Dashboard accuracy analytics.</p>
+          </div>
+          <Link className="btn btn-secondary btn-sm" href="/dashboard">
+            Student Dashboard ↗
+          </Link>
+        </div>
+        <div className="card-grid cols-2">
+          <Link href="/paper-1" className="chapter-tile">
+            <div className="chapter-tile-top">
+              <span className="chapter-badge">P1</span>
+              <span className="chapter-tag">100 Qs · 100 Marks · 120 min</span>
+            </div>
+            <h3>Paper 1 Full-Length Mock</h3>
+            <p>+1 mark per correct answer, -0.25 negative marking per wrong pick, and 0 for unattempted questions.</p>
+            <div className="chapter-tile-foot">
+              <span>+1 / -0.25 scheme</span>
+              <span className="chapter-tile-cta">Open Paper 1 ↗</span>
+            </div>
+          </Link>
+          <Link href="/paper-2" className="chapter-tile">
+            <div className="chapter-tile-top">
+              <span className="chapter-badge tone-1">P2</span>
+              <span className="chapter-tag">100 Qs · 300 Marks · 120 min</span>
+            </div>
+            <h3>Paper 2 Full-Length Mock</h3>
+            <p>+3 marks per correct answer, -0.75 negative marking per wrong pick, and 0 for unattempted questions.</p>
+            <div className="chapter-tile-foot">
+              <span>+3 / -0.75 scheme</span>
+              <span className="chapter-tile-cta">Open Paper 2 ↗</span>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      <section>
+        <div className="section-head">
+          <div>
             <div className="kicker">SUBJECT ROOMS</div>
             <h2>Choose a subject</h2>
             <p>Browse chapters, configure custom timers, and review detailed explanations.</p>
@@ -170,6 +224,45 @@ export default function OverviewPage() {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="section-head">
+          <div>
+            <div className="kicker">FULL-LENGTH EXAM MOCKS</div>
+            <h2>Paper 1 &amp; Paper 2 Simulator</h2>
+            <p>100 questions each in 120 minutes with real exam negative marking and Dashboard accuracy analytics.</p>
+          </div>
+          <Link className="btn btn-secondary btn-sm" href="/dashboard">
+            Student Dashboard ↗
+          </Link>
+        </div>
+        <div className="card-grid cols-2">
+          <Link href="/paper-1" className="chapter-tile">
+            <div className="chapter-tile-top">
+              <span className="chapter-badge">P1</span>
+              <span className="chapter-tag">100 Qs · 100 Marks · 120 min</span>
+            </div>
+            <h3>Paper 1 Full-Length Mock</h3>
+            <p>+1 mark per correct answer, -0.25 negative marking per wrong pick, and 0 for unattempted questions.</p>
+            <div className="chapter-tile-foot">
+              <span>+1 / -0.25 scheme</span>
+              <span className="chapter-tile-cta">Open Paper 1 ↗</span>
+            </div>
+          </Link>
+          <Link href="/paper-2" className="chapter-tile">
+            <div className="chapter-tile-top">
+              <span className="chapter-badge tone-1">P2</span>
+              <span className="chapter-tag">100 Qs · 300 Marks · 120 min</span>
+            </div>
+            <h3>Paper 2 Full-Length Mock</h3>
+            <p>+3 marks per correct answer, -0.75 negative marking per wrong pick, and 0 for unattempted questions.</p>
+            <div className="chapter-tile-foot">
+              <span>+3 / -0.75 scheme</span>
+              <span className="chapter-tile-cta">Open Paper 2 ↗</span>
+            </div>
+          </Link>
         </div>
       </section>
 

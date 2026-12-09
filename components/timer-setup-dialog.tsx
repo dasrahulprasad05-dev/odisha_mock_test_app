@@ -7,6 +7,7 @@ const PRESETS = [
   { label: "30 min", seconds: 1800 },
   { label: "60 min", seconds: 3600 },
   { label: "90 min", seconds: 5400 },
+  { label: "120 min", seconds: 7200 },
   { label: "225 min", seconds: 13500 },
 ];
 

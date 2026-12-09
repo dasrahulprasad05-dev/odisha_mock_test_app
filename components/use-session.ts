@@ -23,6 +23,11 @@ export function clearSessionCache() {
   lastFetchedAt = 0;
 }
 
+export function primeSessionCache(user: SessionUser | null) {
+  cachedUser = user;
+  lastFetchedAt = Date.now();
+}
+
 export function useSession() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(() => (cachedUser !== undefined ? cachedUser : null));

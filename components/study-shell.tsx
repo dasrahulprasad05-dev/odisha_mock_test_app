@@ -6,7 +6,18 @@ import BrandMark from "@/components/brand-mark";
 import SitePreferences from "@/components/site-preferences";
 import type { SessionUser } from "@/components/use-session";
 
-export type NavSection = "overview" | "reasoning" | "english" | "odia" | "math" | "computer" | "support" | "admin";
+export type NavSection =
+  | "overview"
+  | "dashboard"
+  | "reasoning"
+  | "english"
+  | "odia"
+  | "math"
+  | "computer"
+  | "paper-1"
+  | "paper-2"
+  | "support"
+  | "admin";
 
 export default function StudyShell({
   active,
@@ -86,6 +97,9 @@ export default function StudyShell({
           <Link className={`app-nav-link ${currentNav === "overview" ? "active" : ""}`} href="/" prefetch onClick={() => handleNavClick("overview")}>
             <span className="app-nav-icon">⌂</span>Overview
           </Link>
+          <Link className={`app-nav-link ${currentNav === "dashboard" ? "active" : ""}`} href="/dashboard" prefetch onClick={() => handleNavClick("dashboard")}>
+            <span className="app-nav-icon">◔</span>My Dashboard
+          </Link>
           <Link className={`app-nav-link ${currentNav === "reasoning" ? "active" : ""}`} href="/reasoning" prefetch onClick={() => handleNavClick("reasoning")}>
             <span className="app-nav-icon">▦</span>Reasoning
           </Link>
@@ -100,6 +114,13 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "computer" ? "active" : ""}`} href="/computer" prefetch onClick={() => handleNavClick("computer")}>
             <span className="app-nav-icon">⌘</span>Computer
+          </Link>
+          <div className="app-nav-label" style={{ marginTop: 10 }}>FULL-LENGTH MOCKS</div>
+          <Link className={`app-nav-link ${currentNav === "paper-1" ? "active" : ""}`} href="/paper-1" prefetch onClick={() => handleNavClick("paper-1")}>
+            <span className="app-nav-icon">P1</span>Paper 1 (100M)
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "paper-2" ? "active" : ""}`} href="/paper-2" prefetch onClick={() => handleNavClick("paper-2")}>
+            <span className="app-nav-icon">P2</span>Paper 2 (300M)
           </Link>
           <Link className={`app-nav-link ${currentNav === "support" ? "active" : ""}`} href="/support" prefetch onClick={() => handleNavClick("support")}>
             <span className="app-nav-icon">✉</span>Support

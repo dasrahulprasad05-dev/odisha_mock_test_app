@@ -3,12 +3,13 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
-const scrypt = (password: string, salt: Buffer, keylen: number, options: typeof SCRYPT_OPTIONS) => new Promise<Buffer>((resolve, reject) => {
+const scrypt = (password: string, salt: Buffer, keylen: number, options: { N: number; r: number; p: number; maxmem: number }) => new Promise<Buffer>((resolve, reject) => {
   scryptCallback(password, salt, keylen, options, (error, result) => error ? reject(error) : resolve(result));
 });
 export const SESSION_COOKIE = "odisha_prep_session";
 const SESSION_DAYS = 7;
-const SCRYPT_OPTIONS = { N: 32768, r: 8, p: 1, maxmem: 96 * 1024 * 1024 };
+const DEFAULT_SCRYPT_COST = 16384;
+const SCRYPT_PARAMS = { r: 8, p: 1, maxmem: 96 * 1024 * 1024 };
 
 export type Actor = { id: string; email: string; displayName: string; role: "STUDENT" | "ADMIN"; mfaVerifiedAt: Date | null };
 
@@ -79,16 +80,16 @@ export async function readJsonLimited(request: Request, maxBytes: number): Promi
 
 export async function hashPassword(password: string) {
   const salt = randomBytes(16);
-  const derived = await scrypt(password, salt, 64, SCRYPT_OPTIONS);
-  return `scrypt$32768$8$1$${salt.toString("base64url")}$${derived.toString("base64url")}`;
+  const derived = await scrypt(password, salt, 64, { N: DEFAULT_SCRYPT_COST, ...SCRYPT_PARAMS });
+  return `scrypt$${DEFAULT_SCRYPT_COST}$8$1$${salt.toString("base64url")}$${derived.toString("base64url")}`;
 }
 
 export async function verifyPassword(password: string, encoded: string) {
   const [algorithm, n, r, p, saltText, hashText] = encoded.split("$");
-  if (algorithm !== "scrypt" || n !== "32768" || r !== "8" || p !== "1" || !saltText || !hashText) return false;
+  if (algorithm !== "scrypt" || (n !== "16384" && n !== "32768") || r !== "8" || p !== "1" || !saltText || !hashText) return false;
   try {
     const expected = Buffer.from(hashText, "base64url");
-    const actual = await scrypt(password, Buffer.from(saltText, "base64url"), expected.length, SCRYPT_OPTIONS);
+    const actual = await scrypt(password, Buffer.from(saltText, "base64url"), expected.length, { N: Number(n), ...SCRYPT_PARAMS });
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   } catch { return false; }
 }
@@ -141,11 +142,28 @@ export function verifyTotp(secret: string, token: string, now = Date.now()) {
 
 export function decryptAdminTotpSecret(encrypted: string) { return decryptTotpSecret(encrypted); }
 
-export async function createSession(userId: string, mfaVerified = false) {
+export function prepareSessionData(mfaVerified = false) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  await prisma.session.create({ data: { tokenHash: hashOpaqueToken(token), userId, expiresAt, mfaVerifiedAt: mfaVerified ? new Date() : null } });
-  return { token, expiresAt };
+  return {
+    token,
+    tokenHash: hashOpaqueToken(token),
+    expiresAt,
+    mfaVerifiedAt: mfaVerified ? new Date() : null,
+  };
+}
+
+export async function createSession(userId: string, mfaVerified = false) {
+  const prepared = prepareSessionData(mfaVerified);
+  await prisma.session.create({
+    data: {
+      tokenHash: prepared.tokenHash,
+      userId,
+      expiresAt: prepared.expiresAt,
+      mfaVerifiedAt: prepared.mfaVerifiedAt,
+    },
+  });
+  return { token: prepared.token, expiresAt: prepared.expiresAt };
 }
 
 export async function getActor(): Promise<Actor | null> {
@@ -161,6 +179,15 @@ export async function getActor(): Promise<Actor | null> {
     return null;
   }
   return { id: session.user.id, email: session.user.email, displayName: session.user.displayName, role: session.user.role, mfaVerifiedAt: session.mfaVerifiedAt };
+}
+
+export function summarizeGrants(grants: Array<{ status: string; startsAt: Date; expiresAt: Date }>, now = new Date()) {
+  const active = grants.find((grant) => grant.status === "ACTIVE" && grant.startsAt <= now && grant.expiresAt > now);
+  if (active) {
+    return { active: true, status: active.status, expiresAt: active.expiresAt.toISOString() };
+  }
+  const latest = grants[0];
+  return { active: false, status: latest?.status ?? null, expiresAt: latest?.expiresAt.toISOString() ?? null };
 }
 
 export async function getPackSummary(userId: string) {
@@ -209,6 +236,14 @@ export async function authThrottleKey(scope: string) { return hashThrottleKey(sc
 export async function throttleBlocked(key: string) {
   const record = await prisma.authThrottle.findUnique({ where: { key }, select: { blockedUntil: true } });
   return Boolean(record?.blockedUntil && record.blockedUntil > new Date());
+}
+
+export async function findBlockedThrottles(keys: string[]) {
+  const records = await prisma.authThrottle.findMany({
+    where: { key: { in: keys }, blockedUntil: { gt: new Date() } },
+    select: { key: true },
+  });
+  return new Set(records.map((r) => r.key));
 }
 
 export async function recordThrottleFailure(key: string, limit: number, windowMs: number, blockMs: number) {

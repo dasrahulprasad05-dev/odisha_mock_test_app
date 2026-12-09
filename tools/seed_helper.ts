@@ -9,6 +9,7 @@ export type SeedQuestionInput = {
   explanation?: string | null;
   sourcePage?: number | null;
   isOriginal: boolean;
+  marks?: number;
   options: Array<{ label: string; text: string; isCorrect: boolean }>;
   media?: Array<{
     storageKey: string;
@@ -110,6 +111,7 @@ export async function upsertTestWithQuestions(params: {
           explanation: q.explanation ?? null,
           sourcePage: q.sourcePage ?? null,
           isOriginal: q.isOriginal,
+          marks: q.marks ?? 1,
         }));
 
       if (toCreate.length) {
@@ -126,6 +128,7 @@ export async function upsertTestWithQuestions(params: {
         const explanations = toUpdate.map((q) => q.explanation ?? null);
         const sourcePages = toUpdate.map((q) => q.sourcePage ?? null);
         const isOriginals = toUpdate.map((q) => q.isOriginal);
+        const marksList = toUpdate.map((q) => q.marks ?? 1);
 
         await tx.$executeRaw`
           UPDATE "Question" AS q
@@ -136,7 +139,8 @@ export async function upsertTestWithQuestions(params: {
             "focusWord" = v."focusWord",
             "explanation" = v."explanation",
             "sourcePage" = v."sourcePage",
-            "isOriginal" = v."isOriginal"
+            "isOriginal" = v."isOriginal",
+            "marks" = v."marks"
           FROM UNNEST(
             ${updateIds}::text[],
             ${testIds}::text[],
@@ -145,8 +149,9 @@ export async function upsertTestWithQuestions(params: {
             ${focusWords}::text[],
             ${explanations}::text[],
             ${sourcePages}::int4[],
-            ${isOriginals}::boolean[]
-          ) AS v("id", "testId", "position", "prompt", "focusWord", "explanation", "sourcePage", "isOriginal")
+            ${isOriginals}::boolean[],
+            ${marksList}::float8[]
+          ) AS v("id", "testId", "position", "prompt", "focusWord", "explanation", "sourcePage", "isOriginal", "marks")
           WHERE q."id" = v."id"
         `;
       }

@@ -1,6 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { apiOriginIsSame, authThrottleKey, clientAddress, createSession, hashPassword, readJsonLimited, recordThrottleFailure, throttleBlocked, SESSION_COOKIE } from "@/lib/auth";
+import {
+  apiOriginIsSame,
+  authThrottleKey,
+  clientAddress,
+  findBlockedThrottles,
+  hashPassword,
+  prepareSessionData,
+  readJsonLimited,
+  recordThrottleFailure,
+  SESSION_COOKIE,
+} from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -15,22 +25,67 @@ export async function POST(request: NextRequest) {
 
   try {
     const ip = clientAddress(request);
-    const failThrottle = await authThrottleKey(`register-fail:${ip}`);
-    const burstThrottle = await authThrottleKey(`register-burst:${ip}`);
-    if (await throttleBlocked(failThrottle) || await throttleBlocked(burstThrottle)) {
+    const [failThrottle, burstThrottle] = await Promise.all([
+      authThrottleKey(`register-fail:${ip}`),
+      authThrottleKey(`register-burst:${ip}`),
+    ]);
+    const blocked = await findBlockedThrottles([failThrottle, burstThrottle]);
+    if (blocked.size > 0) {
       return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
     }
+
     const parsed = Form.safeParse(raw);
     if (!parsed.success) {
       await recordThrottleFailure(failThrottle, 12, 30 * 60_000, 30 * 60_000);
       return NextResponse.json({ error: "Enter your name, a valid email, and a password of at least 6 characters." }, { status: 400 });
     }
+
     const email = parsed.data.email.toLowerCase();
-    const user = await prisma.user.create({ data: { displayName: parsed.data.displayName.trim(), email, passwordHash: await hashPassword(parsed.data.password), role: "STUDENT" }, select: { id: true } });
-    await recordThrottleFailure(burstThrottle, 25, 60 * 60_000, 15 * 60_000);
-    const session = await createSession(user.id);
-    const response = NextResponse.json({ ok: true, redirectTo: "/" }, { status: 201, headers: { "Cache-Control": "no-store" } });
-    response.cookies.set(SESSION_COOKIE, session.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: session.expiresAt });
+    const [passwordHash, sessionData] = await Promise.all([
+      hashPassword(parsed.data.password),
+      Promise.resolve(prepareSessionData(false)),
+    ]);
+
+    const user = await prisma.user.create({
+      data: {
+        displayName: parsed.data.displayName.trim(),
+        email,
+        passwordHash,
+        role: "STUDENT",
+        sessions: {
+          create: {
+            tokenHash: sessionData.tokenHash,
+            expiresAt: sessionData.expiresAt,
+            mfaVerifiedAt: null,
+          },
+        },
+      },
+      select: { id: true, email: true, displayName: true, role: true },
+    });
+
+    after(async () => {
+      try {
+        await recordThrottleFailure(burstThrottle, 25, 60 * 60_000, 15 * 60_000);
+      } catch {
+        /* Ignore background throttle update failures */
+      }
+    });
+
+    const response = NextResponse.json(
+      {
+        ok: true,
+        redirectTo: "/dashboard",
+        user: {
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName,
+          role: user.role,
+          pack: { active: false, status: null, expiresAt: null },
+        },
+      },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
+    response.cookies.set(SESSION_COOKIE, sessionData.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: sessionData.expiresAt });
     return response;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") {

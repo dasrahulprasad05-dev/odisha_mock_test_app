@@ -1,16 +1,25 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { clearSessionCache } from "@/components/use-session";
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { clearSessionCache, primeSessionCache, type SessionUser } from "@/components/use-session";
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
 
+  useEffect(() => {
+    router.prefetch("/dashboard");
+    router.prefetch("/");
+    if (mode === "login") router.prefetch("/admin");
+  }, [mode, router]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (working) return;
     setNotice("");
     setWorking(true);
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -22,18 +31,21 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         cache: "no-store",
       });
       const rawText = await response.text();
-      let data: { error?: string; redirectTo?: string } = {};
+      let data: { error?: string; redirectTo?: string; user?: SessionUser } = {};
       try {
-        data = rawText ? (JSON.parse(rawText) as { error?: string; redirectTo?: string }) : {};
+        data = rawText ? (JSON.parse(rawText) as { error?: string; redirectTo?: string; user?: SessionUser }) : {};
       } catch {
         data = {};
       }
       if (!response.ok) throw new Error(data.error ?? `Request failed (HTTP ${response.status}). Check server settings.`);
-      clearSessionCache();
-      window.location.assign(data.redirectTo ?? "/");
+      if (data.user) {
+        primeSessionCache(data.user);
+      } else {
+        clearSessionCache();
+      }
+      router.replace(data.redirectTo ?? "/dashboard");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "This request could not be completed.");
-    } finally {
       setWorking(false);
     }
   }
@@ -98,8 +110,16 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           <span>{notice}</span>
         </div>
       )}
-      <button className="btn btn-primary" disabled={working} style={{ width: "100%", minHeight: 44 }}>
-        {working ? "Please wait…" : mode === "login" ? (adminMode ? "Admin sign in ↗" : "Sign in ↗") : "Create student account ↗"}
+      <button type="submit" className="btn btn-primary" disabled={working} style={{ width: "100%", minHeight: 44 }}>
+        {working
+          ? mode === "login"
+            ? "Signing in…"
+            : "Creating account…"
+          : mode === "login"
+            ? adminMode
+              ? "Admin sign in ↗"
+              : "Sign in ↗"
+            : "Create student account ↗"}
       </button>
       {mode === "login" && (
         <button

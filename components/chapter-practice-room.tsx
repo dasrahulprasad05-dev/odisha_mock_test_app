@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
-import StudyShell, { type NavSection } from "@/components/study-shell";
+import StudyShell from "@/components/study-shell";
 import TimerSetupDialog from "@/components/timer-setup-dialog";
 import { useSession } from "@/components/use-session";
 
@@ -66,7 +66,7 @@ type ActiveAttemptRow = {
 };
 
 export type ChapterSubjectConfig = {
-  nav: Exclude<NavSection, "overview" | "reasoning" | "support" | "admin">;
+  nav: "english" | "math" | "odia" | "computer";
   subject: "English" | "Math" | "Odia" | "Computer";
   apiBase: string;
   totalBadgeCount: string;
@@ -429,8 +429,11 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
               <b>{result.unansweredCount}</b>
             </article>
             <article className="stat-card">
-              <small>Saved status</small>
-              <b>Synced</b>
+              <small>Accuracy</small>
+              <b>{result.answeredCount ? Math.round((result.correctCount / result.answeredCount) * 100) : 0}%</b>
+              <span>
+                <Link href="/dashboard">Open Dashboard ↗</Link>
+              </span>
             </article>
           </div>
 

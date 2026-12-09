@@ -71,8 +71,19 @@ export async function GET(request: NextRequest) {
 
   const attempts = submitted.map((row) => {
     const correct = row.correctCount ?? 0;
-    const total = (row.correctCount ?? 0) + (row.wrongCount ?? 0) + (row.blankCount ?? 0) || row.test.totalMarks;
-    const scorePercent = total ? Math.round((correct / total) * 100) : 0;
+    const wrong = row.wrongCount ?? 0;
+    const blank = row.blankCount ?? 0;
+    const total = correct + wrong + blank || row.test.totalMarks;
+    const attemptedQs = correct + wrong;
+    const accuracyPercent = attemptedQs > 0 ? Math.round((correct / attemptedQs) * 100) : 0;
+    const netScore = row.score ?? correct;
+    const maxMarks = row.test.totalMarks || total;
+    const scorePercent =
+      row.test.category === "FULL_LENGTH" && maxMarks > 0
+        ? Math.max(0, Math.round((netScore / maxMarks) * 100))
+        : total
+          ? Math.round((correct / total) * 100)
+          : 0;
     const mode =
       row.test.category === "FULL_LENGTH"
         ? "full"
@@ -81,11 +92,17 @@ export async function GET(request: NextRequest) {
           : "chapter";
     return {
       id: row.id,
+      slug: row.test.slug,
       title: row.test.chapter ?? row.test.title,
       subject: row.test.subject,
       mode,
+      score: netScore,
+      maxMarks,
       scorePercent,
+      accuracyPercent,
       correctCount: correct,
+      wrongCount: wrong,
+      blankCount: blank,
       total,
       completedAt: (row.submittedAt ?? new Date()).toISOString(),
     };
@@ -97,9 +114,13 @@ export async function GET(request: NextRequest) {
       const elapsed = Math.floor((Date.now() - row.startedAt.getTime()) / 1000);
       const secondsLeft = Math.max(0, totalDuration - elapsed);
       if (secondsLeft <= 0) return null;
-      const chapterNo = chapterNoFromSlug(row.test.subject as SubjectName, row.test.slug);
+      const chapterNo =
+        row.test.subject === "Paper 1" || row.test.subject === "Paper 2"
+          ? null
+          : chapterNoFromSlug(row.test.subject as SubjectName, row.test.slug);
       return {
         id: row.id,
+        slug: row.test.slug,
         subject: row.test.subject,
         title: row.test.chapter ?? row.test.title,
         category: row.test.category,

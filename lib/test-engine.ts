@@ -1,7 +1,28 @@
 import { prisma } from "@/lib/prisma";
 
 export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer";
+export type FullPaperSubject = "Paper 1" | "Paper 2";
 export type ReasoningMode = "chapter" | "full" | "expected";
+
+export function fullPaperDefaults(paper: FullPaperSubject) {
+  return paper === "Paper 1"
+    ? {
+        paper,
+        totalQuestions: 100,
+        totalMarks: 100,
+        marksPerQuestion: 1,
+        negativeMarks: 0.25,
+        durationMins: 120,
+      }
+    : {
+        paper,
+        totalQuestions: 100,
+        totalMarks: 300,
+        marksPerQuestion: 3,
+        negativeMarks: 0.75,
+        durationMins: 120,
+      };
+}
 
 const ENGLISH_SLUG_CHAPTER: Record<string, number> = {
   "english-vocabulary": 1,
@@ -144,6 +165,123 @@ export async function getSubjectCatalog(subject: SubjectName, includeDrafts: boo
     .sort((a, b) => a.chapterNo - b.chapterNo);
 
   return { chapters };
+}
+
+export async function getFullPaperCatalog(paper: FullPaperSubject, includeDrafts: boolean) {
+  const allowedStatuses = includeDrafts ? (["DRAFT", "PUBLISHED"] as const) : (["PUBLISHED"] as const);
+  const defaults = fullPaperDefaults(paper);
+  const tests = await prisma.test.findMany({
+    where: {
+      subject: paper,
+      category: "FULL_LENGTH",
+      status: { in: [...allowedStatuses] },
+    },
+    orderBy: { slug: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      description: true,
+      status: true,
+      durationMins: true,
+      totalMarks: true,
+      negativeMarks: true,
+      _count: { select: { questions: true } },
+    },
+  });
+
+  return {
+    tests: tests.map((test) => {
+      const questionCount = test._count.questions;
+      const totalMarks = test.totalMarks || defaults.totalMarks;
+      const marksPerQuestion =
+        questionCount > 0 && totalMarks > 0
+          ? Number((totalMarks / questionCount).toFixed(2))
+          : defaults.marksPerQuestion;
+      return {
+        id: test.id,
+        slug: test.slug,
+        title: test.title,
+        description: test.description,
+        status: test.status,
+        durationMins: test.durationMins || defaults.durationMins,
+        totalMarks,
+        negativeMarks: test.negativeMarks ?? defaults.negativeMarks,
+        questionCount,
+        marksPerQuestion,
+      };
+    }),
+  };
+}
+
+export async function loadFullPaperQuestions(
+  paper: FullPaperSubject,
+  slug: string,
+  includeDrafts: boolean,
+) {
+  const allowedStatuses = includeDrafts ? (["DRAFT", "PUBLISHED"] as const) : (["PUBLISHED"] as const);
+  const defaults = fullPaperDefaults(paper);
+  const test = await prisma.test.findFirst({
+    where: {
+      slug,
+      subject: paper,
+      category: "FULL_LENGTH",
+      status: { in: [...allowedStatuses] },
+    },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      description: true,
+      status: true,
+      durationMins: true,
+      totalMarks: true,
+      negativeMarks: true,
+    },
+  });
+  if (!test) return null;
+
+  const questions = await prisma.question.findMany({
+    where: { testId: test.id },
+    orderBy: { position: "asc" },
+    take: 200,
+    select: {
+      id: true,
+      position: true,
+      prompt: true,
+      focusWord: true,
+      marks: true,
+      options: { orderBy: { label: "asc" }, select: { label: true, text: true } },
+      media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
+    },
+  });
+  if (!questions.length) return null;
+
+  const totalMarks = test.totalMarks || defaults.totalMarks;
+  const fallbackMarksPerQuestion =
+    totalMarks > 0 && questions.length > 0
+      ? Number((totalMarks / questions.length).toFixed(2))
+      : defaults.marksPerQuestion;
+
+  return {
+    test: {
+      ...test,
+      durationMins: test.durationMins || defaults.durationMins,
+      totalMarks,
+      negativeMarks: test.negativeMarks ?? defaults.negativeMarks,
+      marksPerQuestion: fallbackMarksPerQuestion,
+    },
+    questions: questions.map((q) => ({
+      id: q.id,
+      chapterNo: 1,
+      position: q.position,
+      prompt: q.prompt,
+      focusWord: q.focusWord,
+      marks: q.marks !== 1 ? q.marks : fallbackMarksPerQuestion,
+      options: q.options,
+      media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
+    })),
+  };
 }
 
 export async function loadChapterTestQuestions(
@@ -377,7 +515,7 @@ export async function gradeAndSubmitAttempt(params: {
   const attempt = await prisma.attempt.findFirst({
     where: { id: attemptId, studentId },
     include: {
-      test: { select: { id: true, subject: true, negativeMarks: true } },
+      test: { select: { id: true, subject: true, negativeMarks: true, totalMarks: true, category: true } },
       answers: {
         select: {
           questionId: true,
@@ -424,12 +562,21 @@ export async function gradeAndSubmitAttempt(params: {
     }
   }
 
+  const allDefaultMarks = questions.every((q) => q.marks === 1);
+  const uniformMarksPerQuestion =
+    allDefaultMarks && attempt.test.totalMarks > 0 && questionIds.length > 0 && attempt.test.totalMarks !== questionIds.length
+      ? Number((attempt.test.totalMarks / questionIds.length).toFixed(2))
+      : null;
+
   const review = questionIds.map((id) => {
     const q = byId.get(id)!;
     const selected = effectiveAnswers[id] ?? null;
     const correctOption = q.options.find((opt) => opt.isCorrect);
     const correct = Boolean(selected && correctOption?.label === selected);
     const chapterNo = chapterNoFromSlug(attempt.test.subject as SubjectName, q.test.slug) ?? 1;
+    const qMarks = uniformMarksPerQuestion ?? q.marks ?? 1;
+    const negMark = attempt.test.negativeMarks || 0;
+    const marksEarned = selected === null ? 0 : correct ? qMarks : Number((-negMark).toFixed(2));
     return {
       id: q.id,
       chapterNo,
@@ -437,6 +584,8 @@ export async function gradeAndSubmitAttempt(params: {
       prompt: q.prompt,
       focusWord: q.focusWord,
       source: q.isOriginal ? ("original" as const) : ("book" as const),
+      marks: qMarks,
+      marksEarned,
       options: q.options.map(({ label, text }) => ({ label, text })),
       media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
       selected,
@@ -452,8 +601,14 @@ export async function gradeAndSubmitAttempt(params: {
   const answeredCount = review.filter((r) => r.selected !== null).length;
   const incorrectCount = answeredCount - correctCount;
   const unansweredCount = review.length - answeredCount;
-  const scorePercent = review.length ? Math.round((correctCount / review.length) * 100) : 0;
-  const netScore = correctCount - incorrectCount * (attempt.test.negativeMarks || 0);
+  const positiveMarks = Number(review.reduce((sum, r) => sum + (r.correct ? r.marks : 0), 0).toFixed(2));
+  const negativeMarks = attempt.test.negativeMarks || 0;
+  const penaltyMarks = Number((incorrectCount * negativeMarks).toFixed(2));
+  const netScore = Number((positiveMarks - penaltyMarks).toFixed(2));
+  const maxMarks = Number(review.reduce((sum, r) => sum + r.marks, 0).toFixed(2)) || attempt.test.totalMarks || review.length;
+  const marksPerQuestion = review[0]?.marks ?? 1;
+  const accuracyPercent = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+  const scorePercent = maxMarks > 0 ? Math.max(0, Math.round((netScore / maxMarks) * 100)) : 0;
 
   if (attempt.status !== "SUBMITTED") {
     await prisma.$transaction(async (tx) => {
@@ -489,6 +644,13 @@ export async function gradeAndSubmitAttempt(params: {
       incorrectCount,
       unansweredCount,
       scorePercent,
+      accuracyPercent,
+      netScore,
+      maxMarks,
+      positiveMarks,
+      penaltyMarks,
+      negativeMarks,
+      marksPerQuestion,
       review: review.map((item) => ({
         id: item.id,
         chapterNo: item.chapterNo,
@@ -496,6 +658,8 @@ export async function gradeAndSubmitAttempt(params: {
         prompt: item.prompt,
         focusWord: item.focusWord,
         source: item.source,
+        marks: item.marks,
+        marksEarned: item.marksEarned,
         options: item.options,
         media: item.media,
         selected: item.selected,

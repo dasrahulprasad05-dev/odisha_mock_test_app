@@ -1,0 +1,888 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
+import StudyShell from "@/components/study-shell";
+import TimerSetupDialog from "@/components/timer-setup-dialog";
+import { useSession } from "@/components/use-session";
+
+export type FullPaperTestMeta = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  status: string;
+  durationMins: number;
+  totalMarks: number;
+  negativeMarks: number;
+  questionCount: number;
+  marksPerQuestion: number;
+  attemptsCount: number;
+  latestAttempt: {
+    id: string;
+    netScore: number;
+    maxMarks: number;
+    scorePercent: number;
+    accuracyPercent: number;
+    correctCount: number;
+    wrongCount: number;
+    blankCount: number;
+    submittedAt: string;
+  } | null;
+  activeAttempt: {
+    id: string;
+    answeredCount: number;
+    secondsLeft: number;
+  } | null;
+};
+
+type Option = { label: string; text: string };
+type Media = { url: string; altText: string };
+type Question = {
+  id: string;
+  position: number;
+  prompt: string;
+  focusWord: string | null;
+  marks: number;
+  options: Option[];
+  media: Media[];
+};
+type TestPack = {
+  attemptId: string;
+  testId: string;
+  slug: string;
+  paper: "Paper 1" | "Paper 2";
+  title: string;
+  durationMinutes: number;
+  secondsLeft: number;
+  savedAnswers?: Record<string, string>;
+  totalMarks: number;
+  negativeMarks: number;
+  marksPerQuestion: number;
+  questions: Question[];
+};
+type ReviewQuestion = Question & {
+  marksEarned: number;
+  selected: string | null;
+  correct: boolean;
+  correctAnswer: string | null;
+  clue: string;
+};
+type Result = {
+  attemptId: string;
+  total: number;
+  answeredCount: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  scorePercent: number;
+  accuracyPercent: number;
+  netScore: number;
+  maxMarks: number;
+  positiveMarks: number;
+  penaltyMarks: number;
+  negativeMarks: number;
+  marksPerQuestion: number;
+  review: ReviewQuestion[];
+};
+
+export type FullPaperConfig = {
+  nav: "paper-1" | "paper-2";
+  paper: "Paper 1" | "Paper 2";
+  apiBase: string;
+  badgeIcon: string;
+  totalMarks: number;
+  marksPerQuestion: number;
+  negativeMarks: number;
+  defaultDurationMins: number;
+  heroTitleTop: string;
+  heroTitleEm: string;
+  heroSubtitle: string;
+  syllabusNote: string;
+};
+
+function formatScore(value: number) {
+  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, "");
+}
+
+function clock(seconds: number) {
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function buildImprovementNotes(result: Result, config: FullPaperConfig): string[] {
+  const tips: string[] = [];
+  if (result.accuracyPercent < 70 && result.answeredCount > 0) {
+    tips.push(
+      `Your accuracy is ${result.accuracyPercent}% (${result.correctCount}/${result.answeredCount} attempted). Skip doubtful guesses to save -${config.negativeMarks} marks per wrong pick—you lost ${formatScore(result.penaltyMarks)} marks to negative marking.`,
+    );
+  } else if (result.penaltyMarks > 0) {
+    tips.push(
+      `Your accuracy is ${result.accuracyPercent}%, and negative marking deducted ${formatScore(result.penaltyMarks)} marks (${result.incorrectCount} × ${config.negativeMarks}). Tightening those guesses lifts your net score immediately.`,
+    );
+  } else if (result.answeredCount > 0) {
+    tips.push(`Excellent accuracy (${result.accuracyPercent}%) with zero negative-marking penalty!`);
+  }
+
+  if (result.unansweredCount > result.total * 0.35) {
+    tips.push(
+      `${result.unansweredCount} questions were left unattempted. Practice timed chapter mocks in your weaker subjects to improve speed inside 120 minutes.`,
+    );
+  }
+  if (result.scorePercent < 60) {
+    tips.push("Target the wrong answers in the review list below first, then click Reset & Retake to track your score jump on your Student Dashboard.");
+  }
+  return tips;
+}
+
+export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
+  const { user, loaded: sessionLoaded, signOut } = useSession();
+  const [tests, setTests] = useState<FullPaperTestMeta[]>([]);
+  const [pack, setPack] = useState<TestPack | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [working, setWorking] = useState(false);
+  const [resettingId, setResettingId] = useState("");
+  const [savingAnswer, setSavingAnswer] = useState(false);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
+  const [timerSlug, setTimerSlug] = useState<string | null>(null);
+
+  const autoSubmittedRef = useRef(false);
+  const answersRef = useRef<Record<string, string>>({});
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  const loadCatalog = useCallback(async () => {
+    try {
+      const response = await fetch(`${config.apiBase}/catalog`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Could not load ${config.paper} mock tests.`);
+      const data = (await response.json()) as { tests?: FullPaperTestMeta[] };
+      setTests(data.tests ?? []);
+    } catch {
+      setNotice(`The ${config.paper} mock test list could not be loaded.`);
+    } finally {
+      setLoading(false);
+    }
+  }, [config.apiBase, config.paper]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${config.apiBase}/catalog`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Could not load ${config.paper} mock tests.`);
+        const data = (await response.json()) as { tests?: FullPaperTestMeta[] };
+        if (!cancelled) setTests(data.tests ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setNotice(`The ${config.paper} mock test list could not be loaded.`);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [config.apiBase, config.paper]);
+
+  const defaultSeconds = config.defaultDurationMins * 60;
+
+  const startTest = useCallback(
+    async (slug: string, durationSeconds = defaultSeconds, resume = false) => {
+      setWorking(true);
+      setNotice("");
+      try {
+        const params = new URLSearchParams({ slug });
+        if (!resume) params.set("durationSeconds", String(durationSeconds));
+        if (resume) params.set("resume", "1");
+        const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, { cache: "no-store" });
+        const data = (await response.json()) as TestPack & { error?: string };
+        if (!response.ok) throw new Error(data.error ?? "This mock test could not be started.");
+        autoSubmittedRef.current = false;
+        setPack(data);
+        setResult(null);
+        setAnswers(data.savedAnswers ?? {});
+        setQuestionIndex(0);
+        setSecondsLeft(data.secondsLeft ?? durationSeconds);
+        setConfirmSubmit(false);
+        setReviewFilter("all");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : "This mock test could not be started.");
+      } finally {
+        setWorking(false);
+      }
+    },
+    [config.apiBase, defaultSeconds],
+  );
+
+  const resetTestHistory = useCallback(
+    async (testId: string, testTitle: string) => {
+      if (!user || resettingId) return;
+      setResettingId(testId);
+      setNotice("");
+      try {
+        const response = await fetch("/api/dashboard/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ testId }),
+        });
+        const data = (await response.json()) as { error?: string };
+        if (!response.ok) throw new Error(data.error ?? "Could not reset this mock test.");
+        setNotice(`${testTitle} has been reset. You can start fresh and save your new score.`);
+        await loadCatalog();
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : "Could not reset this mock test.");
+      } finally {
+        setResettingId("");
+      }
+    },
+    [loadCatalog, resettingId, user],
+  );
+
+  const submitTest = useCallback(async () => {
+    if (!pack || result || working) return;
+    setWorking(true);
+    setConfirmSubmit(false);
+    try {
+      const response = await fetch(`${config.apiBase}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          attemptId: pack.attemptId,
+          slug: pack.slug,
+          questionIds: pack.questions.map((question) => question.id),
+          answers: answersRef.current,
+        }),
+      });
+      const data = (await response.json()) as Result & { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "Answers could not be scored.");
+      setResult(data);
+      setReviewFilter("all");
+      void loadCatalog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Answers could not be scored.");
+    } finally {
+      setWorking(false);
+    }
+  }, [config.apiBase, loadCatalog, pack, result, working]);
+
+  useEffect(() => {
+    if (!pack || result) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((previous) => {
+        if (previous <= 1) {
+          if (!autoSubmittedRef.current) {
+            autoSubmittedRef.current = true;
+            void submitTest();
+          }
+          return 0;
+        }
+        return previous - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [pack, result, submitTest]);
+
+  const selectOption = useCallback(
+    (questionId: string, label: string | null) => {
+      if (!pack || result) return;
+      const nextLabel = label && answersRef.current[questionId] === label ? null : label;
+      setAnswers((previous) => {
+        if (nextLabel === null) {
+          const copy = { ...previous };
+          delete copy[questionId];
+          return copy;
+        }
+        return { ...previous, [questionId]: nextLabel };
+      });
+      setSavingAnswer(true);
+      void fetch("/api/attempts/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attemptId: pack.attemptId, questionId, label: nextLabel }),
+      })
+        .catch(() => undefined)
+        .finally(() => setSavingAnswer(false));
+    },
+    [pack, result],
+  );
+
+  const current = pack?.questions[questionIndex];
+  const totalQuestions = pack?.questions.length ?? 0;
+
+  useEffect(() => {
+    if (!pack || result || confirmSubmit) return;
+    const onKey = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setQuestionIndex((value) => Math.max(0, value - 1));
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1));
+      } else if (current) {
+        const keyMap: Record<string, string> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
+        const mapped = keyMap[event.key.toLowerCase()];
+        if (mapped && current.options.some((o) => o.label === mapped)) {
+          selectOption(current.id, mapped);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmSubmit, current, pack, result, selectOption, totalQuestions]);
+
+  function handleStartClick(slug: string) {
+    if (working) return;
+    if (!user) {
+      setNotice("Please sign in to take a full-length mock test.");
+      return;
+    }
+    if (user.role === "STUDENT" && !user.pack.active) {
+      setNotice("Your test pack is not active yet. Send a message in Support to request activation.");
+      return;
+    }
+    setTimerSlug(slug);
+  }
+
+  const visibleReview = useMemo(() => {
+    if (!result) return [];
+    if (reviewFilter === "wrong") return result.review.filter((question) => question.selected && !question.correct);
+    if (reviewFilter === "empty") return result.review.filter((question) => !question.selected);
+    return result.review;
+  }, [result, reviewFilter]);
+
+  function exitTest() {
+    setPack(null);
+    setResult(null);
+    setConfirmSubmit(false);
+    setNotice("");
+    void loadCatalog();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  const improvementNotes = useMemo(() => (result ? buildImprovementNotes(result, config) : []), [config, result]);
+
+  return (
+    <StudyShell
+      active={config.nav}
+      breadcrumb={result ? `${config.paper} · Results` : pack ? `${config.paper} · Exam` : config.paper}
+      user={user}
+      loaded={sessionLoaded}
+      onSignOut={() => void signOut()}
+      noteTitle="Full exam simulation"
+      noteBody={`+${config.marksPerQuestion} for right, -${config.negativeMarks} for wrong, 0 for blank. Check your accuracy on Dashboard.`}
+      noteHref="/dashboard"
+      noteLabel="Student Dashboard ↗"
+    >
+      {notice && (
+        <div className="app-notice" role="status">
+          <span>{notice}</span>
+          <button aria-label="Dismiss" onClick={() => setNotice("")}>
+            ×
+          </button>
+        </div>
+      )}
+
+      {sessionLoaded && !user && !pack && (
+        <div className="app-banner is-warning">
+          <div className="app-banner-copy">
+            <b>Sign in required to attempt {config.paper} mocks</b>
+            <span>
+              Create a free student account or sign in to save your score and accuracy. <Link href="/login">Sign in</Link> ·{" "}
+              <Link href="/register">Register</Link>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {sessionLoaded && user?.role === "STUDENT" && !user.pack.active && !pack && (
+        <div className="app-banner is-warning">
+          <div className="app-banner-copy">
+            <b>Pack activation needed</b>
+            <span>
+              Message the administrator in <Link href="/support">Support</Link> with your payer name and transaction reference to unlock tests.
+            </span>
+          </div>
+          <Link className="btn btn-secondary btn-sm" href="/support">
+            Open Support ↗
+          </Link>
+        </div>
+      )}
+
+      {result && pack ? (
+        <section>
+          <button className="btn btn-ghost btn-sm" onClick={exitTest} style={{ marginBottom: 14 }}>
+            ← Back to {config.paper} tests
+          </button>
+          <div className="result-hero">
+            <div>
+              <div className="kicker">FULL MOCK COMPLETE · {pack.title}</div>
+              <h1>
+                Score: {formatScore(result.netScore)} / {result.maxMarks} marks
+              </h1>
+              <p>
+                Marking rule: +{result.marksPerQuestion} per correct · -{result.negativeMarks} per wrong · 0 for unattempted. Your Student Dashboard is updated automatically.
+              </p>
+              <div className="hero-actions" style={{ marginTop: 14 }}>
+                <Link className="btn btn-primary btn-sm" href="/dashboard">
+                  Open Student Dashboard ↗
+                </Link>
+                <button className="btn btn-secondary btn-sm" onClick={() => setTimerSlug(pack.slug)}>
+                  Reset &amp; Retake ↻
+                </button>
+              </div>
+            </div>
+            <div className="score-ring" style={{ "--score": `${result.scorePercent * 3.6}deg` } as React.CSSProperties}>
+              <div>
+                <b>{result.accuracyPercent}%</b>
+                <span>ACCURACY</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="stats-grid">
+            <article className="stat-card">
+              <small>Net marks</small>
+              <b style={{ color: "var(--accent)" }}>
+                {formatScore(result.netScore)} <i>/ {result.maxMarks}</i>
+              </b>
+              <span>Score {result.scorePercent}%</span>
+            </article>
+            <article className="stat-card">
+              <small>Correct (+{result.marksPerQuestion})</small>
+              <b style={{ color: "var(--success)" }}>
+                {result.correctCount} <i>(+{formatScore(result.positiveMarks)} m)</i>
+              </b>
+              <span>Right answers</span>
+            </article>
+            <article className="stat-card">
+              <small>Wrong (-{result.negativeMarks})</small>
+              <b style={{ color: "var(--danger)" }}>
+                {result.incorrectCount} <i>(-{formatScore(result.penaltyMarks)} m)</i>
+              </b>
+              <span>Negative deduction</span>
+            </article>
+            <article className="stat-card">
+              <small>Unattempted (0)</small>
+              <b>
+                {result.unansweredCount} <i>/ {result.total}</i>
+              </b>
+              <span>Accuracy: {result.accuracyPercent}%</span>
+            </article>
+          </div>
+
+          {improvementNotes.length > 0 && (
+            <div className="app-banner is-warning" style={{ marginBottom: 24 }}>
+              <div className="app-banner-copy">
+                <b>What to improve next</b>
+                {improvementNotes.map((tip, index) => (
+                  <span key={index} style={{ display: "block", marginTop: index ? 4 : 0 }}>
+                    • {tip}
+                  </span>
+                ))}
+              </div>
+              <Link className="btn btn-secondary btn-sm" href="/dashboard">
+                View analytics ↗
+              </Link>
+            </div>
+          )}
+
+          <div className="section-head">
+            <div>
+              <div className="kicker">ANSWER REVIEW</div>
+              <h2>Question-by-question solutions</h2>
+            </div>
+            <button className="btn btn-secondary btn-sm" onClick={() => setTimerSlug(pack.slug)}>
+              Try mock again ↻
+            </button>
+          </div>
+
+          <div className="filter-pills" role="group" aria-label="Filter answers">
+            {(["all", "wrong", "empty"] as const).map((filter) => (
+              <button key={filter} className={reviewFilter === filter ? "active" : ""} onClick={() => setReviewFilter(filter)}>
+                {filter === "all"
+                  ? `All (${result.total})`
+                  : filter === "wrong"
+                    ? `Wrong (${result.incorrectCount})`
+                    : `Unanswered (${result.unansweredCount})`}
+              </button>
+            ))}
+          </div>
+
+          <div className="review-list">
+            {visibleReview.map((question) => (
+              <article
+                className={`review-card ${question.correct ? "is-correct" : question.selected ? "is-wrong" : "is-empty"}`}
+                key={question.id}
+              >
+                <div className="review-card-top">
+                  <span>QUESTION {String(question.position).padStart(3, "0")}</span>
+                  <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
+                    {question.correct
+                      ? `Correct (+${question.marks})`
+                      : question.selected
+                        ? `Wrong (${formatScore(question.marksEarned)})`
+                        : "Unattempted (0)"}
+                  </b>
+                </div>
+                <h3>{question.prompt}</h3>
+                {question.media.length > 0 && (
+                  <div className="question-media">
+                    {question.media.map((asset) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={asset.url} src={asset.url} alt={asset.altText} />
+                    ))}
+                  </div>
+                )}
+                <div className="review-options">
+                  {question.options.map((option) => (
+                    <div
+                      key={option.label}
+                      className={`review-opt ${option.label === question.correctAnswer ? "is-right" : ""} ${question.selected === option.label && !question.correct ? "is-picked-wrong" : ""}`}
+                    >
+                      <b>{option.label}</b>
+                      <span>{option.text}</span>
+                      {option.label === question.correctAnswer && <i>Correct</i>}
+                      {question.selected === option.label && !question.correct && <i>Yours</i>}
+                    </div>
+                  ))}
+                </div>
+                {question.clue && (
+                  <div className="clue-box">
+                    <span>EXPLANATION FROM PDF</span>
+                    <p>{question.clue}</p>
+                  </div>
+                )}
+              </article>
+            ))}
+            {!visibleReview.length && <div className="panel-card empty-box">No questions in this filter.</div>}
+          </div>
+
+          <button className="btn btn-primary" onClick={exitTest}>
+            Return to {config.paper} tests ↗
+          </button>
+        </section>
+      ) : pack && current ? (
+        <section>
+          <div className="test-header">
+            <div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
+                ← Exit test
+              </button>
+              <h1>{pack.title}</h1>
+              <div className="test-submeta">
+                <span>{totalQuestions} Qs</span>
+                <span>·</span>
+                <span>{pack.totalMarks} marks (+{pack.marksPerQuestion} / -{pack.negativeMarks})</span>
+                <span className="save-badge">{savingAnswer ? "Saving…" : "Saved ✓"}</span>
+              </div>
+            </div>
+            <div className={`timer-box ${secondsLeft < 300 ? "is-low" : ""}`}>
+              <small>TIME LEFT</small>
+              <b>{clock(secondsLeft)}</b>
+            </div>
+          </div>
+
+          <div className="time-bar">
+            <i style={{ width: `${Math.max(0, (secondsLeft / (pack.durationMinutes * 60)) * 100)}%` }} />
+          </div>
+
+          <div className="test-grid">
+            <article key={current.id} className="question-card">
+              <div className="question-card-meta">
+                <span>
+                  QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
+                </span>
+                <span>{answers[current.id] ? `SELECTED: ${answers[current.id]}` : "UNATTEMPTED (0 MARKS)"}</span>
+              </div>
+              <h2 className="question-prompt">{current.prompt}</h2>
+              {current.media.length > 0 && (
+                <div className="question-media">
+                  {current.media.map((asset) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={asset.url} src={asset.url} alt={asset.altText} />
+                  ))}
+                </div>
+              )}
+              <div className="choice-list">
+                {current.options.map((option) => (
+                  <button
+                    key={option.label}
+                    className={`choice-btn ${answers[current.id] === option.label ? "is-chosen" : ""}`}
+                    onClick={() => selectOption(current.id, option.label)}
+                    aria-pressed={answers[current.id] === option.label}
+                  >
+                    <span className="choice-key">{option.label}</span>
+                    <span className="choice-text">{option.text}</span>
+                    <span className="choice-check">{answers[current.id] === option.label ? "✓" : ""}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="question-footer">
+                <span className="kbd-hint">Keys: A–D answer (click again to clear) · ← / → move</span>
+                <div className="question-footer-nav">
+                  {answers[current.id] && (
+                    <button className="btn btn-ghost btn-sm" onClick={() => selectOption(current.id, null)}>
+                      Clear option
+                    </button>
+                  )}
+                  <button
+                    className="btn btn-secondary"
+                    disabled={questionIndex === 0}
+                    onClick={() => setQuestionIndex((value) => Math.max(0, value - 1))}
+                  >
+                    ← Previous
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() =>
+                      questionIndex === totalQuestions - 1
+                        ? setConfirmSubmit(true)
+                        : setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1))
+                    }
+                  >
+                    {questionIndex === totalQuestions - 1 ? "Finish test" : "Next question →"}
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <aside className="palette-card">
+              <div className="palette-head">
+                <b>Question map</b>
+                <button className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
+                  Submit
+                </button>
+              </div>
+              <div className="palette-legend">
+                <span>
+                  <i className="dot-ans" /> Answered
+                </span>
+                <span>
+                  <i /> Unattempted (0)
+                </span>
+              </div>
+              <div className="palette-grid">
+                {pack.questions.map((question, index) => (
+                  <button
+                    key={question.id}
+                    className={`palette-btn ${questionIndex === index ? "is-current" : ""} ${answers[question.id] ? "is-answered" : ""}`}
+                    onClick={() => setQuestionIndex(index)}
+                    aria-label={`Go to question ${index + 1}`}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+              </div>
+              <div className="palette-stats">
+                <div>
+                  <small>Answered</small>
+                  <b>{Object.keys(answers).length}</b>
+                </div>
+                <div>
+                  <small>Unattempted</small>
+                  <b>{totalQuestions - Object.keys(answers).length}</b>
+                </div>
+                <div>
+                  <small>Total</small>
+                  <b>{totalQuestions}</b>
+                </div>
+              </div>
+              <button className="btn btn-primary" onClick={() => setConfirmSubmit(true)} style={{ width: "100%" }}>
+                Submit {config.paper} ↗
+              </button>
+            </aside>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="hero-card">
+            <div>
+              <div className="kicker">FULL-LENGTH EXAM SIMULATION</div>
+              <h1>
+                {config.heroTitleTop} <em>{config.heroTitleEm}</em>
+              </h1>
+              <p>{config.heroSubtitle}</p>
+              <div className="hero-actions">
+                <a className="btn btn-primary" href="#papers">
+                  Browse {config.paper} sets ↓
+                </a>
+                <Link className="btn btn-secondary" href="/dashboard">
+                  View My Dashboard ↗
+                </Link>
+              </div>
+            </div>
+            <div className="hero-visual" aria-hidden="true">
+              <div className="hero-badge-card">
+                <small>{config.paper.toUpperCase()} PATTERN</small>
+                <b>{config.badgeIcon}</b>
+                <span>
+                  100 Qs · {config.totalMarks} MARKS · {config.defaultDurationMins} MIN
+                </span>
+              </div>
+              <div className="hero-floating-pill">
+                +{config.marksPerQuestion} / -{config.negativeMarks}
+              </div>
+            </div>
+          </section>
+
+          <div className="stats-grid">
+            <article className="stat-card">
+              <small>Questions</small>
+              <b>100 Qs</b>
+              <span>Full-length paper</span>
+            </article>
+            <article className="stat-card">
+              <small>Total marks</small>
+              <b>{config.totalMarks}</b>
+              <span>+{config.marksPerQuestion} per right answer</span>
+            </article>
+            <article className="stat-card">
+              <small>Negative marking</small>
+              <b style={{ color: "var(--danger)" }}>-{config.negativeMarks}</b>
+              <span>0 marks if unattempted</span>
+            </article>
+            <article className="stat-card">
+              <small>Exam duration</small>
+              <b>{config.defaultDurationMins} min</b>
+              <span>Real exam timer</span>
+            </article>
+          </div>
+
+          <div className="app-banner is-success">
+            <div className="app-banner-copy">
+              <b>Retake &amp; Dashboard Score Rule</b>
+              <span>
+                Click <strong>Reset</strong> on any attempted test to clear past scores before starting fresh—or take it again directly and your Student Dashboard will automatically update to your new score and accuracy.
+              </span>
+            </div>
+            <Link className="btn btn-secondary btn-sm" href="/dashboard">
+              Open Dashboard ↗
+            </Link>
+          </div>
+
+          <section id="papers">
+            <div className="section-head">
+              <div>
+                <div className="kicker">FULL MOCK SETS</div>
+                <h2>{config.paper} Mock Tests</h2>
+                <p>{config.syllabusNote}</p>
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="panel-card empty-box">Loading {config.paper} mock tests…</div>
+            ) : tests.length ? (
+              <div className="card-grid cols-2">
+                {tests.map((test, index) => (
+                  <article key={test.id} className="chapter-tile" style={{ cursor: "default" }}>
+                    <div className="chapter-tile-top">
+                      <span className={`chapter-badge ${index % 3 === 1 ? "tone-1" : index % 3 === 2 ? "tone-2" : ""}`}>
+                        {config.badgeIcon}
+                      </span>
+                      <span className="chapter-tag">
+                        {test.questionCount} Qs · {test.totalMarks} Marks · {test.durationMins} min
+                        {test.status === "DRAFT" ? " · DRAFT" : ""}
+                      </span>
+                    </div>
+                    <h3>{test.title}</h3>
+                    <p>
+                      {test.description ??
+                        `Full-length ${config.paper} mock test with +${test.marksPerQuestion} mark per correct answer and -${test.negativeMarks} negative marking.`}
+                    </p>
+                    {test.latestAttempt && (
+                      <div className="app-banner" style={{ margin: "10px 0 12px", padding: "10px 12px" }}>
+                        <div className="app-banner-copy">
+                          <b>
+                            Latest: {formatScore(test.latestAttempt.netScore)} / {test.latestAttempt.maxMarks} ({test.latestAttempt.scorePercent}%)
+                          </b>
+                          <span>
+                            Accuracy {test.latestAttempt.accuracyPercent}% · {test.latestAttempt.correctCount} right · {test.latestAttempt.wrongCount} wrong · Attempts: {test.attemptsCount}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="chapter-tile-foot" style={{ flexWrap: "wrap", gap: 8 }}>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={working}
+                        onClick={() => handleStartClick(test.slug)}
+                      >
+                        {test.latestAttempt ? "Retake mock ↗" : "Start mock ↗"}
+                      </button>
+                      {test.activeAttempt && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={working}
+                          onClick={() => void startTest(test.slug, test.activeAttempt!.secondsLeft, true)}
+                        >
+                          Resume ({Math.ceil(test.activeAttempt.secondsLeft / 60)}m left)
+                        </button>
+                      )}
+                      {user && (test.latestAttempt || test.activeAttempt) && (
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          disabled={resettingId === test.id}
+                          onClick={() => void resetTestHistory(test.id, test.title)}
+                        >
+                          {resettingId === test.id ? "Resetting…" : "Reset ↻"}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="panel-card empty-box">
+                <b style={{ display: "block", marginBottom: 6 }}>
+                  {config.paper} Full-Length Mock backend &amp; UI are ready.
+                </b>
+                <span>
+                  Once you share your {config.paper} PDF sets ({config.totalMarks} marks, +{config.marksPerQuestion} / -{config.negativeMarks}, 120 minutes), they will appear right here for students to practice and track on their Dashboard.
+                </span>
+              </div>
+            )}
+          </section>
+
+          <footer className="app-footer">
+            <span>© 2026 Exam Odia</span>
+            <span>{config.paper} Full-Length Mock · Odisha Police · OSSC · OSSSC</span>
+          </footer>
+        </>
+      )}
+
+      <ConfirmSubmitDialog
+        open={confirmSubmit && Boolean(pack)}
+        answered={Object.keys(answers).length}
+        total={totalQuestions}
+        working={working}
+        onClose={() => setConfirmSubmit(false)}
+        onConfirm={() => void submitTest()}
+      />
+
+      <TimerSetupDialog
+        open={timerSlug !== null}
+        defaultSeconds={defaultSeconds}
+        onClose={() => setTimerSlug(null)}
+        onStart={(seconds) => {
+          const slug = timerSlug;
+          setTimerSlug(null);
+          if (slug !== null) void startTest(slug, seconds, false);
+        }}
+      />
+    </StudyShell>
+  );
+}
