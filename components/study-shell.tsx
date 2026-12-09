@@ -9,6 +9,7 @@ import type { SessionUser } from "@/components/use-session";
 export type NavSection =
   | "overview"
   | "dashboard"
+  | "planner"
   | "reasoning"
   | "english"
   | "odia"
@@ -95,6 +96,9 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "dashboard" ? "active" : ""}`} href="/dashboard" prefetch onClick={() => handleNavClick("dashboard")}>
             <span className="app-nav-icon">◔</span>My Dashboard
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "planner" ? "active" : ""}`} href="/planner" prefetch onClick={() => handleNavClick("planner")}>
+            <span className="app-nav-icon">◫</span>Study Planner
           </Link>
           <Link className={`app-nav-link ${currentNav === "reasoning" ? "active" : ""}`} href="/reasoning" prefetch onClick={() => handleNavClick("reasoning")}>
             <span className="app-nav-icon">▦</span>Reasoning

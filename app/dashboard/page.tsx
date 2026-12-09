@@ -244,6 +244,9 @@ export default function StudentDashboardPage() {
                 <Link className="btn btn-primary" href="/paper-1">
                   Paper 1 Mock ↗
                 </Link>
+                <Link className="btn btn-secondary" href="/planner">
+                  Study Planner
+                </Link>
                 <Link className="btn btn-secondary" href="/paper-2">
                   Paper 2 Mock ↗
                 </Link>

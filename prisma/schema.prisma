@@ -63,6 +63,7 @@ model User {
   reviewedRequests  AccessRequest[]  @relation("RequestReviewer")
   changedGrants     AccessGrant[]    @relation("GrantAdministrator")
   sessions          Session[]
+  studyPlan         StudyPlan?
 }
 
 model Session {
@@ -236,4 +237,32 @@ model AuditEvent {
   createdAt   DateTime @default(now())
   @@index([entityType, entityId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model StudyPlan {
+  id          String          @id @default(cuid())
+  studentId   String          @unique
+  title       String          @default("My Odisha Exam Study Plan")
+  startDate   String
+  totalDays   Int             @default(30)
+  dailyHours  Float           @default(4)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  student     User            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  tasks       StudyPlanTask[]
+}
+
+model StudyPlanTask {
+  id         String    @id @default(cuid())
+  planId     String
+  dayNumber  Int
+  timeSlot   String
+  title      String    @db.VarChar(280)
+  subject    String?
+  completed  Boolean   @default(false)
+  position   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  plan       StudyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  @@index([planId, dayNumber, position])
 }

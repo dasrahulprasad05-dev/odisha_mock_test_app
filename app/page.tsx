@@ -90,6 +90,9 @@ export default function OverviewPage() {
             <Link className="btn btn-primary" href="/dashboard">
               My Dashboard ↗
             </Link>
+            <Link className="btn btn-secondary" href="/planner">
+              Study Planner
+            </Link>
             <Link className="btn btn-secondary" href="/paper-1">
               Paper 1 Full Mock
             </Link>

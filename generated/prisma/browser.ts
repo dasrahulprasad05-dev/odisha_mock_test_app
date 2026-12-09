@@ -82,3 +82,13 @@ export type SupportMessage = Prisma.SupportMessageModel
  * 
  */
 export type AuditEvent = Prisma.AuditEventModel
+/**
+ * Model StudyPlan
+ * 
+ */
+export type StudyPlan = Prisma.StudyPlanModel
+/**
+ * Model StudyPlanTask
+ * 
+ */
+export type StudyPlanTask = Prisma.StudyPlanTaskModel

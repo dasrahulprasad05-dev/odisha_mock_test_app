@@ -63,7 +63,9 @@ export const ModelName = {
   Attempt: 'Attempt',
   AttemptAnswer: 'AttemptAnswer',
   SupportMessage: 'SupportMessage',
-  AuditEvent: 'AuditEvent'
+  AuditEvent: 'AuditEvent',
+  StudyPlan: 'StudyPlan',
+  StudyPlanTask: 'StudyPlanTask'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -266,6 +268,36 @@ export const AuditEventScalarFieldEnum = {
 } as const
 
 export type AuditEventScalarFieldEnum = (typeof AuditEventScalarFieldEnum)[keyof typeof AuditEventScalarFieldEnum]
+
+
+export const StudyPlanScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  title: 'title',
+  startDate: 'startDate',
+  totalDays: 'totalDays',
+  dailyHours: 'dailyHours',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudyPlanScalarFieldEnum = (typeof StudyPlanScalarFieldEnum)[keyof typeof StudyPlanScalarFieldEnum]
+
+
+export const StudyPlanTaskScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  dayNumber: 'dayNumber',
+  timeSlot: 'timeSlot',
+  title: 'title',
+  subject: 'subject',
+  completed: 'completed',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudyPlanTaskScalarFieldEnum = (typeof StudyPlanTaskScalarFieldEnum)[keyof typeof StudyPlanTaskScalarFieldEnum]
 
 
 export const SortOrder = {
