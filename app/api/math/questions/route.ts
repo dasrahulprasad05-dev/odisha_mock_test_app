@@ -4,5 +4,5 @@ import { handleChapterQuestions } from "@/lib/chapter-api";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  return handleChapterQuestions(request, "Math", [1, 2, 3, 4]);
+  return handleChapterQuestions(request, "Math", [1, 2, 3, 4, 5, 6]);
 }

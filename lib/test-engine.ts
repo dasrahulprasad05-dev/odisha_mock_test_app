@@ -18,6 +18,8 @@ const MATH_SLUG_CHAPTER: Record<string, number> = {
   "math-simplification": 2,
   "math-hcf-lcm-decimals-fractions": 3,
   "math-percentage": 4,
+  "math-profit-and-loss": 5,
+  "math-ratio-and-proportion": 6,
 };
 
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {

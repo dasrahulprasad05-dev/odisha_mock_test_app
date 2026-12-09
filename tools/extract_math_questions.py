@@ -25,6 +25,8 @@ QUESTION_FILES = [
     {"chapterNo": 2, "chapter": "Simplification", "pdf": Path(r"D:\OUSSSC MATH\Ch02_Simplification_300_MCQs.pdf")},
     {"chapterNo": 3, "chapter": "HCF, LCM, Decimals & Fractions", "pdf": Path(r"D:\OUSSSC MATH\Ch03_HCF_LCM_Decimals_Fractions_300_MCQs.pdf")},
     {"chapterNo": 4, "chapter": "Percentage", "pdf": Path(r"D:\OUSSSC MATH\Ch04_Percentage_300_MCQs.pdf")},
+    {"chapterNo": 5, "chapter": "Profit and Loss", "pdf": Path(r"D:\OUSSSC MATH\Ch05_Profit_and_Loss_300_MCQs.pdf")},
+    {"chapterNo": 6, "chapter": "Ratio and Proportion", "pdf": Path(r"D:\OUSSSC MATH\Ch06_Ratio_and_Proportion_300_MCQs.pdf")},
 ]
 HEADER = re.compile(r"(?m)^\s*Odisha Police Constable 2026\s*\|\s*Maths\s*\|[^\n]*\n?", re.IGNORECASE)
 PAGE_NO = re.compile(r"(?m)^\s*-\s*\d+\s*-\s*$")
