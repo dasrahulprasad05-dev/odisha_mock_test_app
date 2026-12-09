@@ -248,6 +248,7 @@ export async function loadFullPaperQuestions(
     select: {
       id: true,
       position: true,
+      section: true,
       prompt: true,
       focusWord: true,
       marks: true,
@@ -263,6 +264,18 @@ export async function loadFullPaperQuestions(
       ? Number((totalMarks / questions.length).toFixed(2))
       : defaults.marksPerQuestion;
 
+  const sectionsMap = new Map<string, { name: string; count: number; startIndex: number; endIndex: number }>();
+  questions.forEach((q, idx) => {
+    if (!q.section) return;
+    const existing = sectionsMap.get(q.section);
+    if (!existing) {
+      sectionsMap.set(q.section, { name: q.section, count: 1, startIndex: idx, endIndex: idx });
+    } else {
+      existing.count += 1;
+      existing.endIndex = idx;
+    }
+  });
+
   return {
     test: {
       ...test,
@@ -271,10 +284,12 @@ export async function loadFullPaperQuestions(
       negativeMarks: test.negativeMarks ?? defaults.negativeMarks,
       marksPerQuestion: fallbackMarksPerQuestion,
     },
+    sections: Array.from(sectionsMap.values()),
     questions: questions.map((q) => ({
       id: q.id,
       chapterNo: 1,
       position: q.position,
+      section: q.section ?? null,
       prompt: q.prompt,
       focusWord: q.focusWord,
       marks: q.marks !== 1 ? q.marks : fallbackMarksPerQuestion,
@@ -532,6 +547,7 @@ export async function gradeAndSubmitAttempt(params: {
       id: true,
       test: { select: { slug: true } },
       position: true,
+      section: true,
       prompt: true,
       focusWord: true,
       explanation: true,
@@ -581,6 +597,7 @@ export async function gradeAndSubmitAttempt(params: {
       id: q.id,
       chapterNo,
       position: q.position,
+      section: q.section ?? null,
       prompt: q.prompt,
       focusWord: q.focusWord,
       source: q.isOriginal ? ("original" as const) : ("book" as const),
@@ -609,6 +626,49 @@ export async function gradeAndSubmitAttempt(params: {
   const marksPerQuestion = review[0]?.marks ?? 1;
   const accuracyPercent = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
   const scorePercent = maxMarks > 0 ? Math.max(0, Math.round((netScore / maxMarks) * 100)) : 0;
+
+  const sectionOrder: string[] = [];
+  const sectionAgg = new Map<
+    string,
+    { total: number; attempted: number; correct: number; wrong: number; blank: number; posMarks: number; maxMarks: number }
+  >();
+  for (const item of review) {
+    if (!item.section) continue;
+    let agg = sectionAgg.get(item.section);
+    if (!agg) {
+      agg = { total: 0, attempted: 0, correct: 0, wrong: 0, blank: 0, posMarks: 0, maxMarks: 0 };
+      sectionAgg.set(item.section, agg);
+      sectionOrder.push(item.section);
+    }
+    agg.total += 1;
+    agg.maxMarks += item.marks;
+    if (item.selected === null) {
+      agg.blank += 1;
+    } else {
+      agg.attempted += 1;
+      if (item.correct) {
+        agg.correct += 1;
+        agg.posMarks += item.marks;
+      } else {
+        agg.wrong += 1;
+      }
+    }
+  }
+  const sectionBreakdown = sectionOrder.map((sec) => {
+    const agg = sectionAgg.get(sec)!;
+    const net = Number((agg.posMarks - agg.wrong * negativeMarks).toFixed(2));
+    return {
+      section: sec,
+      total: agg.total,
+      attempted: agg.attempted,
+      correct: agg.correct,
+      wrong: agg.wrong,
+      blank: agg.blank,
+      netMarks: net,
+      maxMarks: Number(agg.maxMarks.toFixed(2)),
+      accuracyPercent: agg.attempted > 0 ? Math.round((agg.correct / agg.attempted) * 100) : 0,
+    };
+  });
 
   if (attempt.status !== "SUBMITTED") {
     await prisma.$transaction(async (tx) => {
@@ -651,10 +711,12 @@ export async function gradeAndSubmitAttempt(params: {
       penaltyMarks,
       negativeMarks,
       marksPerQuestion,
+      sectionBreakdown,
       review: review.map((item) => ({
         id: item.id,
         chapterNo: item.chapterNo,
         position: item.position,
+        section: item.section,
         prompt: item.prompt,
         focusWord: item.focusWord,
         source: item.source,

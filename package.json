@@ -16,6 +16,7 @@
     "db:seed:math": "tsx tools/seed_math_import.ts",
     "db:seed:odia": "tsx tools/seed_odia_import.ts",
     "db:seed:computer": "tsx tools/seed_computer_import.ts",
+    "db:seed:daily": "tsx tools/seed_daily_mocks.ts",
     "db:seed:all": "tsx tools/seed_reasoning_import.ts && tsx tools/seed_english_import.ts && tsx tools/seed_math_import.ts && tsx tools/seed_odia_import.ts && tsx tools/seed_computer_import.ts",
     "db:create-admin": "tsx tools/create_admin.ts",
     "db:studio": "prisma studio"

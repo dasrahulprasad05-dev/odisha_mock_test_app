@@ -41,6 +41,7 @@ export type QuestionSumAggregateOutputType = {
 export type QuestionMinAggregateOutputType = {
   id: string | null
   testId: string | null
+  section: string | null
   prompt: string | null
   focusWord: string | null
   explanation: string | null
@@ -53,6 +54,7 @@ export type QuestionMinAggregateOutputType = {
 export type QuestionMaxAggregateOutputType = {
   id: string | null
   testId: string | null
+  section: string | null
   prompt: string | null
   focusWord: string | null
   explanation: string | null
@@ -65,6 +67,7 @@ export type QuestionMaxAggregateOutputType = {
 export type QuestionCountAggregateOutputType = {
   id: number
   testId: number
+  section: number
   prompt: number
   focusWord: number
   explanation: number
@@ -91,6 +94,7 @@ export type QuestionSumAggregateInputType = {
 export type QuestionMinAggregateInputType = {
   id?: true
   testId?: true
+  section?: true
   prompt?: true
   focusWord?: true
   explanation?: true
@@ -103,6 +107,7 @@ export type QuestionMinAggregateInputType = {
 export type QuestionMaxAggregateInputType = {
   id?: true
   testId?: true
+  section?: true
   prompt?: true
   focusWord?: true
   explanation?: true
@@ -115,6 +120,7 @@ export type QuestionMaxAggregateInputType = {
 export type QuestionCountAggregateInputType = {
   id?: true
   testId?: true
+  section?: true
   prompt?: true
   focusWord?: true
   explanation?: true
@@ -214,6 +220,7 @@ export type QuestionGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type QuestionGroupByOutputType = {
   id: string
   testId: string
+  section: string | null
   prompt: string
   focusWord: string | null
   explanation: string | null
@@ -249,6 +256,7 @@ export type QuestionWhereInput = {
   NOT?: Prisma.QuestionWhereInput | Prisma.QuestionWhereInput[]
   id?: Prisma.StringFilter<"Question"> | string
   testId?: Prisma.StringFilter<"Question"> | string
+  section?: Prisma.StringNullableFilter<"Question"> | string | null
   prompt?: Prisma.StringFilter<"Question"> | string
   focusWord?: Prisma.StringNullableFilter<"Question"> | string | null
   explanation?: Prisma.StringNullableFilter<"Question"> | string | null
@@ -265,6 +273,7 @@ export type QuestionWhereInput = {
 export type QuestionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   testId?: Prisma.SortOrder
+  section?: Prisma.SortOrderInput | Prisma.SortOrder
   prompt?: Prisma.SortOrder
   focusWord?: Prisma.SortOrderInput | Prisma.SortOrder
   explanation?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -284,6 +293,7 @@ export type QuestionWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.QuestionWhereInput[]
   NOT?: Prisma.QuestionWhereInput | Prisma.QuestionWhereInput[]
   testId?: Prisma.StringFilter<"Question"> | string
+  section?: Prisma.StringNullableFilter<"Question"> | string | null
   prompt?: Prisma.StringFilter<"Question"> | string
   focusWord?: Prisma.StringNullableFilter<"Question"> | string | null
   explanation?: Prisma.StringNullableFilter<"Question"> | string | null
@@ -300,6 +310,7 @@ export type QuestionWhereUniqueInput = Prisma.AtLeast<{
 export type QuestionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   testId?: Prisma.SortOrder
+  section?: Prisma.SortOrderInput | Prisma.SortOrder
   prompt?: Prisma.SortOrder
   focusWord?: Prisma.SortOrderInput | Prisma.SortOrder
   explanation?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +331,7 @@ export type QuestionScalarWhereWithAggregatesInput = {
   NOT?: Prisma.QuestionScalarWhereWithAggregatesInput | Prisma.QuestionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Question"> | string
   testId?: Prisma.StringWithAggregatesFilter<"Question"> | string
+  section?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
   prompt?: Prisma.StringWithAggregatesFilter<"Question"> | string
   focusWord?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
   explanation?: Prisma.StringNullableWithAggregatesFilter<"Question"> | string | null
@@ -331,6 +343,7 @@ export type QuestionScalarWhereWithAggregatesInput = {
 
 export type QuestionCreateInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -347,6 +360,7 @@ export type QuestionCreateInput = {
 export type QuestionUncheckedCreateInput = {
   id?: string
   testId: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -361,6 +375,7 @@ export type QuestionUncheckedCreateInput = {
 
 export type QuestionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -377,6 +392,7 @@ export type QuestionUpdateInput = {
 export type QuestionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   testId?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -392,6 +408,7 @@ export type QuestionUncheckedUpdateInput = {
 export type QuestionCreateManyInput = {
   id?: string
   testId: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -403,6 +420,7 @@ export type QuestionCreateManyInput = {
 
 export type QuestionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -415,6 +433,7 @@ export type QuestionUpdateManyMutationInput = {
 export type QuestionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   testId?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -437,6 +456,7 @@ export type QuestionOrderByRelationAggregateInput = {
 export type QuestionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   testId?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   prompt?: Prisma.SortOrder
   focusWord?: Prisma.SortOrder
   explanation?: Prisma.SortOrder
@@ -455,6 +475,7 @@ export type QuestionAvgOrderByAggregateInput = {
 export type QuestionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   testId?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   prompt?: Prisma.SortOrder
   focusWord?: Prisma.SortOrder
   explanation?: Prisma.SortOrder
@@ -467,6 +488,7 @@ export type QuestionMaxOrderByAggregateInput = {
 export type QuestionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   testId?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   prompt?: Prisma.SortOrder
   focusWord?: Prisma.SortOrder
   explanation?: Prisma.SortOrder
@@ -581,6 +603,7 @@ export type QuestionUpdateOneRequiredWithoutAnswersNestedInput = {
 
 export type QuestionCreateWithoutTestInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -595,6 +618,7 @@ export type QuestionCreateWithoutTestInput = {
 
 export type QuestionUncheckedCreateWithoutTestInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -639,6 +663,7 @@ export type QuestionScalarWhereInput = {
   NOT?: Prisma.QuestionScalarWhereInput | Prisma.QuestionScalarWhereInput[]
   id?: Prisma.StringFilter<"Question"> | string
   testId?: Prisma.StringFilter<"Question"> | string
+  section?: Prisma.StringNullableFilter<"Question"> | string | null
   prompt?: Prisma.StringFilter<"Question"> | string
   focusWord?: Prisma.StringNullableFilter<"Question"> | string | null
   explanation?: Prisma.StringNullableFilter<"Question"> | string | null
@@ -650,6 +675,7 @@ export type QuestionScalarWhereInput = {
 
 export type QuestionCreateWithoutMediaInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -665,6 +691,7 @@ export type QuestionCreateWithoutMediaInput = {
 export type QuestionUncheckedCreateWithoutMediaInput = {
   id?: string
   testId: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -694,6 +721,7 @@ export type QuestionUpdateToOneWithWhereWithoutMediaInput = {
 
 export type QuestionUpdateWithoutMediaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -709,6 +737,7 @@ export type QuestionUpdateWithoutMediaInput = {
 export type QuestionUncheckedUpdateWithoutMediaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   testId?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -722,6 +751,7 @@ export type QuestionUncheckedUpdateWithoutMediaInput = {
 
 export type QuestionCreateWithoutOptionsInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -737,6 +767,7 @@ export type QuestionCreateWithoutOptionsInput = {
 export type QuestionUncheckedCreateWithoutOptionsInput = {
   id?: string
   testId: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -766,6 +797,7 @@ export type QuestionUpdateToOneWithWhereWithoutOptionsInput = {
 
 export type QuestionUpdateWithoutOptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -781,6 +813,7 @@ export type QuestionUpdateWithoutOptionsInput = {
 export type QuestionUncheckedUpdateWithoutOptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   testId?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -794,6 +827,7 @@ export type QuestionUncheckedUpdateWithoutOptionsInput = {
 
 export type QuestionCreateWithoutAnswersInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -809,6 +843,7 @@ export type QuestionCreateWithoutAnswersInput = {
 export type QuestionUncheckedCreateWithoutAnswersInput = {
   id?: string
   testId: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -838,6 +873,7 @@ export type QuestionUpdateToOneWithWhereWithoutAnswersInput = {
 
 export type QuestionUpdateWithoutAnswersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -853,6 +889,7 @@ export type QuestionUpdateWithoutAnswersInput = {
 export type QuestionUncheckedUpdateWithoutAnswersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   testId?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -866,6 +903,7 @@ export type QuestionUncheckedUpdateWithoutAnswersInput = {
 
 export type QuestionCreateManyTestInput = {
   id?: string
+  section?: string | null
   prompt: string
   focusWord?: string | null
   explanation?: string | null
@@ -877,6 +915,7 @@ export type QuestionCreateManyTestInput = {
 
 export type QuestionUpdateWithoutTestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -891,6 +930,7 @@ export type QuestionUpdateWithoutTestInput = {
 
 export type QuestionUncheckedUpdateWithoutTestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -905,6 +945,7 @@ export type QuestionUncheckedUpdateWithoutTestInput = {
 
 export type QuestionUncheckedUpdateManyWithoutTestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
   focusWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -966,6 +1007,7 @@ export type QuestionCountOutputTypeCountMediaArgs<ExtArgs extends runtime.Types.
 export type QuestionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   testId?: boolean
+  section?: boolean
   prompt?: boolean
   focusWord?: boolean
   explanation?: boolean
@@ -983,6 +1025,7 @@ export type QuestionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type QuestionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   testId?: boolean
+  section?: boolean
   prompt?: boolean
   focusWord?: boolean
   explanation?: boolean
@@ -996,6 +1039,7 @@ export type QuestionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type QuestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   testId?: boolean
+  section?: boolean
   prompt?: boolean
   focusWord?: boolean
   explanation?: boolean
@@ -1009,6 +1053,7 @@ export type QuestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type QuestionSelectScalar = {
   id?: boolean
   testId?: boolean
+  section?: boolean
   prompt?: boolean
   focusWord?: boolean
   explanation?: boolean
@@ -1018,7 +1063,7 @@ export type QuestionSelectScalar = {
   marks?: boolean
 }
 
-export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "testId" | "prompt" | "focusWord" | "explanation" | "sourcePage" | "isOriginal" | "position" | "marks", ExtArgs["result"]["question"]>
+export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "testId" | "section" | "prompt" | "focusWord" | "explanation" | "sourcePage" | "isOriginal" | "position" | "marks", ExtArgs["result"]["question"]>
 export type QuestionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
   options?: boolean | Prisma.Question$optionsArgs<ExtArgs>
@@ -1044,6 +1089,7 @@ export type $QuestionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     testId: string
+    section: string | null
     prompt: string
     focusWord: string | null
     explanation: string | null
@@ -1480,6 +1526,7 @@ export interface Prisma__QuestionClient<T, Null = never, ExtArgs extends runtime
 export interface QuestionFieldRefs {
   readonly id: Prisma.FieldRef<"Question", 'String'>
   readonly testId: Prisma.FieldRef<"Question", 'String'>
+  readonly section: Prisma.FieldRef<"Question", 'String'>
   readonly prompt: Prisma.FieldRef<"Question", 'String'>
   readonly focusWord: Prisma.FieldRef<"Question", 'String'>
   readonly explanation: Prisma.FieldRef<"Question", 'String'>

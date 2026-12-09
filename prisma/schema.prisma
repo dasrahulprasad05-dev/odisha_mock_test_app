@@ -142,6 +142,7 @@ model Test {
 model Question {
   id             String   @id @default(cuid())
   testId         String
+  section        String?
   prompt         String   @db.Text
   focusWord      String?
   explanation    String?  @db.Text

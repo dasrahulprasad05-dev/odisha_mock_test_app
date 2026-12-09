@@ -39,9 +39,27 @@ export type FullPaperTestMeta = {
 
 type Option = { label: string; text: string };
 type Media = { url: string; altText: string };
+type SectionMeta = {
+  name: string;
+  count: number;
+  startIndex: number;
+  endIndex: number;
+};
+type SectionResultRow = {
+  section: string;
+  total: number;
+  attempted: number;
+  correct: number;
+  wrong: number;
+  blank: number;
+  netMarks: number;
+  maxMarks: number;
+  accuracyPercent: number;
+};
 type Question = {
   id: string;
   position: number;
+  section?: string | null;
   prompt: string;
   focusWord: string | null;
   marks: number;
@@ -60,6 +78,7 @@ type TestPack = {
   totalMarks: number;
   negativeMarks: number;
   marksPerQuestion: number;
+  sections?: SectionMeta[];
   questions: Question[];
 };
 type ReviewQuestion = Question & {
@@ -84,6 +103,7 @@ type Result = {
   penaltyMarks: number;
   negativeMarks: number;
   marksPerQuestion: number;
+  sectionBreakdown?: SectionResultRow[];
   review: ReviewQuestion[];
 };
 
@@ -122,6 +142,24 @@ function buildImprovementNotes(result: Result, config: FullPaperConfig): string[
     );
   } else if (result.answeredCount > 0) {
     tips.push(`Excellent accuracy (${result.accuracyPercent}%) with zero negative-marking penalty!`);
+  }
+
+  if (result.sectionBreakdown && result.sectionBreakdown.length > 0) {
+    const attemptedSections = result.sectionBreakdown
+      .filter((sec) => sec.attempted > 0)
+      .sort((a, b) => a.accuracyPercent - b.accuracyPercent || a.netMarks - b.netMarks);
+    const unattemptedSections = result.sectionBreakdown.filter((sec) => sec.attempted === 0);
+    if (attemptedSections.length && attemptedSections[0].accuracyPercent < 75) {
+      const weak = attemptedSections[0];
+      tips.push(
+        `Weakest section: ${weak.section} (${weak.accuracyPercent}% accuracy, score ${formatScore(weak.netMarks)}/${weak.maxMarks}). Review its PDF explanations below and practice that topic.`,
+      );
+    }
+    if (unattemptedSections.length) {
+      tips.push(
+        `Unattempted section${unattemptedSections.length > 1 ? "s" : ""}: ${unattemptedSections.map((s) => s.section).join(", ")}. Allocate time to check all sections next attempt.`,
+      );
+    }
   }
 
   if (result.unansweredCount > result.total * 0.35) {
@@ -481,6 +519,59 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
             </article>
           </div>
 
+          {result.sectionBreakdown && result.sectionBreakdown.length > 0 && (
+            <section style={{ marginBottom: 24 }}>
+              <div className="section-head">
+                <div>
+                  <div className="kicker">SECTION-WISE SCORE TABLE</div>
+                  <h2>Subject breakdown ({config.paper})</h2>
+                </div>
+              </div>
+              <div className="history-panel" style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left", color: "var(--ink-muted)" }}>
+                      <th style={{ padding: "12px 16px" }}>Section</th>
+                      <th style={{ padding: "12px 10px" }}>Attempted</th>
+                      <th style={{ padding: "12px 10px" }}>Correct</th>
+                      <th style={{ padding: "12px 10px" }}>Wrong</th>
+                      <th style={{ padding: "12px 10px" }}>Accuracy</th>
+                      <th style={{ padding: "12px 16px", textAlign: "right" }}>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.sectionBreakdown.map((sec) => (
+                      <tr key={sec.section} style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--ink)" }}>{sec.section}</td>
+                        <td style={{ padding: "12px 10px" }}>
+                          {sec.attempted} / {sec.total}
+                        </td>
+                        <td style={{ padding: "12px 10px", color: "var(--success)", fontWeight: 600 }}>{sec.correct}</td>
+                        <td style={{ padding: "12px 10px", color: sec.wrong ? "var(--danger)" : "var(--ink-muted)" }}>{sec.wrong}</td>
+                        <td style={{ padding: "12px 10px" }}>{sec.accuracyPercent}%</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right", fontWeight: 700, color: "var(--accent)" }}>
+                          {formatScore(sec.netMarks)} / {sec.maxMarks}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr style={{ background: "var(--bg-subtle)", fontWeight: 700 }}>
+                      <td style={{ padding: "12px 16px" }}>{config.paper} Total</td>
+                      <td style={{ padding: "12px 10px" }}>
+                        {result.answeredCount} / {result.total}
+                      </td>
+                      <td style={{ padding: "12px 10px", color: "var(--success)" }}>{result.correctCount}</td>
+                      <td style={{ padding: "12px 10px", color: "var(--danger)" }}>{result.incorrectCount}</td>
+                      <td style={{ padding: "12px 10px" }}>{result.accuracyPercent}%</td>
+                      <td style={{ padding: "12px 16px", textAlign: "right", color: "var(--accent)" }}>
+                        {formatScore(result.netScore)} / {result.maxMarks}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
           {improvementNotes.length > 0 && (
             <div className="app-banner is-warning" style={{ marginBottom: 24 }}>
               <div className="app-banner-copy">
@@ -526,7 +617,10 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                 key={question.id}
               >
                 <div className="review-card-top">
-                  <span>QUESTION {String(question.position).padStart(3, "0")}</span>
+                  <span>
+                    QUESTION {String(question.position).padStart(3, "0")}
+                    {question.section ? ` · ${question.section}` : ""}
+                  </span>
                   <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
                     {question.correct
                       ? `Correct (+${question.marks})`
@@ -597,11 +691,35 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
             <i style={{ width: `${Math.max(0, (secondsLeft / (pack.durationMinutes * 60)) * 100)}%` }} />
           </div>
 
+          {pack.sections && pack.sections.length > 0 && (
+            <div className="filter-pills" role="tablist" aria-label="Paper sections" style={{ marginBottom: 14 }}>
+              {pack.sections.map((sec) => {
+                const activeSec = questionIndex >= sec.startIndex && questionIndex <= sec.endIndex;
+                const answeredInSec = pack.questions
+                  .slice(sec.startIndex, sec.endIndex + 1)
+                  .filter((q) => Boolean(answers[q.id])).length;
+                return (
+                  <button
+                    key={sec.name}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSec}
+                    className={activeSec ? "active" : ""}
+                    onClick={() => setQuestionIndex(sec.startIndex)}
+                  >
+                    {sec.name.split("—")[0].trim()} ({answeredInSec}/{sec.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="test-grid">
             <article key={current.id} className="question-card">
               <div className="question-card-meta">
                 <span>
                   QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
+                  {current.section ? ` · ${current.section}` : ""}
                 </span>
                 <span>{answers[current.id] ? `SELECTED: ${answers[current.id]}` : "UNATTEMPTED (0 MARKS)"}</span>
               </div>

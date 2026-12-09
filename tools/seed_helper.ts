@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma.js";
 export type SeedQuestionInput = {
   id: string;
   position: number;
+  section?: string | null;
   prompt: string;
   focusWord?: string | null;
   explanation?: string | null;
@@ -105,6 +106,7 @@ export async function upsertTestWithQuestions(params: {
         .map((q) => ({
           id: q.id,
           testId: test.id,
+          section: q.section ?? null,
           position: q.position,
           prompt: q.prompt,
           focusWord: q.focusWord ?? null,
@@ -122,6 +124,7 @@ export async function upsertTestWithQuestions(params: {
       if (toUpdate.length) {
         const updateIds = toUpdate.map((q) => q.id);
         const testIds = toUpdate.map(() => test.id);
+        const sections = toUpdate.map((q) => q.section ?? null);
         const positions = toUpdate.map((q) => q.position);
         const prompts = toUpdate.map((q) => q.prompt);
         const focusWords = toUpdate.map((q) => q.focusWord ?? null);
@@ -134,6 +137,7 @@ export async function upsertTestWithQuestions(params: {
           UPDATE "Question" AS q
           SET
             "testId" = v."testId",
+            "section" = v."section",
             "position" = v."position",
             "prompt" = v."prompt",
             "focusWord" = v."focusWord",
@@ -144,6 +148,7 @@ export async function upsertTestWithQuestions(params: {
           FROM UNNEST(
             ${updateIds}::text[],
             ${testIds}::text[],
+            ${sections}::text[],
             ${positions}::int4[],
             ${prompts}::text[],
             ${focusWords}::text[],
@@ -151,7 +156,7 @@ export async function upsertTestWithQuestions(params: {
             ${sourcePages}::int4[],
             ${isOriginals}::boolean[],
             ${marksList}::float8[]
-          ) AS v("id", "testId", "position", "prompt", "focusWord", "explanation", "sourcePage", "isOriginal", "marks")
+          ) AS v("id", "testId", "section", "position", "prompt", "focusWord", "explanation", "sourcePage", "isOriginal", "marks")
           WHERE q."id" = v."id"
         `;
       }

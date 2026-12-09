@@ -176,6 +176,7 @@ export async function handleFullPaperQuestions(request: NextRequest, paper: Full
       totalMarks: loaded.test.totalMarks,
       negativeMarks: loaded.test.negativeMarks,
       marksPerQuestion: loaded.test.marksPerQuestion,
+      sections: loaded.sections,
       questions: loaded.questions,
     },
     { headers: { "Cache-Control": "no-store" } },

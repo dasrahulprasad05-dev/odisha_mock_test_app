@@ -177,6 +177,7 @@ export type TestScalarFieldEnum = (typeof TestScalarFieldEnum)[keyof typeof Test
 export const QuestionScalarFieldEnum = {
   id: 'id',
   testId: 'testId',
+  section: 'section',
   prompt: 'prompt',
   focusWord: 'focusWord',
   explanation: 'explanation',

@@ -15,7 +15,7 @@ export default function PaperTwoPage() {
         heroTitleTop: "Paper 2 Full Mock,",
         heroTitleEm: "300-mark challenge.",
         heroSubtitle:
-          "100 questions · 300 marks · 120 minutes. +3 marks for each correct answer, -0.75 negative marking for wrong answers, and 0 for unattempted questions.",
+          "Communication Constable Special (Class 12 Physics + Computer Science) · 100 questions · 300 marks · 120 minutes. +3 per right answer, -0.75 negative marking, 0 for blank. Included with your single Exam Odia subscription.",
         syllabusNote:
           "Master high-stakes 3-mark questions with strict negative-marking discipline and review detailed solutions after submission.",
       }}
