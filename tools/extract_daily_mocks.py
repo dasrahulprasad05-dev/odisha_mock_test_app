@@ -93,10 +93,323 @@ DAY1_ODIA_OVERRIDE = {
     },
 }
 
+DAY2_ODIA_OVERRIDE = {
+    1: {
+        "prompt": "'ଭାଇ ଓ ଭଉଣୀ' ର ସମସ୍ତପଦ 'ଭାଇଭଉଣୀ' କେଉଁ ସମାସ?",
+        "options": ["ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "ଅବ୍ୟୟୀଭାବ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱିଗୁ ସମାସ"],
+        "explanation": "ଭାଇ ଓ ଭଉଣୀ = ଭାଇଭଉଣୀ । 'ଓ' ଦ୍ୱାରା ଯୋଡ଼ାଯାଇଥିବା ଉଭୟ ପଦ ପ୍ରଧାନ, ତେଣୁ ଦ୍ୱନ୍ଦ୍ୱ ସମାସ ।",
+    },
+    2: {
+        "prompt": "'ନୀଳ କଣ୍ଠ ଯାହାର (ଶିବ)' = 'ନୀଳକଣ୍ଠ' କେଉଁ ସମାସ?",
+        "options": ["ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱିଗୁ ସମାସ", "କର୍ମଧାରୟ ସମାସ"],
+        "explanation": "'ଯାହାର' ଅର୍ଥରେ ବ୍ୟାସବାକ୍ୟ ହୋଇ ଅନ୍ୟ ଏକ ପଦ (ଶିବ) କୁ ବୁଝାଉଛି, ତେଣୁ ବହୁବ୍ରୀହି ସମାସ ।",
+    },
+    3: {
+        "prompt": "'ପ୍ରତିଦିନ' (ଦିନେ ଦିନେ) କେଉଁ ସମାସର ଉଦାହରଣ?",
+        "options": ["ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଅବ୍ୟୟୀଭାବ ସମାସ", "କର୍ମଧାରୟ ସମାସ"],
+        "explanation": "ପୂର୍ବପଦ ଅବ୍ୟୟ (ପ୍ରତି) ହୋଇ ସେହି ପଦର ଅର୍ଥ ପ୍ରଧାନ ଥିବାରୁ ଏହା ଅବ୍ୟୟୀଭାବ ସମାସ ।",
+    },
+    4: {
+        "prompt": "'ତିନି ଭୁବନର ସମାହାର' = 'ତ୍ରିଭୁବନ' କେଉଁ ସମାସ?",
+        "options": ["ଅବ୍ୟୟୀଭାବ ସମାସ", "ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱିଗୁ ସମାସ"],
+        "explanation": "ପୂର୍ବପଦ ସଂଖ୍ୟାବାଚକ (ତ୍ରି) ଓ 'ସମାହାର' (ସମୂହ) ଅର୍ଥ ଥିବାରୁ ଦ୍ୱିଗୁ ସମାସ ।",
+    },
+    5: {
+        "prompt": "'ମହାନ୍ ଯେ ପୁରୁଷ' = 'ମହାପୁରୁଷ' କେଉଁ ସମାସ?",
+        "options": ["ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "କର୍ମଧାରୟ ସମାସ", "ଦ୍ୱିଗୁ ସମାସ", "ଅବ୍ୟୟୀଭାବ ସମାସ"],
+        "explanation": "ପୂର୍ବପଦ ବିଶେଷଣ (ମହାନ୍) ଓ ପରପଦ ବିଶେଷ୍ୟ (ପୁରୁଷ), ଉଭୟ ଏକ ବ୍ୟକ୍ତିକୁ ବୁଝାଉଛନ୍ତି, ତେଣୁ କର୍ମଧାରୟ ସମାସ ।",
+    },
+    6: {
+        "prompt": "'ଗଙ୍ଗାର ଜଳ' = 'ଗଙ୍ଗାଜଳ' କେଉଁ ସମାସ?",
+        "options": ["ଷଷ୍ଠୀ ତତ୍ପୁରୁଷ", "ତୃତୀୟା ତତ୍ପୁରୁଷ", "ଦ୍ୱିତୀୟା ତତ୍ପୁରୁଷ", "ସପ୍ତମୀ ତତ୍ପୁରୁଷ"],
+        "explanation": "ବ୍ୟାସବାକ୍ୟରେ 'ର' ବିଭକ୍ତି (ଷଷ୍ଠୀ) ଲୁପ୍ତ ହୋଇଛି, ତେଣୁ ଷଷ୍ଠୀ ତତ୍ପୁରୁଷ ।",
+    },
+    7: {
+        "prompt": "'ଚୋରଠାରୁ ଭୟ' = 'ଚୋରଭୟ' କେଉଁ ସମାସ?",
+        "options": ["ଦ୍ୱିତୀୟା ତତ୍ପୁରୁଷ", "ତୃତୀୟା ତତ୍ପୁରୁଷ", "ପଞ୍ଚମୀ ତତ୍ପୁରୁଷ", "ଷଷ୍ଠୀ ତତ୍ପୁରୁଷ"],
+        "explanation": "'ଠାରୁ' ପଞ୍ଚମୀ ବିଭକ୍ତିର ଚିହ୍ନ । ଏହା ଲୋପ ପାଇ ସମାସ ହୋଇଥିବାରୁ ପଞ୍ଚମୀ ତତ୍ପୁରୁଷ ।",
+    },
+    8: {
+        "prompt": "'ଶର ଦ୍ୱାରା ଆହତ' = 'ଶରାହତ' କେଉଁ ସମାସ?",
+        "options": ["ପଞ୍ଚମୀ ତତ୍ପୁରୁଷ", "ଷଷ୍ଠୀ ତତ୍ପୁରୁଷ", "ଦ୍ୱିତୀୟା ତତ୍ପୁରୁଷ", "ତୃତୀୟା ତତ୍ପୁରୁଷ"],
+        "explanation": "'ଦ୍ୱାରା' ତୃତୀୟା ବିଭକ୍ତିର ଚିହ୍ନ, ତେଣୁ ତୃତୀୟା ତତ୍ପୁରୁଷ ।",
+    },
+    9: {
+        "prompt": "'ସ୍ୱର୍ଗକୁ ପ୍ରାପ୍ତ' = 'ସ୍ୱର୍ଗପ୍ରାପ୍ତ' କେଉଁ ସମାସ?",
+        "options": ["ଦ୍ୱିତୀୟା ତତ୍ପୁରୁଷ", "ପଞ୍ଚମୀ ତତ୍ପୁରୁଷ", "ତୃତୀୟା ତତ୍ପୁରୁଷ", "ଷଷ୍ଠୀ ତତ୍ପୁରୁଷ"],
+        "explanation": "'କୁ' ଦ୍ୱିତୀୟା ବିଭକ୍ତିର ଚିହ୍ନ, ତେଣୁ ଦ୍ୱିତୀୟା ତତ୍ପୁରୁଷ ।",
+    },
+    10: {
+        "prompt": "'ନ ଜ୍ଞାନ' = 'ଅଜ୍ଞାନ' କେଉଁ ସମାସ?",
+        "options": ["ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱିଗୁ ସମାସ", "ନଞ୍ ତତ୍ପୁରୁଷ"],
+        "explanation": "ପୂର୍ବପଦ ନିଷେଧବାଚକ (ନ / ଅ) ହୋଇ ପରପଦର ଅର୍ଥ ପ୍ରଧାନ ଥିବାରୁ ନଞ୍ ତତ୍ପୁରୁଷ ।",
+    },
+    11: {
+        "prompt": "'ପୀତ ଅମ୍ବର ଯାହାର (ବିଷ୍ଣୁ)' = 'ପୀତାମ୍ବର' କେଉଁ ସମାସ?",
+        "options": ["ଅବ୍ୟୟୀଭାବ ସମାସ", "କର୍ମଧାରୟ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱିଗୁ ସମାସ"],
+        "explanation": "'ଯାହାର' ଅର୍ଥରେ ଅନ୍ୟ ପଦ (ବିଷ୍ଣୁ) ପ୍ରଧାନ ହେଉଛି, ତେଣୁ ବହୁବ୍ରୀହି ସମାସ ।",
+    },
+    12: {
+        "prompt": "'ଶକ୍ତି ଅନୁସାରେ' = 'ଯଥାଶକ୍ତି' କେଉଁ ସମାସ?",
+        "options": ["ବହୁବ୍ରୀହି ସମାସ", "ଅବ୍ୟୟୀଭାବ ସମାସ", "ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "ଦ୍ୱିଗୁ ସମାସ"],
+        "explanation": "ପୂର୍ବପଦ 'ଯଥା' ଅବ୍ୟୟ ଓ ତାହାର ଅର୍ଥ ପ୍ରଧାନ, ତେଣୁ ଅବ୍ୟୟୀଭାବ ସମାସ ।",
+    },
+    13: {
+        "prompt": "'ରାଜପୁତ୍ର' ର ବ୍ୟାସବାକ୍ୟ କ'ଣ?",
+        "options": ["ରାଜା ଓ ପୁତ୍ର", "ରାଜା ଯାହାର ପୁତ୍ର", "ରାଜାର ପୁତ୍ର", "ରାଜା ପରି ପୁତ୍ର"],
+        "explanation": "ରାଜାର ପୁତ୍ର = ରାଜପୁତ୍ର (ଷଷ୍ଠୀ ତତ୍ପୁରୁଷ) ।",
+    },
+    14: {
+        "prompt": "ଯେଉଁ ସମାସରେ ଉଭୟ ପଦର ଅର୍ଥ ପ୍ରଧାନ ହୁଏ, ତାହାକୁ କ'ଣ କୁହାଯାଏ?",
+        "options": ["ଅବ୍ୟୟୀଭାବ ସମାସ", "ତତ୍ପୁରୁଷ ସମାସ", "ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱନ୍ଦ୍ୱ ସମାସ"],
+        "explanation": "ଦ୍ୱନ୍ଦ୍ୱରେ ଉଭୟ ପଦ ପ୍ରଧାନ; ତତ୍ପୁରୁଷରେ ପରପଦ; ଅବ୍ୟୟୀଭାବରେ ପୂର୍ବପଦ; ବହୁବ୍ରୀହିରେ ଅନ୍ୟ ପଦ ପ୍ରଧାନ ।",
+    },
+    15: {
+        "prompt": "ଯେଉଁ ସମାସରେ ସମସ୍ତପଦ ଦ୍ୱାରା ଅନ୍ୟ ଏକ ପଦର ଅର୍ଥ ବୁଝାଏ, ତାହା କେଉଁ ସମାସ?",
+        "options": ["ବହୁବ୍ରୀହି ସମାସ", "ଦ୍ୱିଗୁ ସମାସ", "ଦ୍ୱନ୍ଦ୍ୱ ସମାସ", "କର୍ମଧାରୟ ସମାସ"],
+        "explanation": "ବହୁବ୍ରୀହିରେ ଅନ୍ୟ ପଦ ପ୍ରଧାନ ହୁଏ । ଯଥା : ନୀଳକଣ୍ଠ (ଶିବ), ପୀତାମ୍ବର (ବିଷ୍ଣୁ), ଚକ୍ରପାଣି (ବିଷ୍ଣୁ) ।",
+    },
+}
+
+DAY3_ODIA_OVERRIDE = {
+    1: {
+        "prompt": "'ସୂର୍ଯ୍ୟ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଦିବାକର", "ବାରି", "ଶଶୀ", "ଅନଳ"],
+        "explanation": "ସୂର୍ଯ୍ୟର ପ୍ରତିଶବ୍ଦ: ଦିବାକର, ଭାସ୍କର, ରବି, ଭାନୁ, ଆଦିତ୍ୟ । (ଶଶୀ = ଚନ୍ଦ୍ର, ଅନଳ = ଅଗ୍ନି, ବାରି = ଜଳ)",
+    },
+    2: {
+        "prompt": "'ଚନ୍ଦ୍ର' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଗଗନ", "ଶଶୀ", "ଗିରି", "ଭାନୁ"],
+        "explanation": "ଚନ୍ଦ୍ରର ପ୍ରତିଶବ୍ଦ: ଶଶୀ, ସୋମ, ଇନ୍ଦୁ, ବିଧୁ, ଚନ୍ଦ୍ରମା । (ଭାନୁ = ସୂର୍ଯ୍ୟ, ଗଗନ = ଆକାଶ, ଗିରି = ପର୍ବତ)",
+    },
+    3: {
+        "prompt": "'ପୃଥିବୀ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଅମ୍ବର", "ସରିତ", "ଧରିତ୍ରୀ", "କୁସୁମ"],
+        "explanation": "ପୃଥିବୀର ପ୍ରତିଶବ୍ଦ: ଧରା, ଧରିତ୍ରୀ, ବସୁନ୍ଧରା, ମେଦିନୀ, ଭୂମି । (ଅମ୍ବର = ଆକାଶ, ସରିତ = ନଦୀ, କୁସୁମ = ଫୁଲ)",
+    },
+    4: {
+        "prompt": "'ଅଗ୍ନି' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଶୈଳ", "ନୀର", "ନଭ", "ପାବକ"],
+        "explanation": "ଅଗ୍ନିର ପ୍ରତିଶବ୍ଦ: ଅନଳ, ପାବକ, ବହ୍ନି, ବୈଶ୍ୱାନର । (ନୀର = ଜଳ, ନଭ = ଆକାଶ, ଶୈଳ = ପର୍ବତ)",
+    },
+    5: {
+        "prompt": "'ଜଳ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଅଚଳ", "ସଲିଳ", "ଅନିଳ", "ଭୂଧର"],
+        "explanation": "ଜଳର ପ୍ରତିଶବ୍ଦ: ବାରି, ନୀର, ସଲିଳ, ଅମ୍ବୁ, ପାଣି । (ଅନିଳ = ପବନ, ଅଚଳ ଓ ଭୂଧର = ପର୍ବତ)",
+    },
+    6: {
+        "prompt": "'ପର୍ବତ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଶୈଳ", "କରୀ", "ସରିତ", "ବ୍ୟୋମ"],
+        "explanation": "ପର୍ବତର ପ୍ରତିଶବ୍ଦ: ଗିରି, ଶୈଳ, ଅଚଳ, ଭୂଧର, ଶିଖରୀ । (ସରିତ = ନଦୀ, କରୀ = ହାତୀ, ବ୍ୟୋମ = ଆକାଶ)",
+    },
+    7: {
+        "prompt": "'ଆକାଶ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ସିନ୍ଧୁ", "ଅଶ୍ୱ", "ଗଗନ", "ପୁଷ୍ପ"],
+        "explanation": "ଆକାଶର ପ୍ରତିଶବ୍ଦ: ଗଗନ, ନଭ, ବ୍ୟୋମ, ଅମ୍ବର, ଅନ୍ତରୀକ୍ଷ । (ପୁଷ୍ପ = ଫୁଲ, ସିନ୍ଧୁ = ସମୁଦ୍ର, ଅଶ୍ୱ = ଘୋଡ଼ା)",
+    },
+    8: {
+        "prompt": "'ହାତୀ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["କେଶରୀ", "ମୃଗ", "ଅଶ୍ୱ", "ଗଜ"],
+        "explanation": "ହାତୀର ପ୍ରତିଶବ୍ଦ: ଗଜ, କରୀ, ହସ୍ତୀ, ବାରଣ, ମାତଙ୍ଗ । (ଅଶ୍ୱ = ଘୋଡ଼ା, କେଶରୀ = ସିଂହ, ମୃଗ = ହରିଣ)",
+    },
+    9: {
+        "prompt": "'ନଦୀ' ଶବ୍ଦର ପ୍ରତିଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ତଟିନୀ", "ସରୋବର", "ସାଗର", "ଭୂଧର"],
+        "explanation": "ନଦୀର ପ୍ରତିଶବ୍ଦ: ସରିତ, ତଟିନୀ, ତରଙ୍ଗିଣୀ, ସ୍ରୋତସ୍ୱତୀ । (ସାଗର = ସମୁଦ୍ର, ସରୋବର = ହ୍ରଦ, ଭୂଧର = ପର୍ବତ)",
+    },
+    10: {
+        "prompt": "'ଆଲୋକ' ଶବ୍ଦର ବିପରୀତାର୍ଥକ ଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ପ୍ରକାଶ", "ଜ୍ୟୋତି", "ଦୀପ୍ତି", "ଅନ୍ଧକାର"],
+        "explanation": "ଆଲୋକ × ଅନ୍ଧକାର । (ପ୍ରକାଶ, ଦୀପ୍ତି ଓ ଜ୍ୟୋତି ଆଲୋକର ପ୍ରତିଶବ୍ଦ)",
+    },
+    11: {
+        "prompt": "'ଉନ୍ନତି' ଶବ୍ଦର ବିପରୀତାର୍ଥକ ଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ସମୃଦ୍ଧି", "ପ୍ରଗତି", "ଅବନତି", "ବିକାଶ"],
+        "explanation": "ଉନ୍ନତି × ଅବନତି । (ପ୍ରଗତି, ବିକାଶ ଓ ସମୃଦ୍ଧି ସମାନାର୍ଥକ)",
+    },
+    12: {
+        "prompt": "'ସତ୍ୟ' ଶବ୍ଦର ବିପରୀତାର୍ଥକ ଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ନ୍ୟାୟ", "ମିଥ୍ୟା", "ସାଧୁ", "ଧର୍ମ"],
+        "explanation": "ସତ୍ୟ × ମିଥ୍ୟା ।",
+    },
+    13: {
+        "prompt": "'ବିଜୟ' ଶବ୍ଦର ବିପରୀତାର୍ଥକ ଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଜୟ", "ସଫଳତା", "ପରାଜୟ", "ଉତ୍କର୍ଷ"],
+        "explanation": "ବିଜୟ × ପରାଜୟ । (ଜୟ ଓ ସଫଳତା ସମାନାର୍ଥକ)",
+    },
+    14: {
+        "prompt": "'ଉଦୟ' ଶବ୍ଦର ବିପରୀତାର୍ଥକ ଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ଅରୁଣ", "ପ୍ରଭାତ", "ଉଷା", "ଅସ୍ତ"],
+        "explanation": "ଉଦୟ × ଅସ୍ତ । (ପ୍ରଭାତ, ଉଷା ଓ ଅରୁଣ ସକାଳ ସହ ସମ୍ପର୍କିତ, ବିପରୀତ ନୁହେଁ)",
+    },
+    15: {
+        "prompt": "'ସଂଯୋଗ' ଶବ୍ଦର ବିପରୀତାର୍ଥକ ଶବ୍ଦ କେଉଁଟି?",
+        "options": ["ବିୟୋଗ", "ସମାଗମ", "ମିଳନ", "ସଙ୍ଗମ"],
+        "explanation": "ସଂଯୋଗ × ବିୟୋଗ । (ମିଳନ, ସମାଗମ ଓ ସଙ୍ଗମ ସମାନାର୍ଥକ)",
+    },
+}
+
+DAY4_ODIA_OVERRIDE = {
+    1: {
+        "prompt": "ଯେଉଁ ଶବ୍ଦାଂଶ ଶବ୍ଦ ବା ଧାତୁର ପୂର୍ବରେ ବସି ତାହାର ଅର୍ଥରେ ପରିବର୍ତ୍ତନ ଆଣେ, ତାହାକୁ କ'ଣ କୁହାଯାଏ?",
+        "options": ["ଉପସର୍ଗ", "ସମାସ", "ପ୍ରତ୍ୟୟ", "ବିଭକ୍ତି"],
+        "explanation": "ଶବ୍ଦ ବା ଧାତୁର ପୂର୍ବରେ ବସି ଅର୍ଥ ବଦଳାଉଥିବା ଶବ୍ଦାଂଶକୁ ଉପସର୍ଗ କହନ୍ତି; ପରେ ବସିଲେ ତାହା ପ୍ରତ୍ୟୟ ।",
+    },
+    2: {
+        "prompt": "'ପ୍ରଗତି' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅବ", "ପ୍ର", "ଉପ", "ଅପ"],
+        "explanation": "ପ୍ର + ଗତି = ପ୍ରଗତି । 'ପ୍ର' ର ଅର୍ଥ: ଆଗକୁ, ଅଧିକ ।",
+    },
+    3: {
+        "prompt": "'ପରାଜୟ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ପ୍ର", "ପରି", "ପରା", "ଅପ"],
+        "explanation": "ପରା + ଜୟ = ପରାଜୟ । 'ପରା' ର ଅର୍ଥ: ଓଲଟା, ବିପରୀତ ।",
+    },
+    4: {
+        "prompt": "'ଅପମାନ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଉପ", "ଅବ", "ଅନୁ", "ଅପ"],
+        "explanation": "ଅପ + ମାନ = ଅପମାନ । 'ଅପ' ର ଅର୍ଥ: ମନ୍ଦ, ବିପରୀତ ।",
+    },
+    5: {
+        "prompt": "'ଅନୁକରଣ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅବ", "ଅନୁ", "ଅପ", "ଅଧି"],
+        "explanation": "ଅନୁ + କରଣ = ଅନୁକରଣ । 'ଅନୁ' ର ଅର୍ଥ: ପଛରେ, ସଦୃଶ ।",
+    },
+    6: {
+        "prompt": "'ବିଜ୍ଞାନ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ବି", "ଅଧି", "ନି", "ସୁ"],
+        "explanation": "ବି + ଜ୍ଞାନ = ବିଜ୍ଞାନ । 'ବି' ର ଅର୍ଥ: ବିଶେଷ, ବିପରୀତ ।",
+    },
+    7: {
+        "prompt": "'ଆଗମନ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅପି", "ଅବ", "ଆ", "ଅତି"],
+        "explanation": "ଆ + ଗମନ = ଆଗମନ । 'ଆ' ର ଅର୍ଥ: ଆଡ଼କୁ, ପର୍ଯ୍ୟନ୍ତ ।",
+    },
+    8: {
+        "prompt": "'ନିବାରଣ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅଧି", "ଅପ", "ବି", "ନି"],
+        "explanation": "ନି + ବାରଣ = ନିବାରଣ । 'ନି' ର ଅର୍ଥ: ଭିତରକୁ, ନିଷେଧ ।",
+    },
+    9: {
+        "prompt": "'ଅଧିକାର' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅଧି", "ଅବ", "ଅତି", "ଅପି"],
+        "explanation": "ଅଧି + କାର = ଅଧିକାର । 'ଅଧି' ର ଅର୍ଥ: ଉପରେ, ଅଧିକ ।",
+    },
+    10: {
+        "prompt": "'ଅତିକ୍ରମ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅଧି", "ଅବ", "ଅଭି", "ଅତି"],
+        "explanation": "ଅତି + କ୍ରମ = ଅତିକ୍ରମ । 'ଅତି' ର ଅର୍ଥ: ଅତ୍ୟଧିକ, ସୀମାପାର ।",
+    },
+    11: {
+        "prompt": "'ସୁଜନ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ନି", "ଦୁଃ", "ସୁ", "ବି"],
+        "explanation": "ସୁ + ଜନ = ସୁଜନ । 'ସୁ' ର ଅର୍ଥ: ଭଲ, ସୁନ୍ଦର (ବିପରୀତ: ଦୁଃ / ଦୁର୍) ।",
+    },
+    12: {
+        "prompt": "'ଅଭିଯାନ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଅଧି", "ଅଭି", "ଅତି", "ଅବ"],
+        "explanation": "ଅଭି + ଯାନ = ଅଭିଯାନ । 'ଅଭି' ର ଅର୍ଥ: ସମ୍ମୁଖ, ଆଡ଼କୁ ।",
+    },
+    13: {
+        "prompt": "'ପ୍ରତିଦିନ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ପ୍ର", "ପରି", "ପ୍ରତି", "ଅତି"],
+        "explanation": "ପ୍ରତି + ଦିନ = ପ୍ରତିଦିନ । 'ପ୍ରତି' ର ଅର୍ଥ: ପ୍ରତ୍ୟେକ, ବିପରୀତ ।",
+    },
+    14: {
+        "prompt": "'ପରିଶ୍ରମ' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ପ୍ର", "ପ୍ରତି", "ପରା", "ପରି"],
+        "explanation": "ପରି + ଶ୍ରମ = ପରିଶ୍ରମ । 'ପରି' ର ଅର୍ଥ: ଚାରିପାଖରେ, ସମ୍ପୂର୍ଣ୍ଣ ।",
+    },
+    15: {
+        "prompt": "'ଉପକାର' ଶବ୍ଦରେ ଥିବା ଉପସର୍ଗ କେଉଁଟି?",
+        "options": ["ଉପ", "ଅପ", "ଉତ୍", "ଅବ"],
+        "explanation": "ଉପ + କାର = ଉପକାର । 'ଉପ' ର ଅର୍ଥ: ପାଖରେ, ସାହାଯ୍ୟ ।",
+    },
+}
+
+DAY5_ODIA_OVERRIDE = {
+    1: {
+        "prompt": "ଓଡ଼ିଆ ବ୍ୟାକରଣରେ କାରକ ସାଧାରଣତଃ କେତେ ପ୍ରକାର?",
+        "options": ["ଛଅ ପ୍ରକାର", "ଆଠ ପ୍ରକାର", "ପାଞ୍ଚ ପ୍ରକାର", "ସାତ ପ୍ରକାର"],
+        "explanation": "କାରକ ଛଅ ପ୍ରକାର: କର୍ତ୍ତା, କର୍ମ, କରଣ, ସମ୍ପ୍ରଦାନ, ଅପାଦାନ ଓ ଅଧିକରଣ । (ସମ୍ବନ୍ଧ ଓ ସମ୍ବୋଧନ କାରକ ନୁହେଁ)",
+    },
+    2: {
+        "prompt": "ଷଷ୍ଠୀ ବିଭକ୍ତିର ଚିହ୍ନ କେଉଁଟି?",
+        "options": ["ଦ୍ୱାରା", "ର, ଙ୍କର", "ଠାରୁ, ରୁ", "କୁ, ଙ୍କୁ"],
+        "explanation": "ଷଷ୍ଠୀ ବିଭକ୍ତିର ଚିହ୍ନ: ର, ଙ୍କର । ଉଦାହରଣ: ରାମର ବହି ।",
+    },
+    3: {
+        "prompt": "ଦ୍ୱିତୀୟା ବିଭକ୍ତିର ଚିହ୍ନ କେଉଁଟି?",
+        "options": ["ର, ଙ୍କର", "ରେ, ଠାରେ", "କୁ, ଙ୍କୁ", "ଦ୍ୱାରା"],
+        "explanation": "ଦ୍ୱିତୀୟା ବିଭକ୍ତିର ଚିହ୍ନ: କୁ, ଙ୍କୁ । ଉଦାହରଣ: ସେ ଗାଈକୁ ଦେଖିଲା ।",
+    },
+    4: {
+        "prompt": "ତୃତୀୟା ବିଭକ୍ତିର ଚିହ୍ନ କେଉଁଟି?",
+        "options": ["ର, ଙ୍କର", "କୁ, ଙ୍କୁ", "ଠାରୁ, ରୁ", "ଦ୍ୱାରା"],
+        "explanation": "ତୃତୀୟା ବିଭକ୍ତିର ଚିହ୍ନ: ଦ୍ୱାରା । ଏହା କରଣ କାରକ ସହ ସମ୍ପର୍କିତ ।",
+    },
+    5: {
+        "prompt": "ପଞ୍ଚମୀ ବିଭକ୍ତିର ଚିହ୍ନ କେଉଁଟି?",
+        "options": ["ଦ୍ୱାରା", "ଠାରୁ, ରୁ", "ରେ, ଠାରେ", "ର, ଙ୍କର"],
+        "explanation": "ପଞ୍ଚମୀ ବିଭକ୍ତିର ଚିହ୍ନ: ଠାରୁ, ରୁ । ଏହା ଅପାଦାନ କାରକ ସହ ସମ୍ପର୍କିତ ।",
+    },
+    6: {
+        "prompt": "ସପ୍ତମୀ ବିଭକ୍ତିର ଚିହ୍ନ କେଉଁଟି?",
+        "options": ["ରେ, ଠାରେ", "ଠାରୁ, ରୁ", "କୁ, ଙ୍କୁ", "ଦ୍ୱାରା"],
+        "explanation": "ସପ୍ତମୀ ବିଭକ୍ତିର ଚିହ୍ନ: ରେ, ଠାରେ । ଏହା ଅଧିକରଣ କାରକ ସହ ସମ୍ପର୍କିତ ।",
+    },
+    7: {
+        "prompt": "'ରାମ ଫଳ ଖାଏ' ବାକ୍ୟରେ 'ରାମ' କେଉଁ କାରକ?",
+        "options": ["କରଣ କାରକ", "ଅଧିକରଣ କାରକ", "କର୍ତ୍ତା କାରକ", "କର୍ମ କାରକ"],
+        "explanation": "କ୍ରିୟା (ଖାଏ) ସମ୍ପାଦନ କରୁଥିବା ପଦ 'ରାମ', ତେଣୁ କର୍ତ୍ତା କାରକ ।",
+    },
+    8: {
+        "prompt": "'ରାମ ଫଳ ଖାଏ' ବାକ୍ୟରେ 'ଫଳ' କେଉଁ କାରକ?",
+        "options": ["କରଣ କାରକ", "ଅପାଦାନ କାରକ", "କର୍ତ୍ତା କାରକ", "କର୍ମ କାରକ"],
+        "explanation": "କ୍ରିୟାର ଫଳ ଯେଉଁ ପଦ ଉପରେ ପଡ଼େ (ଖାଉଛି କ'ଣ? ଫଳ) ତାହା କର୍ମ କାରକ ।",
+    },
+    9: {
+        "prompt": "'ସେ କଲମ ଦ୍ୱାରା ଲେଖେ' ବାକ୍ୟରେ 'କଲମ' କେଉଁ କାରକ?",
+        "options": ["କରଣ କାରକ", "ଅପାଦାନ କାରକ", "କର୍ତ୍ତା କାରକ", "ଅଧିକରଣ କାରକ"],
+        "explanation": "ଯାହା ଦ୍ୱାରା କ୍ରିୟା ସମ୍ପାଦିତ ହୁଏ (ଉପକରଣ / ସାଧନ), ତାହା କରଣ କାରକ ।",
+    },
+    10: {
+        "prompt": "'ଗଛରୁ ପତ୍ର ଖସେ' ବାକ୍ୟରେ 'ଗଛରୁ' କେଉଁ କାରକ?",
+        "options": ["କରଣ କାରକ", "ଅଧିକରଣ କାରକ", "କର୍ମ କାରକ", "ଅପାଦାନ କାରକ"],
+        "explanation": "ଯେଉଁଠାରୁ ବିଚ୍ଛେଦ ବା ଅଲଗା ହେବା ବୁଝାଏ ('ରୁ' ଚିହ୍ନ), ତାହା ଅପାଦାନ କାରକ ।",
+    },
+    11: {
+        "prompt": "'ପିଲାମାନେ ଘରେ ଖେଳୁଛନ୍ତି' ବାକ୍ୟରେ 'ଘରେ' କେଉଁ କାରକ?",
+        "options": ["ସମ୍ପ୍ରଦାନ କାରକ", "କରଣ କାରକ", "ଅଧିକରଣ କାରକ", "ଅପାଦାନ କାରକ"],
+        "explanation": "କ୍ରିୟା ହେଉଥିବା ସ୍ଥାନ ବା ସମୟ ବୁଝାଇଲେ ଅଧିକରଣ କାରକ । 'ରେ' ସପ୍ତମୀ ଚିହ୍ନ ।",
+    },
+    12: {
+        "prompt": "'ସେ ଭିକାରୀକୁ ଦାନ ଦେଲା' ବାକ୍ୟରେ 'ଭିକାରୀକୁ' କେଉଁ କାରକ?",
+        "options": ["କରଣ କାରକ", "ସମ୍ପ୍ରଦାନ କାରକ", "କର୍ତ୍ତା କାରକ", "ଅପାଦାନ କାରକ"],
+        "explanation": "ଯାହାକୁ ଦାନ ଦିଆଯାଏ ବା କିଛି ଦିଆଯାଏ, ସେ ସମ୍ପ୍ରଦାନ କାରକ ।",
+    },
+    13: {
+        "prompt": "ନିମ୍ନଲିଖିତ ମଧ୍ୟରୁ କେଉଁଟି କାରକ ନୁହେଁ?",
+        "options": ["କର୍ତ୍ତା", "କରଣ", "ସମ୍ବନ୍ଧ", "ଅଧିକରଣ"],
+        "explanation": "କାରକ ଛଅଟି: କର୍ତ୍ତା, କର୍ମ, କରଣ, ସମ୍ପ୍ରଦାନ, ଅପାଦାନ, ଅଧିକରଣ । ସମ୍ବନ୍ଧ ସାଧାରଣତଃ କାରକ ଗଣାଯାଏ ନାହିଁ, କାରଣ ଏହା କ୍ରିୟା ସହ ନୁହେଁ, ଦୁଇ ନାମପଦ ମଧ୍ୟରେ ସମ୍ପର୍କ ଦର୍ଶାଏ ।",
+    },
+    14: {
+        "prompt": "'ରାମର ବହି' ବାକ୍ୟାଂଶରେ 'ରାମର' କେଉଁ ପଦ?",
+        "options": ["ଅପାଦାନ କାରକ", "କର୍ତ୍ତା କାରକ", "କରଣ କାରକ", "ସମ୍ବନ୍ଧ ପଦ"],
+        "explanation": "'ର' ଷଷ୍ଠୀ ବିଭକ୍ତି ଦ୍ୱାରା ଦୁଇ ପଦର ସମ୍ବନ୍ଧ ବୁଝାଏ । ଏହା ସମ୍ବନ୍ଧ ପଦ, କାରକ ନୁହେଁ ।",
+    },
+    15: {
+        "prompt": "'ହେ ଭାଇ, ଏଠାକୁ ଆସ' ବାକ୍ୟରେ 'ହେ ଭାଇ' କ'ଣ?",
+        "options": ["ସମ୍ବୋଧନ ପଦ", "କର୍ମ କାରକ", "କର୍ତ୍ତା କାରକ", "ସମ୍ବନ୍ଧ ପଦ"],
+        "explanation": "କାହାକୁ ଡାକିବା ବା ସମ୍ବୋଧନ କରିବା ବୁଝାଉଥିବା ପଦ ସମ୍ବୋଧନ ପଦ (ଏହା କାରକ ନୁହେଁ) ।",
+    },
+}
+
 DAYS = [
     {
         "day": 1,
         "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day01_Mock_Test.pdf",
+        "keyPages": (14, 15),
         "paper1": {
             "slug": "paper-1-day-01-common-written-exam",
             "title": "Day 1 — Common Written Exam",
@@ -126,6 +439,138 @@ DAYS = [
             "overrides": {},
         },
     },
+    {
+        "day": 2,
+        "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day02_Mock_Test.pdf",
+        "keyPages": (14, 15),
+        "paper1": {
+            "slug": "paper-1-day-02-common-written-exam",
+            "title": "Day 2 — Common Written Exam",
+            "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Samasa), English (Subject-Verb Agreement), Computer (MS Office), Reasoning (Coding-Decoding), GK (Union & State Govts), Aptitude (HCF & LCM).",
+            "pages": list(range(2, 8)),
+            "solutionPages": list(range(16, 19)),
+            "sections": [
+                (1, 15, "Odia — Samasa"),
+                (16, 30, "English — Subject-Verb Agreement"),
+                (31, 45, "Computer — MS Office Basics"),
+                (46, 60, "Reasoning — Coding-Decoding"),
+                (61, 80, "GK — Union & State Governments"),
+                (81, 100, "Aptitude — HCF & LCM"),
+            ],
+            "overrides": DAY2_ODIA_OVERRIDE,
+        },
+        "paper2": {
+            "slug": "paper-2-day-02-communication-special",
+            "title": "Day 2 — Communication Special (Physics + CS)",
+            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Current Electricity) & Computer Science Class 12 (Operating Systems).",
+            "pages": list(range(8, 14)),
+            "solutionPages": list(range(19, 22)),
+            "sections": [
+                (1, 50, "Physics — Current Electricity"),
+                (51, 100, "Computer Science — Operating Systems"),
+            ],
+            "overrides": {},
+        },
+    },
+    {
+        "day": 3,
+        "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day03_Mock_Test.pdf",
+        "keyPages": (15, 16),
+        "paper1": {
+            "slug": "paper-1-day-03-common-written-exam",
+            "title": "Day 3 — Common Written Exam",
+            "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Synonyms & Antonyms), English (Prepositions), Computer (Internet & E-mail), Reasoning (Blood Relations), GK (History & Culture of Odisha), Aptitude (Percentage).",
+            "pages": list(range(2, 9)),
+            "solutionPages": list(range(17, 20)),
+            "sections": [
+                (1, 15, "Odia — Synonyms & Antonyms"),
+                (16, 30, "English — Prepositions"),
+                (31, 45, "Computer — Internet & E-mail"),
+                (46, 60, "Reasoning — Blood Relations"),
+                (61, 80, "GK — History & Culture of Odisha"),
+                (81, 100, "Aptitude — Percentage"),
+            ],
+            "overrides": DAY3_ODIA_OVERRIDE,
+        },
+        "paper2": {
+            "slug": "paper-2-day-03-communication-special",
+            "title": "Day 3 — Communication Special (Physics + CS)",
+            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Magnetic Effects of Current & Magnetism) & Computer Science Class 12 (Algorithms, Flowcharts & Problem Solving).",
+            "pages": list(range(9, 15)),
+            "solutionPages": list(range(20, 23)),
+            "sections": [
+                (1, 50, "Physics — Magnetic Effects & Magnetism"),
+                (51, 100, "Computer Science — Algorithms & Flowcharts"),
+            ],
+            "overrides": {},
+        },
+    },
+    {
+        "day": 4,
+        "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day04_Mock_Test.pdf",
+        "keyPages": (14, 15),
+        "paper1": {
+            "slug": "paper-1-day-04-common-written-exam",
+            "title": "Day 4 — Common Written Exam",
+            "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Upasarga), English (Active & Passive Voice), Computer (I/O Devices), Reasoning (Direction Sense), GK (Geography of Odisha), Aptitude (Ratio & Proportion).",
+            "pages": list(range(2, 8)),
+            "solutionPages": list(range(16, 19)),
+            "sections": [
+                (1, 15, "Odia — Upasarga / Prefixes"),
+                (16, 30, "English — Active & Passive Voice"),
+                (31, 45, "Computer — Input & Output Devices"),
+                (46, 60, "Reasoning — Direction Sense"),
+                (61, 80, "GK — Geography of Odisha"),
+                (81, 100, "Aptitude — Ratio & Proportion"),
+            ],
+            "overrides": DAY4_ODIA_OVERRIDE,
+        },
+        "paper2": {
+            "slug": "paper-2-day-04-communication-special",
+            "title": "Day 4 — Communication Special (Physics + CS)",
+            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Electromagnetic Induction & AC) & Computer Science Class 12 (Database Concepts: Tables, Keys, Queries).",
+            "pages": list(range(8, 14)),
+            "solutionPages": list(range(19, 22)),
+            "sections": [
+                (1, 50, "Physics — Electromagnetic Induction & AC"),
+                (51, 100, "Computer Science — Database Concepts"),
+            ],
+            "overrides": {},
+        },
+    },
+    {
+        "day": 5,
+        "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day05_Mock_Test.pdf",
+        "keyPages": (15, 16),
+        "paper1": {
+            "slug": "paper-1-day-05-common-written-exam",
+            "title": "Day 5 — Common Written Exam",
+            "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Karaka & Vibhakti), English (Direct & Indirect Speech), Computer (Digital Payments), Reasoning (Order & Ranking), GK (Indian National Movement), Aptitude (Average).",
+            "pages": list(range(2, 9)),
+            "solutionPages": list(range(17, 20)),
+            "sections": [
+                (1, 15, "Odia — Karaka & Vibhakti"),
+                (16, 30, "English — Direct & Indirect Speech"),
+                (31, 45, "Computer — Digital Payment Systems"),
+                (46, 60, "Reasoning — Order & Ranking"),
+                (61, 80, "GK — Indian National Movement"),
+                (81, 100, "Aptitude — Average"),
+            ],
+            "overrides": DAY5_ODIA_OVERRIDE,
+        },
+        "paper2": {
+            "slug": "paper-2-day-05-communication-special",
+            "title": "Day 5 — Communication Special (Physics + CS)",
+            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Ray Optics & Wave Optics) & Computer Science Class 12 (Data Structures: Arrays, Stacks, Queues).",
+            "pages": list(range(9, 15)),
+            "solutionPages": list(range(20, 23)),
+            "sections": [
+                (1, 50, "Physics — Ray Optics & Wave Optics"),
+                (51, 100, "Computer Science — Data Structures"),
+            ],
+            "overrides": {},
+        },
+    },
 ]
 
 
@@ -151,6 +596,8 @@ def extract_crop_lines_with_scripts(crop_area) -> list[str]:
         c
         for c in crop_area.chars
         if 35 <= c["top"] <= crop_area.height - 32
+        and c["size"] < 8.4
+        and not (c["size"] >= 7.35 and tuple(c.get("non_stroking_color") or ()) == (1.0, 1.0, 1.0))
     ]
     if not chars:
         return []
@@ -459,7 +906,8 @@ def main():
     tests = []
     for day_cfg in DAYS:
         pdf = pdfplumber.open(day_cfg["pdf"])
-        p1_keys, p2_keys = parse_answer_keys(pdf)
+        k1, k2 = day_cfg["keyPages"]
+        p1_keys, p2_keys = parse_answer_keys(pdf, k1 - 1, k2 - 1)
         assert len(p1_keys) == 100, f"Day {day_cfg['day']} Paper 1 keys={len(p1_keys)}"
         assert len(p2_keys) == 100, f"Day {day_cfg['day']} Paper 2 keys={len(p2_keys)}"
 
