@@ -9,11 +9,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / ".deps"))
 
 import pdfplumber  # noqa: E402
+import pymupdf  # noqa: E402
 
 OUT_DIR = ROOT / "private-data" / "imports" / "daily-mocks"
+ASSET_ROOT = ROOT / "private-data"
 
 SUPERSCRIPTS = str.maketrans("0123456789+-n()=", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ⁽⁾⁼")
 SUBSCRIPTS = str.maketrans("0123456789+-=", "₀₁₂₃₄₅₆₇₈₉₊₋₌")
+
+
+def clean_odia(text: str) -> str:
+    """Collapse HarfBuzz-emitted duplicate consecutive Oriya vowel signs."""
+    return re.sub(r"([\u0b3e-\u0b4c\u0b56\u0b57])\1+", r"\1", text)
 
 DAY1_ODIA_OVERRIDE = {
     1: {
@@ -573,6 +580,192 @@ DAYS = [
     },
 ]
 
+DAY6_ODIA_OVERRIDE = {
+    1: {
+        "prompt": "ଲିଙ୍ଗ କେତେ ପ୍ରକାର?",
+        "options": ["ତିନି ପ୍ରକାର", "ପାଞ୍ଚ ପ୍ରକାର", "ଦୁଇ ପ୍ରକାର", "ଚାରି ପ୍ରକାର"],
+        "explanation": "ତିନି ପ୍ରକାର — ଲିଙ୍ଗ ତିନି ପ୍ରକାର: ପୁଂଲିଙ୍ଗ, ସ୍ତ୍ରୀଲିଙ୍ଗ ଓ କ୍ଲୀବଲିଙ୍ଗ (ନପୁଂସକ) ।",
+    },
+    2: {
+        "prompt": "'ବାଳକ' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ବାଳୀ", "ବାଳିକା", "ବାଳକିନୀ", "ବାଳକୀ"],
+        "explanation": "ବାଳିକା — ବାଳକ (ପୁଂ) → ବାଳିକା (ସ୍ତ୍ରୀ) । 'ଅକ' ଶେଷ ହେଲେ ପ୍ରାୟତଃ 'ଇକା' ହୁଏ: ସେବକ-ସେବିକା, ଗାୟକ-ଗାୟିକା ।",
+    },
+    3: {
+        "prompt": "'ରାଜା' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ରାଜୀ", "ରାଜିକା", "ରାଣୀ", "ରାଜାଣୀ"],
+        "explanation": "ରାଣୀ — ରାଜା → ରାଣୀ । ଏହା ଏକ ବିଶେଷ ରୂପ ଯାହା ମନେ ରଖିବାକୁ ହୁଏ ।",
+    },
+    4: {
+        "prompt": "'ଶ୍ରୀମାନ୍' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ଶ୍ରୀମିକା", "ଶ୍ରୀମାନୀ", "ଶ୍ରୀମାନା", "ଶ୍ରୀମତୀ"],
+        "explanation": "ଶ୍ରୀମତୀ — 'ମାନ୍ / ବାନ୍' ଶେଷ ହେଲେ ସ୍ତ୍ରୀଲିଙ୍ଗରେ 'ମତୀ / ବତୀ' ହୁଏ: ଶ୍ରୀମାନ୍-ଶ୍ରୀମତୀ, ଗୁଣବାନ୍-ଗୁଣବତୀ ।",
+    },
+    5: {
+        "prompt": "'ଭାଇ' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ଭାଉଜ", "ଭଉଣୀ", "ଭାଇଣୀ", "ମାଉସୀ"],
+        "explanation": "ଭଉଣୀ — ଭାଇ → ଭଉଣୀ । (ଭାଉଜ = ଭାଇର ସ୍ତ୍ରୀ, ମାଉସୀ = ମାଆର ଭଉଣୀ)",
+    },
+    6: {
+        "prompt": "'ଛାତ୍ର' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ଛାତ୍ରୀ", "ଛାତ୍ରା", "ଛାତ୍ରିକା", "ଛାତ୍ରାଣୀ"],
+        "explanation": "ଛାତ୍ରୀ — ଛାତ୍ର → ଛାତ୍ରୀ; ସେହିପରି ଦେବ-ଦେବୀ, ନଟ-ନଟୀ, କୁମାର-କୁମାରୀ ।",
+    },
+    7: {
+        "prompt": "'ନେତା' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ନେତାଣୀ", "ନେତିକା", "ନେତ୍ରୀ", "ନେତୀ"],
+        "explanation": "ନେତ୍ରୀ — 'ତା' ଶେଷ ହେଲେ ସ୍ତ୍ରୀଲିଙ୍ଗରେ 'ତ୍ରୀ' ହୁଏ: ନେତା-ନେତ୍ରୀ, ଦାତା-ଦାତ୍ରୀ, ଧାତା-ଧାତ୍ରୀ ।",
+    },
+    8: {
+        "prompt": "'ବିଦ୍ୱାନ୍' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ବିଦ୍ୱତୀ", "ବିଦ୍ୱିକା", "ବିଦ୍ୱାନୀ", "ବିଦୁଷୀ"],
+        "explanation": "ବିଦୁଷୀ — ବିଦ୍ୱାନ୍ → ବିଦୁଷୀ (ସଂସ୍କୃତ ଅନୁସାରେ ବିଶେଷ ରୂପ) ।",
+    },
+    9: {
+        "prompt": "'ଯୁବକ' ଶବ୍ଦର ସ୍ତ୍ରୀଲିଙ୍ଗ ରୂପ କେଉଁଟି?",
+        "options": ["ଯୁବତୀ", "ଯୁବକୀ", "ଯୁବିକା", "ଯୁବାଣୀ"],
+        "explanation": "ଯୁବତୀ — ଯୁବକ → ଯୁବତୀ (ବିଶେଷ ରୂପ) ।",
+    },
+    10: {
+        "prompt": "'ଲୋକ' ଶବ୍ଦର ବହୁବଚନ ରୂପ କେଉଁଟି?",
+        "options": ["ଲୋକଟି", "ଲୋକର", "ଲୋକକୁ", "ଲୋକମାନେ"],
+        "explanation": "ଲୋକମାନେ — ପ୍ରାଣୀବାଚକ (ମଣିଷ) ଶବ୍ଦରେ 'ମାନେ' ଲାଗି ବହୁବଚନ ହୁଏ: ଲୋକମାନେ, ପିଲାମାନେ ।",
+    },
+    11: {
+        "prompt": "ବହୁବଚନ ବୁଝାଉଥିବା ଚିହ୍ନ କେଉଁଟି?",
+        "options": ["ଟିଏ", "ଟି", "ମାନେ", "ଟା"],
+        "explanation": "ମାନେ — 'ଟି, ଟା, ଟିଏ' ଏକବଚନ (ନିର୍ଦ୍ଦିଷ୍ଟତା) ବୁଝାନ୍ତି । 'ମାନେ, ଗୁଡ଼ିକ, ଗୁଡ଼ାକ, ଗଣ, ବୃନ୍ଦ' ବହୁବଚନର ଚିହ୍ନ ।",
+    },
+    12: {
+        "prompt": "'ମୁଁ' ସର୍ବନାମ କେଉଁ ପୁରୁଷର ଅନ୍ତର୍ଗତ?",
+        "options": ["ପ୍ରଥମ ପୁରୁଷ", "ଉତ୍ତମ ପୁରୁଷ", "ମଧ୍ୟମ ପୁରୁଷ", "କ୍ଲୀବ ପୁରୁଷ"],
+        "explanation": "ଉତ୍ତମ ପୁରୁଷ — ବକ୍ତା ନିଜକୁ ବୁଝାଇଲେ ଉତ୍ତମ ପୁରୁଷ: ମୁଁ, ଆମେ ।",
+    },
+    13: {
+        "prompt": "'ସେ' ସର୍ବନାମ କେଉଁ ପୁରୁଷର ଅନ୍ତର୍ଗତ?",
+        "options": ["ଉତ୍ତମ ପୁରୁଷ", "ମଧ୍ୟମ ପୁରୁଷ", "ପ୍ରଥମ ପୁରୁଷ", "ଉଭୟ ପୁରୁଷ"],
+        "explanation": "ପ୍ରଥମ ପୁରୁଷ — ଯାହାଙ୍କ ବିଷୟରେ କୁହାଯାଏ (ତୃତୀୟ ବ୍ୟକ୍ତି) ସେ ପ୍ରଥମ (ଅନ୍ୟ) ପୁରୁଷ: ସେ, ସେମାନେ, ଏ, ଏମାନେ ।",
+    },
+    14: {
+        "prompt": "'ତୁମେ' ସର୍ବନାମ କେଉଁ ପୁରୁଷର ଅନ୍ତର୍ଗତ?",
+        "options": ["କ୍ଲୀବ ପୁରୁଷ", "ଉତ୍ତମ ପୁରୁଷ", "ପ୍ରଥମ ପୁରୁଷ", "ମଧ୍ୟମ ପୁରୁଷ"],
+        "explanation": "ମଧ୍ୟମ ପୁରୁଷ — ଯାହାକୁ ସମ୍ବୋଧନ କରି କୁହାଯାଏ (ଶ୍ରୋତା), ସେ ମଧ୍ୟମ ପୁରୁଷ: ତୁମେ, ତୁ, ଆପଣ ।",
+    },
+    15: {
+        "prompt": "'ବହି' ଶବ୍ଦର ବହୁବଚନ ରୂପ କେଉଁଟି?",
+        "options": ["ବହିଗୁଡ଼ିକ", "ବହିଟି", "ବହିମାନେ", "ବହିର"],
+        "explanation": "ବହିଗୁଡ଼ିକ — ଅପ୍ରାଣୀବାଚକ (ବସ୍ତୁ) ଶବ୍ଦରେ 'ଗୁଡ଼ିକ / ଗୁଡ଼ାକ' ଲାଗେ: ବହିଗୁଡ଼ିକ, ଘରଗୁଡ଼ିକ ।",
+    },
+}
+
+DAYS.extend(
+    [
+        {
+            "day": 6,
+            "template": "v1",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day06_Mock_Test.pdf",
+            "keyPages": (15, 16),
+            "paper1": {
+                "slug": "paper-1-day-06-common-written-exam",
+                "title": "Day 6 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Gender, Number & Person), English (Articles & Determiners), Computer (Cyber Safety), Reasoning (Analogy), GK (Basics of Indian Economy), Aptitude (Profit & Loss).",
+                "pages": list(range(2, 9)),
+                "solutionPages": list(range(17, 20)),
+                "sections": [
+                    (1, 15, "Odia — Gender, Number & Person"),
+                    (16, 30, "English — Articles & Determiners"),
+                    (31, 45, "Computer — Cyber Safety"),
+                    (46, 60, "Reasoning — Analogy"),
+                    (61, 80, "GK — Basics of Indian Economy"),
+                    (81, 100, "Aptitude — Profit & Loss"),
+                ],
+                "overrides": DAY6_ODIA_OVERRIDE,
+            },
+            "paper2": {
+                "slug": "paper-2-day-06-communication-special",
+                "title": "Day 6 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Dual Nature of Radiation & Matter) & Computer Science Class 12 (Computer Networks & Internet).",
+                "pages": list(range(9, 15)),
+                "solutionPages": list(range(20, 23)),
+                "sections": [
+                    (1, 50, "Physics — Dual Nature of Radiation & Matter"),
+                    (51, 100, "Computer Science — Computer Networks & Internet"),
+                ],
+                "overrides": {},
+            },
+        },
+        {
+            "day": 7,
+            "template": "v2",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day07_Mock_Test.pdf",
+            "keyPages": (19, 20),
+            "paper1": {
+                "slug": "paper-1-day-07-common-written-exam",
+                "title": "Day 7 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Pronoun), English (Idioms & Phrases), Computer (Social Media & Govt Digital Services), Reasoning (Classification), GK (Indian Geography), Aptitude (Simple Interest).",
+                "pages": list(range(2, 10)),
+                "solutionPages": list(range(21, 26)),
+                "sections": [
+                    (1, 15, "Odia — Pronoun (ସର୍ବନାମ)"),
+                    (16, 30, "English — Idioms & Phrases"),
+                    (31, 45, "Computer — Social Media & Govt Digital Services"),
+                    (46, 60, "Reasoning — Classification (Odd One Out)"),
+                    (61, 80, "GK — Indian Geography"),
+                    (81, 100, "Aptitude — Simple Interest"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-07-communication-special",
+                "title": "Day 7 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Atoms & Nuclei) & Computer Science Class 12 (Programming Fundamentals in C & Python).",
+                "pages": list(range(10, 19)),
+                "solutionPages": list(range(26, 31)),
+                "sections": [
+                    (1, 50, "Physics — Atoms & Nuclei"),
+                    (51, 100, "Computer Science — Programming Fundamentals"),
+                ],
+                "overrides": {},
+            },
+        },
+        {
+            "day": 8,
+            "template": "v2",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day08_Mock_Test.pdf",
+            "keyPages": (18, 19),
+            "paper1": {
+                "slug": "paper-1-day-08-common-written-exam",
+                "title": "Day 8 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Verb), English (One-Word Substitution), Computer (Memory & Storage Devices), Reasoning (Mirror & Water Images), GK (Fundamental Rights, Duties & DPSP), Aptitude (Time & Work).",
+                "pages": list(range(2, 10)),
+                "solutionPages": list(range(20, 25)),
+                "visualQuestions": set(range(46, 53)),
+                "sections": [
+                    (1, 15, "Odia — Verb (କ୍ରିୟା)"),
+                    (16, 30, "English — One-Word Substitution"),
+                    (31, 45, "Computer — Memory & Storage Devices"),
+                    (46, 60, "Reasoning — Mirror & Water Images"),
+                    (61, 80, "GK — Fundamental Rights, Duties & DPSP"),
+                    (81, 100, "Aptitude — Time & Work"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-08-communication-special",
+                "title": "Day 8 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Semiconductor Electronics) & Computer Science Class 12 (Cyber & Information Security).",
+                "pages": list(range(10, 18)),
+                "solutionPages": list(range(25, 30)),
+                "sections": [
+                    (1, 50, "Physics — Semiconductor Electronics"),
+                    (51, 100, "Computer Science — Cyber & Information Security"),
+                ],
+                "overrides": {},
+            },
+        },
+    ]
+)
+
 
 def _format_script(text: str, mode: str) -> str:
     cleaned = text.replace("−", "-").strip()
@@ -838,15 +1031,332 @@ def section_for(pos: int, sections: list[tuple[int, int, str]]) -> str:
     return sections[-1][2]
 
 
-def extract_paper(pdf, day_no: int, paper_no: int, cfg: dict, answer_keys: dict[int, str]) -> dict:
+def _v2_line_to_text(line: dict, badge_exclude_x: float = 0.0, badge_exclude_y: float = 0.0) -> str:
+    spans = line.get("spans", [])
+    if not spans:
+        return ""
+    base_ys = [
+        (s["bbox"][1] + s["bbox"][3]) / 2.0
+        for s in spans
+        if s["size"] >= 7.2 and s["text"].strip()
+    ]
+    base_mid_y = sum(base_ys) / len(base_ys) if base_ys else (line["bbox"][1] + line["bbox"][3]) / 2.0
+
+    parts: list[str] = []
+    i = 0
+    while i < len(spans):
+        s = spans[i]
+        txt = s["text"]
+        # Skip standalone top-left question badge span if requested
+        if (
+            badge_exclude_x > 0
+            and s["bbox"][0] < badge_exclude_x
+            and s["bbox"][1] < badge_exclude_y
+            and txt.strip().isdigit()
+            and s["size"] < 7.5
+        ):
+            i += 1
+            continue
+
+        mid_y = (s["bbox"][1] + s["bbox"][3]) / 2.0
+        if s["size"] < 6.9 and txt.strip():
+            mode = "sup" if mid_y < base_mid_y - 0.8 else ("sub" if mid_y > base_mid_y + 0.8 else "")
+            if mode:
+                buf = [txt]
+                j = i + 1
+                while j < len(spans) and spans[j]["size"] < 6.9 and spans[j]["text"].strip():
+                    m2 = (spans[j]["bbox"][1] + spans[j]["bbox"][3]) / 2.0
+                    mode2 = "sup" if m2 < base_mid_y - 0.8 else ("sub" if m2 > base_mid_y + 0.8 else "")
+                    if mode2 != mode:
+                        break
+                    buf.append(spans[j]["text"])
+                    j += 1
+                parts.append(_format_script("".join(buf), mode))
+                i = j
+                continue
+        parts.append(txt)
+        i += 1
+
+    return clean_odia("".join(parts))
+
+
+def parse_v2_answer_keys(doc: pymupdf.Document, page_no: int) -> dict[int, str]:
+    page = doc[page_no - 1]
+    nums: list[tuple[float, float, int]] = []
+    letters: list[tuple[float, float, str]] = []
+    for b in page.get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            txt = "".join(s["text"] for s in l.get("spans", [])).strip()
+            cx = (l["bbox"][0] + l["bbox"][2]) / 2.0
+            cy = (l["bbox"][1] + l["bbox"][3]) / 2.0
+            if txt.isdigit() and 1 <= int(txt) <= 100 and cy > 90:
+                nums.append((cx, cy, int(txt)))
+            elif txt in ("A", "B", "C", "D") and cy > 90:
+                letters.append((cx, cy, txt))
+
+    keys: dict[int, str] = {}
+    for qx, qy, qno in nums:
+        candidates = [
+            (abs(lx - qx) + abs((ly - qy) - 10.0), ans)
+            for lx, ly, ans in letters
+            if abs(lx - qx) < 16.0 and 3.0 <= (ly - qy) <= 26.0
+        ]
+        if candidates:
+            candidates.sort(key=lambda it: it[0])
+            keys[qno] = candidates[0][1]
+    return keys
+
+
+def parse_v2_solutions(doc: pymupdf.Document, page_numbers: list[int], expected_count: int) -> tuple[dict[int, str], dict[int, str]]:
+    sol_answers: dict[int, str] = {}
+    sol_clues: dict[int, str] = {}
+    head_re = re.compile(r"^Q(\d{1,3})\s*→\s*\(([A-D])\)\s*(.*)$")
+
+    for pno in page_numbers:
+        page = doc[pno - 1]
+        raw_cards = [
+            d["rect"]
+            for d in page.get_drawings()
+            if d.get("rect") and d["rect"].x0 < 38.0 and d["rect"].x1 > 550.0 and d["rect"].height > 18.0
+        ]
+        seen_boxes: set[tuple[int, int]] = set()
+        cards: list[pymupdf.Rect] = []
+        for r in sorted(raw_cards, key=lambda rect: rect.y0):
+            key = (round(r.y0), round(r.y1))
+            if key not in seen_boxes:
+                seen_boxes.add(key)
+                cards.append(r)
+
+        for card in cards:
+            lines_in_card: list[dict] = []
+            for b in page.get_text("dict", clip=card)["blocks"]:
+                for l in b.get("lines", []):
+                    lines_in_card.append(l)
+
+            qno: int | None = None
+            badge_y: float = card.y0
+            inline_ans = ""
+            top_ans_parts: list[tuple[float, str]] = []
+            body_parts: list[tuple[float, float, str]] = []
+
+            for l in sorted(lines_in_card, key=lambda ln: (ln["bbox"][1], ln["bbox"][0])):
+                txt = re.sub(r"\s+", " ", _v2_line_to_text(l)).strip()
+                if not txt:
+                    continue
+                m = head_re.match(txt)
+                if m and qno is None:
+                    qno = int(m.group(1))
+                    sol_answers[qno] = m.group(2)
+                    badge_y = l["bbox"][1]
+                    if m.group(3).strip():
+                        inline_ans = m.group(3).strip()
+                    continue
+                if qno is not None and l["bbox"][0] >= 75.0 and l["bbox"][1] <= badge_y + 4.5:
+                    top_ans_parts.append((l["bbox"][0], txt))
+                else:
+                    body_parts.append((round(l["bbox"][1], 1), l["bbox"][0], txt))
+
+            if qno is None or not (1 <= qno <= expected_count):
+                continue
+
+            ans_head = " ".join([t for _, t in sorted(top_ans_parts)]).strip() or inline_ans
+            body_text = re.sub(
+                r"\s+",
+                " ",
+                " ".join(t for _, _, t in sorted(body_parts, key=lambda it: (it[0], it[1]))),
+            ).strip()
+            if ans_head and body_text:
+                sol_clues[qno] = clean_odia(f"{ans_head} — {body_text}")
+            elif ans_head:
+                sol_clues[qno] = clean_odia(ans_head)
+            elif body_text:
+                sol_clues[qno] = clean_odia(body_text)
+
+    return sol_answers, sol_clues
+
+
+def parse_v2_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: dict) -> dict[int, dict]:
+    visual_qs: set[int] = set(cfg.get("visualQuestions", ()))
+    parsed: dict[int, dict] = {}
+    opt_anchor_re = re.compile(r"^\(([A-D])\)\s*(.*)$")
+
+    for pno in cfg["pages"]:
+        page = doc[pno - 1]
+        drawings = page.get_drawings()
+        raw_cards = [
+            d["rect"]
+            for d in drawings
+            if d.get("rect") and d["rect"].x0 < 38.0 and d["rect"].x1 > 550.0 and d["rect"].height > 30.0
+        ]
+        # Deduplicate card rects by (y0, y1)
+        seen_boxes: set[tuple[int, int]] = set()
+        cards: list[pymupdf.Rect] = []
+        for r in sorted(raw_cards, key=lambda rect: rect.y0):
+            key = (round(r.y0), round(r.y1))
+            if key not in seen_boxes:
+                seen_boxes.add(key)
+                cards.append(r)
+
+        dark_boxes = [
+            d["rect"]
+            for d in drawings
+            if d.get("rect")
+            and d.get("fill") is not None
+            and sum(d["fill"]) < 0.8
+            and d["rect"].width > 300.0
+        ]
+
+        for card in cards:
+            lines_in_card: list[dict] = []
+            for b in page.get_text("dict", clip=card)["blocks"]:
+                for l in b.get("lines", []):
+                    lines_in_card.append(l)
+
+            qno: int | None = None
+            for l in sorted(lines_in_card, key=lambda ln: (ln["bbox"][1], ln["bbox"][0])):
+                txt = "".join(s["text"] for s in l.get("spans", [])).strip()
+                if txt.isdigit() and l["bbox"][0] < 65.0 and l["bbox"][1] < card.y0 + 30.0:
+                    qno = int(txt)
+                    break
+            if qno is None:
+                continue
+
+            if qno in visual_qs:
+                rel_key = f"question-images/full-mocks/day-{day_no:02d}/paper-{paper_no}-q{qno:03d}.png"
+                img_path = ASSET_ROOT / rel_key
+                img_path.parent.mkdir(parents=True, exist_ok=True)
+                clip = pymupdf.Rect(card.x0 - 2.0, card.y0 - 2.0, card.x1 + 2.0, card.y1 + 2.0)
+                page.get_pixmap(clip=clip, dpi=250).save(str(img_path))
+
+                # Build clean prompt from the top row of the visual card (excluding flipped SVG option glyphs)
+                cutoff_y = min(
+                    (l["bbox"][1] for l in lines_in_card if opt_anchor_re.match(_v2_line_to_text(l).strip())),
+                    default=card.y0 + 26.0,
+                ) - 4.0
+                top_lines = [
+                    l for l in lines_in_card
+                    if l["bbox"][1] < cutoff_y
+                    and l.get("dir", (1.0, 0.0)) == (1.0, 0.0)
+                    and not ("".join(s["text"] for s in l["spans"]).strip().isdigit() and l["bbox"][0] < 65.0)
+                ]
+                top_lines.sort(key=lambda ln: ln["bbox"][0])
+                prompt_text = re.sub(
+                    r"\s+",
+                    " ",
+                    " ".join(_v2_line_to_text(ln).strip() for ln in top_lines),
+                ).strip()
+                parsed[qno] = {
+                    "prompt": prompt_text,
+                    "options": [f"Option {lbl} (see figure above)" for lbl in ("A", "B", "C", "D")],
+                    "media": [
+                        {
+                            "storageKey": rel_key,
+                            "mimeType": "image/png",
+                            "altText": f"Question {qno} mirror or water image choices",
+                            "position": 0,
+                        }
+                    ],
+                }
+                continue
+
+            # Determine where option rows begin
+            opt_ys: list[float] = []
+            for l in lines_in_card:
+                t = _v2_line_to_text(l).strip()
+                if opt_anchor_re.match(t):
+                    opt_ys.append(l["bbox"][1])
+            assert opt_ys, f"Day {day_no} Paper {paper_no} Q{qno}: no options found in card"
+            first_opt_y = min(opt_ys)
+
+            code_box = next(
+                (db for db in dark_boxes if db.y0 >= card.y0 and db.y1 <= card.y1),
+                None,
+            )
+
+            prose_parts: list[str] = []
+            raw_code_lines: list[tuple[float, float, str]] = []
+            for l in sorted(lines_in_card, key=lambda ln: (ln["bbox"][1], ln["bbox"][0])):
+                if l["bbox"][1] >= first_opt_y - 2.0:
+                    continue
+                raw_no_badge = _v2_line_to_text(l, badge_exclude_x=62.0, badge_exclude_y=card.y0 + 30.0)
+                stripped = raw_no_badge.strip()
+                if not stripped:
+                    continue
+                if stripped.isdigit() and int(stripped) == qno and l["bbox"][0] < 65.0 and l["bbox"][1] < card.y0 + 30.0:
+                    continue
+                if code_box is not None and (code_box.y0 - 2.0) <= l["bbox"][1] <= (code_box.y1 + 2.0):
+                    raw_code_lines.append((l["bbox"][1], l["bbox"][0], raw_no_badge.rstrip()))
+                else:
+                    prose_parts.append(re.sub(r"\s+", " ", stripped))
+
+            prompt_text = " ".join(prose_parts).strip()
+            if raw_code_lines:
+                base_x = min(x0 for _, x0, _ in raw_code_lines)
+                formatted_code: list[str] = []
+                for _, x0, code_txt in sorted(raw_code_lines, key=lambda it: it[0]):
+                    if code_txt.startswith(" "):
+                        formatted_code.append(code_txt)
+                    else:
+                        indent = max(0, round((x0 - base_x) / 4.6))
+                        formatted_code.append((" " * indent) + code_txt.lstrip())
+                code_block = "\n".join(formatted_code)
+                prompt_text = f"{prompt_text}\n\n{code_block}" if prompt_text else code_block
+
+            # Extract options split into left column (< 290pt) and right column (>= 290pt)
+            opts: dict[str, list[str]] = {}
+            for col_pred in (lambda x0: x0 < 290.0, lambda x0: x0 >= 290.0):
+                col_lines = [
+                    l for l in lines_in_card
+                    if l["bbox"][1] >= first_opt_y - 2.0 and col_pred(l["bbox"][0])
+                ]
+                col_lines.sort(key=lambda ln: (ln["bbox"][1], ln["bbox"][0]))
+                cur_lbl: str | None = None
+                for l in col_lines:
+                    t = re.sub(r"\s+", " ", _v2_line_to_text(l)).strip()
+                    if not t:
+                        continue
+                    om = opt_anchor_re.match(t)
+                    if om:
+                        cur_lbl = om.group(1)
+                        opts[cur_lbl] = [om.group(2).strip()]
+                    elif cur_lbl is not None:
+                        opts[cur_lbl].append(t)
+
+            assert len(opts) == 4, f"Day {day_no} Paper {paper_no} Q{qno}: parsed options {list(opts.keys())}"
+            parsed[qno] = {
+                "prompt": clean_odia(prompt_text),
+                "options": [
+                    clean_odia(re.sub(r"\s+", " ", " ".join(opts[lbl])).strip())
+                    for lbl in ("A", "B", "C", "D")
+                ],
+            }
+
+    return parsed
+
+
+def extract_paper(
+    v1_pdf,
+    v2_doc: pymupdf.Document | None,
+    template: str,
+    day_no: int,
+    paper_no: int,
+    cfg: dict,
+    answer_keys: dict[int, str],
+) -> dict:
     total_q = 100
-    questions_raw = parse_questions_from_pages(pdf, cfg["pages"], total_q)
-    sol_answers, sol_clues = parse_solutions_from_pages(pdf, cfg["solutionPages"], total_q)
+    if template == "v2":
+        assert v2_doc is not None
+        questions_raw = parse_v2_questions(v2_doc, day_no, paper_no, cfg)
+        sol_answers, sol_clues = parse_v2_solutions(v2_doc, cfg["solutionPages"], total_q)
+    else:
+        questions_raw = parse_questions_from_pages(v1_pdf, cfg["pages"], total_q)
+        sol_answers, sol_clues = parse_solutions_from_pages(v1_pdf, cfg["solutionPages"], total_q)
 
     items = []
     seen_prompts: set[str] = set()
     for pos in range(1, total_q + 1):
         override = cfg["overrides"].get(pos)
+        media: list[dict] = []
         if override:
             prompt = override["prompt"]
             options = override["options"]
@@ -857,6 +1367,7 @@ def extract_paper(pdf, day_no: int, paper_no: int, cfg: dict, answer_keys: dict[
             prompt = qdata["prompt"]
             options = qdata["options"]
             explanation = sol_clues.get(pos, "")
+            media = qdata.get("media", [])
 
         ans = answer_keys.get(pos)
         assert ans in ("A", "B", "C", "D"), f"Day {day_no} Paper {paper_no}: missing answer key Q{pos}"
@@ -872,21 +1383,22 @@ def extract_paper(pdf, day_no: int, paper_no: int, cfg: dict, answer_keys: dict[
         seen_prompts.add(norm_prompt)
 
         sec = section_for(pos, cfg["sections"])
-        items.append(
-            {
-                "id": f"paper-{paper_no}-day-{day_no:02d}-q{pos:03d}",
-                "position": pos,
-                "section": sec,
-                "prompt": prompt,
-                "options": [
-                    {"label": lbl, "text": txt, "isCorrect": lbl == ans}
-                    for lbl, txt in zip(("A", "B", "C", "D"), options)
-                ],
-                "explanation": explanation,
-                "isOriginal": False,
-                "marks": 1 if paper_no == 1 else 3,
-            }
-        )
+        q_item: dict = {
+            "id": f"paper-{paper_no}-day-{day_no:02d}-q{pos:03d}",
+            "position": pos,
+            "section": sec,
+            "prompt": prompt,
+            "options": [
+                {"label": lbl, "text": txt, "isCorrect": lbl == ans}
+                for lbl, txt in zip(("A", "B", "C", "D"), options)
+            ],
+            "explanation": explanation,
+            "isOriginal": False,
+            "marks": 1 if paper_no == 1 else 3,
+        }
+        if media:
+            q_item["media"] = media
+        items.append(q_item)
 
     return {
         "slug": cfg["slug"],
@@ -905,14 +1417,23 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     tests = []
     for day_cfg in DAYS:
-        pdf = pdfplumber.open(day_cfg["pdf"])
+        template = day_cfg.get("template", "v1")
         k1, k2 = day_cfg["keyPages"]
-        p1_keys, p2_keys = parse_answer_keys(pdf, k1 - 1, k2 - 1)
-        assert len(p1_keys) == 100, f"Day {day_cfg['day']} Paper 1 keys={len(p1_keys)}"
-        assert len(p2_keys) == 100, f"Day {day_cfg['day']} Paper 2 keys={len(p2_keys)}"
-
-        p1 = extract_paper(pdf, day_cfg["day"], 1, day_cfg["paper1"], p1_keys)
-        p2 = extract_paper(pdf, day_cfg["day"], 2, day_cfg["paper2"], p2_keys)
+        if template == "v2":
+            doc = pymupdf.open(day_cfg["pdf"])
+            p1_keys = parse_v2_answer_keys(doc, k1)
+            p2_keys = parse_v2_answer_keys(doc, k2)
+            assert len(p1_keys) == 100, f"Day {day_cfg['day']} Paper 1 keys={len(p1_keys)}"
+            assert len(p2_keys) == 100, f"Day {day_cfg['day']} Paper 2 keys={len(p2_keys)}"
+            p1 = extract_paper(None, doc, "v2", day_cfg["day"], 1, day_cfg["paper1"], p1_keys)
+            p2 = extract_paper(None, doc, "v2", day_cfg["day"], 2, day_cfg["paper2"], p2_keys)
+        else:
+            with pdfplumber.open(day_cfg["pdf"]) as pdf:
+                p1_keys, p2_keys = parse_answer_keys(pdf, k1 - 1, k2 - 1)
+                assert len(p1_keys) == 100, f"Day {day_cfg['day']} Paper 1 keys={len(p1_keys)}"
+                assert len(p2_keys) == 100, f"Day {day_cfg['day']} Paper 2 keys={len(p2_keys)}"
+                p1 = extract_paper(pdf, None, "v1", day_cfg["day"], 1, day_cfg["paper1"], p1_keys)
+                p2 = extract_paper(pdf, None, "v1", day_cfg["day"], 2, day_cfg["paper2"], p2_keys)
         tests.extend([p1, p2])
         print(f"Day {day_cfg['day']} Paper 1: {len(p1['questions'])} Qs, 100% key/clue verified")
         print(f"Day {day_cfg['day']} Paper 2: {len(p2['questions'])} Qs, 100% key/clue verified")

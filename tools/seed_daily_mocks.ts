@@ -21,6 +21,12 @@ type StagedDailyTest = {
     isOriginal: boolean;
     marks: number;
     options: Array<{ label: string; text: string; isCorrect: boolean }>;
+    media?: Array<{
+      storageKey: string;
+      mimeType: string;
+      altText: string;
+      position: number;
+    }>;
   }>;
 };
 
@@ -43,6 +49,16 @@ async function main() {
       isOriginal: q.isOriginal,
       marks: q.marks,
       options: q.options,
+      media: q.media?.map((asset) => {
+        const assetPath = path.join(process.cwd(), "private-data", asset.storageKey);
+        return {
+          storageKey: asset.storageKey,
+          mimeType: asset.mimeType,
+          altText: asset.altText,
+          position: asset.position,
+          data: fs.existsSync(assetPath) ? fs.readFileSync(assetPath) : null,
+        };
+      }),
     }));
 
     const test = await upsertTestWithQuestions({
