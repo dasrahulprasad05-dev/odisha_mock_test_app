@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import BrandMark from "@/components/brand-mark";
 import SitePreferences from "@/components/site-preferences";
 import type { SessionUser } from "@/components/use-session";
 
@@ -78,15 +79,7 @@ export default function StudyShell({
     <div className={`app-shell ${drawerOpen ? "drawer-open" : ""}`}>
       <div className="app-drawer-backdrop" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
       <aside className="app-sidebar">
-        <Link className="app-brand" href="/" prefetch onClick={() => handleNavClick("overview")}>
-          <span className="app-brand-icon">o</span>
-          <span className="app-brand-text">
-            <span className="app-brand-title">
-              odisha<span>prep</span>
-            </span>
-            <span className="app-brand-sub">STUDY WITH PURPOSE</span>
-          </span>
-        </Link>
+        <BrandMark onClick={() => handleNavClick("overview")} />
 
         <div className="app-nav-label">STUDY SPACE</div>
         <nav className="app-nav" aria-label="Study navigation">
@@ -162,7 +155,7 @@ export default function StudyShell({
               ☰
             </button>
             <div className="app-breadcrumb">
-              <span className="breadcrumb-root">Odisha Prep</span>
+              <span className="breadcrumb-root">Exam Odia</span>
               <span className="breadcrumb-sep">/</span>
               <b>{breadcrumb}</b>
             </div>

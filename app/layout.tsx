@@ -18,9 +18,9 @@ const notoOriya = Noto_Sans_Oriya({
 });
 
 export const metadata: Metadata = {
-  title: "Odisha Prep | Mock Tests for Odisha Exams",
+  title: "Exam Odia | Mock Tests for Odisha Govt. Exams",
   description:
-    "Practice for Odisha Police, OSSC and OSSSC exams with chapter-wise mock tests, progress tracking and answer review.",
+    "Your preparation partner for Odisha Police, OSSC, and OSSSC exams with chapter-wise mock tests, progress tracking, and answer review.",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("odisha-prep-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}})();`;

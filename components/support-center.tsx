@@ -171,7 +171,7 @@ export default function SupportCenter() {
             <h2>
               {user.role === "ADMIN"
                 ? conversations.find((item) => item.id === studentId)?.displayName ?? "Select a conversation"
-                : "Message the Odisha Prep team"}
+                : "Message the Exam Odia team"}
             </h2>
           </div>
           <span className="status-pill">Admin-monitored</span>

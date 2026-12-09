@@ -178,18 +178,22 @@ a {
 }
 
 .app-brand-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--accent), #7d6ac4);
-  color: #fff;
-  font-weight: 800;
-  font-size: 22px;
-  line-height: 1;
-  box-shadow: 0 4px 12px rgba(99, 83, 168, 0.28);
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 4px 12px rgba(24, 34, 70, 0.16);
   flex: none;
+}
+
+.app-brand-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .app-brand-text {

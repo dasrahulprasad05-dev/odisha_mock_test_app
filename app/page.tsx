@@ -214,7 +214,7 @@ export default function OverviewPage() {
       </section>
 
       <footer className="app-footer">
-        <span>© 2026 Odisha Prep</span>
+        <span>© 2026 Exam Odia</span>
         <span>Mock tests for Odisha Police · OSSC · OSSSC</span>
       </footer>
     </StudyShell>

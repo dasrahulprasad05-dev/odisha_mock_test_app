@@ -13,7 +13,7 @@ export default function SupportPage() {
         <div>
           <div className="kicker">ACCOUNT HELP &amp; PACK ACTIVATION</div>
           <h2>Support conversation</h2>
-          <p>Private conversation between your account and the Odisha Prep administrator team.</p>
+          <p>Private conversation between your account and the Exam Odia administrator team.</p>
         </div>
       </div>
       <SupportCenter />

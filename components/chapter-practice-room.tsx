@@ -735,7 +735,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
               <div>
                 <div className="kicker">YOUR RECENT ATTEMPTS</div>
                 <h2>Keep your progress in view</h2>
-                <p>{user ? "Saved attempts in your Odisha Prep account." : "Sign in to save your attempt history."}</p>
+                <p>{user ? "Saved attempts in your Exam Odia account." : "Sign in to save your attempt history."}</p>
               </div>
             </div>
             <div className="history-panel">
@@ -769,7 +769,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           </section>
 
           <footer className="app-footer">
-            <span>© 2026 Odisha Prep</span>
+            <span>© 2026 Exam Odia</span>
             <span>{config.subject} practice for Odisha Police · OSSC · OSSSC</span>
           </footer>
         </>

@@ -870,7 +870,7 @@ export default function ReasoningPage() {
               <div>
                 <div className="kicker">PRACTICE HISTORY</div>
                 <h2>Recent reasoning attempts</h2>
-                <p>{user ? "Saved in your Odisha Prep account." : "Sign in to save attempts across devices."}</p>
+                <p>{user ? "Saved in your Exam Odia account." : "Sign in to save attempts across devices."}</p>
               </div>
             </div>
             <div className="history-panel">
@@ -905,7 +905,7 @@ export default function ReasoningPage() {
           </section>
 
           <footer className="app-footer">
-            <span>© 2026 Odisha Prep</span>
+            <span>© 2026 Exam Odia</span>
             <span>Practice for Odisha Police · OSSC · OSSSC</span>
           </footer>
         </>
