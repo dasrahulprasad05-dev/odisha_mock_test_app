@@ -34,6 +34,7 @@ QUESTION_FILES = [
     {"chapterNo": 4, "chapter": "Idioms, Phrases & Proverbs", "pdf": Path(r"D:\ENGLISH OUSSSC\English_04_Idioms_Phrases_and_Proverbs_300MCQ.pdf")},
     {"chapterNo": 6, "chapter": "Articles & Determiners", "pdf": Path(r"D:\ENGLISH OUSSSC\English_06_Articles_and_Determiners_300MCQ.pdf")},
     {"chapterNo": 7, "chapter": "Prepositions", "pdf": Path(r"D:\ENGLISH OUSSSC\English_07_Prepositions_300MCQ.pdf")},
+    {"chapterNo": 8, "chapter": "Tenses", "pdf": Path(r"D:\ENGLISH OUSSSC\English_08_Tenses_300MCQ.pdf")},
 ]
 
 
@@ -223,6 +224,11 @@ def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
                     focus_word = prompt.split("\n", 1)[1].strip() if "\n" in prompt else None
                 elif "complete the proverb:" in prompt.lower():
                     focus_word = prompt.split("\n", 1)[1].strip() if "\n" in prompt else None
+        elif chapter_no == 8 and "underlined verb phrase" in prompt.lower():
+            match = re.search(r"(?:^|\n)\s*([^\n=]{2,80}?)\s*=", explanation["clue"])
+            if not match:
+                raise ValueError(f"Question {position}: underlined verb phrase is missing from its explanation.")
+            focus_word = match.group(1).strip()
         if focus_word:
             located = locate_focus(prompt, focus_word, chapter_no)
             if not located:

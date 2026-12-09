@@ -10,6 +10,7 @@ const ENGLISH_SLUG_CHAPTER: Record<string, number> = {
   "english-idioms-phrases-proverbs": 4,
   "english-articles-determiners": 6,
   "english-prepositions": 7,
+  "english-tenses": 8,
 };
 
 const MATH_SLUG_CHAPTER: Record<string, number> = {
