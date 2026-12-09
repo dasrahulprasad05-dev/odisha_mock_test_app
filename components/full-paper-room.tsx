@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
 import StudyShell from "@/components/study-shell";
-import TimerSetupDialog from "@/components/timer-setup-dialog";
 import { useSession } from "@/components/use-session";
 
 export type FullPaperTestMeta = {
@@ -179,6 +178,8 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
   const [pack, setPack] = useState<TestPack | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [marked, setMarked] = useState<string[]>([]);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -188,7 +189,6 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [notice, setNotice] = useState("");
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
-  const [timerSlug, setTimerSlug] = useState<string | null>(null);
 
   const autoSubmittedRef = useRef(false);
   const answersRef = useRef<Record<string, string>>({});
@@ -232,12 +232,11 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
   const defaultSeconds = config.defaultDurationMins * 60;
 
   const startTest = useCallback(
-    async (slug: string, durationSeconds = defaultSeconds, resume = false) => {
+    async (slug: string, resume = false) => {
       setWorking(true);
       setNotice("");
       try {
         const params = new URLSearchParams({ slug });
-        if (!resume) params.set("durationSeconds", String(durationSeconds));
         if (resume) params.set("resume", "1");
         const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, { cache: "no-store" });
         const data = (await response.json()) as TestPack & { error?: string };
@@ -246,8 +245,10 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
         setPack(data);
         setResult(null);
         setAnswers(data.savedAnswers ?? {});
+        setMarked([]);
+        setPaletteOpen(false);
         setQuestionIndex(0);
-        setSecondsLeft(data.secondsLeft ?? durationSeconds);
+        setSecondsLeft(data.secondsLeft ?? defaultSeconds);
         setConfirmSubmit(false);
         setReviewFilter("all");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -353,6 +354,12 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
     [pack, result],
   );
 
+  const toggleMarkForReview = useCallback((questionId: string) => {
+    setMarked((previous) =>
+      previous.includes(questionId) ? previous.filter((id) => id !== questionId) : [...previous, questionId],
+    );
+  }, []);
+
   const current = pack?.questions[questionIndex];
   const totalQuestions = pack?.questions.length ?? 0;
 
@@ -367,6 +374,9 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1));
+      } else if (current && event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        toggleMarkForReview(current.id);
       } else if (current) {
         const keyMap: Record<string, string> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
         const mapped = keyMap[event.key.toLowerCase()];
@@ -377,7 +387,7 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [confirmSubmit, current, pack, result, selectOption, totalQuestions]);
+  }, [confirmSubmit, current, pack, result, selectOption, toggleMarkForReview, totalQuestions]);
 
   function handleStartClick(slug: string) {
     if (working) return;
@@ -389,8 +399,13 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
       setNotice("Your test pack is not active yet. Send a message in Support to request activation.");
       return;
     }
-    setTimerSlug(slug);
+    void startTest(slug, false);
   }
+
+  const markedUnansweredCount = useMemo(
+    () => marked.filter((id) => !answers[id]).length,
+    [answers, marked],
+  );
 
   const visibleReview = useMemo(() => {
     if (!result) return [];
@@ -402,6 +417,8 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
   function exitTest() {
     setPack(null);
     setResult(null);
+    setMarked([]);
+    setPaletteOpen(false);
     setConfirmSubmit(false);
     setNotice("");
     void loadCatalog();
@@ -475,7 +492,7 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                 <Link className="btn btn-primary btn-sm" href="/dashboard">
                   Open Student Dashboard ↗
                 </Link>
-                <button className="btn btn-secondary btn-sm" onClick={() => setTimerSlug(pack.slug)}>
+                <button className="btn btn-secondary btn-sm" onClick={() => void startTest(pack.slug, false)}>
                   Reset &amp; Retake ↻
                 </button>
               </div>
@@ -527,8 +544,13 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                   <h2>Subject breakdown ({config.paper})</h2>
                 </div>
               </div>
-              <div className="history-panel" style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+              <div
+                className="history-panel table-wrapper"
+                tabIndex={0}
+                role="region"
+                aria-label={`Subject breakdown score table for ${config.paper}`}
+              >
+                <table className="score-breakdown-table">
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left", color: "var(--ink-muted)" }}>
                       <th style={{ padding: "12px 16px" }}>Section</th>
@@ -593,7 +615,7 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
               <div className="kicker">ANSWER REVIEW</div>
               <h2>Question-by-question solutions</h2>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={() => setTimerSlug(pack.slug)}>
+            <button className="btn btn-secondary btn-sm" onClick={() => void startTest(pack.slug, false)}>
               Try mock again ↻
             </button>
           </div>
@@ -692,7 +714,7 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
           </div>
 
           {pack.sections && pack.sections.length > 0 && (
-            <div className="filter-pills" role="tablist" aria-label="Paper sections" style={{ marginBottom: 14 }}>
+            <div className="filter-pills is-scrollable" role="tablist" aria-label="Paper sections" style={{ marginBottom: 14 }}>
               {pack.sections.map((sec) => {
                 const activeSec = questionIndex >= sec.startIndex && questionIndex <= sec.endIndex;
                 const answeredInSec = pack.questions
@@ -705,7 +727,10 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                     role="tab"
                     aria-selected={activeSec}
                     className={activeSec ? "active" : ""}
-                    onClick={() => setQuestionIndex(sec.startIndex)}
+                    onClick={(event) => {
+                      setQuestionIndex(sec.startIndex);
+                      event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                    }}
                   >
                     {sec.name.split("—")[0].trim()} ({answeredInSec}/{sec.count})
                   </button>
@@ -721,7 +746,15 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                   QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
                   {current.section ? ` · ${current.section}` : ""}
                 </span>
-                <span>{answers[current.id] ? `SELECTED: ${answers[current.id]}` : "UNATTEMPTED (0 MARKS)"}</span>
+                <span className={marked.includes(current.id) && !answers[current.id] ? "status-review-tag" : ""}>
+                  {answers[current.id] && marked.includes(current.id)
+                    ? `SELECTED: ${answers[current.id]} · MARKED FOR REVIEW`
+                    : answers[current.id]
+                      ? `SELECTED: ${answers[current.id]}`
+                      : marked.includes(current.id)
+                        ? "MARKED FOR REVIEW · UNATTEMPTED (0 MARKS)"
+                        : "UNATTEMPTED (0 MARKS)"}
+                </span>
               </div>
               <h2 className="question-prompt">{current.prompt}</h2>
               {current.media.length > 0 && (
@@ -747,7 +780,17 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                 ))}
               </div>
               <div className="question-footer">
-                <span className="kbd-hint">Keys: A–D answer (click again to clear) · ← / → move</span>
+                <div className="question-footer-tools">
+                  <span className="kbd-hint">Keys: A–D answer (click again to clear) · M mark · ← / → move</span>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${marked.includes(current.id) ? "btn-warning" : "btn-secondary"}`}
+                    onClick={() => toggleMarkForReview(current.id)}
+                    aria-pressed={marked.includes(current.id)}
+                  >
+                    ⚑ {marked.includes(current.id) ? "Marked for Review" : "Mark for Review"}
+                  </button>
+                </div>
                 <div className="question-footer-nav">
                   {answers[current.id] && (
                     <button className="btn btn-ghost btn-sm" onClick={() => selectOption(current.id, null)}>
@@ -775,37 +818,62 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
               </div>
             </article>
 
-            <aside className="palette-card">
+            <aside className={`palette-card is-collapsible-mobile ${paletteOpen ? "is-mobile-open" : ""}`}>
               <div className="palette-head">
-                <b>Question map</b>
-                <button className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
-                  Submit
-                </button>
+                <b>Question map ({Object.keys(answers).length}/{totalQuestions})</b>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm palette-mobile-toggle"
+                    onClick={() => setPaletteOpen((value) => !value)}
+                    aria-expanded={paletteOpen}
+                  >
+                    {paletteOpen ? "Hide grid ▴" : "Show grid ▾"}
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
+                    Submit
+                  </button>
+                </div>
               </div>
               <div className="palette-legend">
                 <span>
                   <i className="dot-ans" /> Answered
                 </span>
                 <span>
+                  <i className="dot-rev" /> Review (0 marks if blank)
+                </span>
+                <span>
                   <i /> Unattempted (0)
                 </span>
               </div>
               <div className="palette-grid">
-                {pack.questions.map((question, index) => (
-                  <button
-                    key={question.id}
-                    className={`palette-btn ${questionIndex === index ? "is-current" : ""} ${answers[question.id] ? "is-answered" : ""}`}
-                    onClick={() => setQuestionIndex(index)}
-                    aria-label={`Go to question ${index + 1}`}
-                  >
-                    {index + 1}
-                  </button>
-                ))}
+                {pack.questions.map((question, index) => {
+                  const isAnswered = Boolean(answers[question.id]);
+                  const isMarked = marked.includes(question.id);
+                  return (
+                    <button
+                      key={question.id}
+                      type="button"
+                      className={`palette-btn ${questionIndex === index ? "is-current" : ""} ${isAnswered ? "is-answered" : ""} ${isMarked ? "is-marked" : ""} ${isAnswered && isMarked ? "is-answered-marked" : ""}`}
+                      onClick={() => {
+                        setQuestionIndex(index);
+                        setPaletteOpen(false);
+                      }}
+                      aria-label={`Go to question ${index + 1}${isMarked ? " (marked for review)" : ""}`}
+                    >
+                      {index + 1}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="palette-stats">
+              <div className="palette-stats is-four">
                 <div>
                   <small>Answered</small>
                   <b>{Object.keys(answers).length}</b>
+                </div>
+                <div>
+                  <small>Review</small>
+                  <b>{marked.length}</b>
                 </div>
                 <div>
                   <small>Unattempted</small>
@@ -944,7 +1012,7 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                           type="button"
                           className="btn btn-secondary btn-sm"
                           disabled={working}
-                          onClick={() => void startTest(test.slug, test.activeAttempt!.secondsLeft, true)}
+                          onClick={() => void startTest(test.slug, true)}
                         >
                           Resume ({Math.ceil(test.activeAttempt.secondsLeft / 60)}m left)
                         </button>
@@ -986,20 +1054,11 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
         open={confirmSubmit && Boolean(pack)}
         answered={Object.keys(answers).length}
         total={totalQuestions}
+        markedCount={marked.length}
+        markedUnansweredCount={markedUnansweredCount}
         working={working}
         onClose={() => setConfirmSubmit(false)}
         onConfirm={() => void submitTest()}
-      />
-
-      <TimerSetupDialog
-        open={timerSlug !== null}
-        defaultSeconds={defaultSeconds}
-        onClose={() => setTimerSlug(null)}
-        onStart={(seconds) => {
-          const slug = timerSlug;
-          setTimerSlug(null);
-          if (slug !== null) void startTest(slug, seconds, false);
-        }}
       />
     </StudyShell>
   );

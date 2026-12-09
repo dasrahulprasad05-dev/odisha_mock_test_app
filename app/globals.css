@@ -1255,8 +1255,10 @@ a {
 
 .question-card-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding-bottom: 14px;
   margin-bottom: 18px;
   border-bottom: 1px solid var(--border);
@@ -1264,6 +1266,10 @@ a {
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
+}
+
+.status-review-tag {
+  color: var(--warning);
 }
 
 .question-split.with-figure {
@@ -1280,6 +1286,26 @@ a {
   font-weight: 600;
   color: var(--ink);
   white-space: pre-wrap;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.question-media {
+  margin: 12px 0 18px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.question-media img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
 }
 
 .english-focus-word {
@@ -1399,8 +1425,16 @@ a {
   border-top: 1px solid var(--border);
 }
 
+.question-footer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .question-footer-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1431,6 +1465,10 @@ a {
 
 .palette-head b {
   font-size: 15px;
+}
+
+.palette-mobile-toggle {
+  display: none;
 }
 
 .palette-legend {
@@ -1494,6 +1532,13 @@ a {
   color: var(--warning);
 }
 
+.palette-btn.is-answered-marked {
+  background: var(--accent-soft);
+  border-color: var(--warning);
+  box-shadow: inset 0 -3px 0 var(--warning);
+  color: var(--accent);
+}
+
 .palette-btn.is-current {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -1507,6 +1552,10 @@ a {
   padding-top: 10px;
   border-top: 1px solid var(--border);
   text-align: center;
+}
+
+.palette-stats.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .palette-stats small {
@@ -1590,6 +1639,33 @@ a {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+.filter-pills.is-scrollable {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.filter-pills.is-scrollable button {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.score-breakdown-table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 13px;
 }
 
 .filter-pills button {
@@ -2291,9 +2367,16 @@ dialog.app-dialog::backdrop {
     position: static;
     order: -1;
   }
+  .palette-card.is-collapsible-mobile .palette-mobile-toggle {
+    display: inline-flex;
+  }
+  .palette-card.is-collapsible-mobile:not(.is-mobile-open) .palette-legend,
+  .palette-card.is-collapsible-mobile:not(.is-mobile-open) .palette-grid {
+    display: none;
+  }
   .palette-grid {
     grid-template-columns: repeat(10, minmax(0, 1fr));
-    max-height: 150px;
+    max-height: 170px;
   }
   .question-split.with-figure {
     grid-template-columns: 1fr;
@@ -2512,6 +2595,9 @@ body,
     padding: 0 12px;
     gap: 8px;
   }
+  .app-content {
+    padding: 16px 12px max(36px, calc(24px + env(safe-area-inset-bottom, 0px)));
+  }
   .app-topbar-tools {
     gap: 6px;
   }
@@ -2521,15 +2607,46 @@ body,
   .theme-toggle {
     padding: 4px !important;
   }
+  .test-header {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .test-header h1 {
+    font-size: 19px;
+  }
+  .timer-box {
+    min-width: 96px;
+    padding: 8px 10px;
+  }
+  .timer-box b {
+    font-size: 17px;
+  }
   .question-card {
-    padding: 16px;
+    padding: 15px;
   }
   .question-prompt {
-    font-size: 16px;
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .choice-btn {
+    min-height: 50px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .choice-text {
+    font-size: 14px;
   }
   .question-footer {
     flex-direction: column;
     align-items: stretch;
+  }
+  .question-footer-tools {
+    width: 100%;
+  }
+  .question-footer-tools .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
   }
   .question-footer-nav {
     width: 100%;
@@ -2538,6 +2655,16 @@ body,
     flex: 1;
     min-height: 44px;
   }
+  .palette-card {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .palette-btn {
+    min-height: 38px;
+  }
+  .filter-pills.is-scrollable button {
+    min-height: 40px;
+  }
   .result-hero {
     padding: 22px 18px;
     justify-content: center;
@@ -2545,6 +2672,10 @@ body,
   }
   .review-card {
     padding: 15px;
+  }
+  .review-card h3 {
+    font-size: 15px;
+    overflow-wrap: break-word;
   }
   .review-opt {
     flex-wrap: wrap;
@@ -2561,6 +2692,14 @@ body,
   }
 }
 
+@media (pointer: coarse) {
+  .btn,
+  .choice-btn,
+  .palette-btn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 440px) {
   .breadcrumb-root,
   .breadcrumb-sep {
@@ -2570,7 +2709,10 @@ body,
     width: 100%;
   }
   .palette-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .palette-stats.is-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .account-card {
     padding: 24px 18px;

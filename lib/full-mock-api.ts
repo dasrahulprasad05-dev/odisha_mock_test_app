@@ -135,15 +135,6 @@ export async function handleFullPaperQuestions(request: NextRequest, paper: Full
     return NextResponse.json({ error: `Choose a valid ${paper} mock test.` }, { status: 400 });
   }
 
-  const rawDuration = request.nextUrl.searchParams.get("durationSeconds");
-  const parsedDuration = rawDuration ? Number(rawDuration) : undefined;
-  if (
-    rawDuration !== null &&
-    (!Number.isInteger(parsedDuration) || parsedDuration! < 1 || parsedDuration! > 86_400)
-  ) {
-    return NextResponse.json({ error: "Choose a valid test duration (1 to 86,400 seconds)." }, { status: 400 });
-  }
-
   const resume = request.nextUrl.searchParams.get("resume") === "1";
   const isAdmin = auth.actor.role === "ADMIN";
   const loaded = await loadFullPaperQuestions(paper, slug, isAdmin);
@@ -154,11 +145,13 @@ export async function handleFullPaperQuestions(request: NextRequest, paper: Full
     );
   }
 
+  // Paper 1 and Paper 2 always enforce fixed 120-minute exam duration (no custom timer override).
+  const fixedDurationSeconds = loaded.test.durationMins * 60;
   const attempt = await startOrResumeAttempt({
     studentId: auth.actor.id,
     testId: loaded.test.id,
-    defaultDurationSeconds: loaded.test.durationMins * 60,
-    requestedDurationSeconds: parsedDuration,
+    defaultDurationSeconds: fixedDurationSeconds,
+    requestedDurationSeconds: fixedDurationSeconds,
     resume,
   });
 

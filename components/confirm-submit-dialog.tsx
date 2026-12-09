@@ -60,6 +60,7 @@ export default function ConfirmSubmitDialog({
   answered,
   total,
   markedCount,
+  markedUnansweredCount,
   working,
   onClose,
   onConfirm,
@@ -68,6 +69,7 @@ export default function ConfirmSubmitDialog({
   answered: number;
   total: number;
   markedCount?: number;
+  markedUnansweredCount?: number;
   working: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -93,8 +95,15 @@ export default function ConfirmSubmitDialog({
         You have answered <b>{answered}</b> of {total} questions
         {typeof markedCount === "number" && markedCount > 0 ? ` and marked ${markedCount} for review` : ""}.
       </p>
+      {typeof markedUnansweredCount === "number" && markedUnansweredCount > 0 && (
+        <div className="app-notice is-alert" style={{ marginTop: 12, marginBottom: 0 }}>
+          <span>
+            {markedUnansweredCount} Marked for Review question{markedUnansweredCount > 1 ? "s have" : " has"} no option selected and will be counted as unattempted (0 marks).
+          </span>
+        </div>
+      )}
       {unanswered > 0 && (
-        <div className="app-notice is-alert" style={{ marginTop: 14, marginBottom: 0 }}>
+        <div className="app-notice is-alert" style={{ marginTop: 12, marginBottom: 0 }}>
           <span>{unanswered} questions remain unanswered. You can submit now or keep practicing.</span>
         </div>
       )}
