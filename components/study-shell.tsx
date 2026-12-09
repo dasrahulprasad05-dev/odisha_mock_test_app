@@ -25,10 +25,6 @@ export default function StudyShell({
   user,
   loaded = true,
   onSignOut,
-  noteTitle,
-  noteBody,
-  noteHref,
-  noteLabel,
   extraNav,
   children,
 }: {
@@ -142,17 +138,6 @@ export default function StudyShell({
           )}
           {extraNav}
         </nav>
-
-        {noteTitle && noteBody && noteHref && noteLabel && (
-          <div className="app-sidebar-note">
-            <span>✳</span>
-            <b>{noteTitle}</b>
-            <p>{noteBody}</p>
-            <a className="btn btn-primary btn-sm" href={noteHref} onClick={() => setDrawerOpen(false)}>
-              {noteLabel}
-            </a>
-          </div>
-        )}
 
         <div className="app-profile">
           <span className="app-avatar">{initial}</span>
