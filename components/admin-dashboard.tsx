@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
 
@@ -29,6 +29,9 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [tests, setTests] = useState<AdminTest[]>([]);
+  const [subjectFilter, setSubjectFilter] = useState<"ALL" | "Reasoning" | "English" | "Math" | "Odia">("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
+  const [testSearch, setTestSearch] = useState("");
   const [tab, setTab] = useState<"students" | "tests">("students");
   const [days, setDays] = useState<Record<string, number>>({});
   const [notice, setNotice] = useState("");
@@ -153,6 +156,44 @@ export default function AdminDashboard() {
 
   const draftCount = tests.filter((t) => t.status === "DRAFT").length;
   const publishedCount = tests.filter((t) => t.status === "PUBLISHED").length;
+
+  const subjectCounts = useMemo(() => {
+    const counts = { ALL: tests.length, Reasoning: 0, English: 0, Math: 0, Odia: 0 };
+    for (const test of tests) {
+      if (test.subject in counts) {
+        counts[test.subject as keyof typeof counts] += 1;
+      }
+    }
+    return counts;
+  }, [tests]);
+
+  const subjectScopedTests = useMemo(
+    () => (subjectFilter === "ALL" ? tests : tests.filter((test) => test.subject === subjectFilter)),
+    [tests, subjectFilter],
+  );
+
+  const statusCounts = useMemo(() => {
+    const counts = { ALL: subjectScopedTests.length, PUBLISHED: 0, DRAFT: 0, ARCHIVED: 0 };
+    for (const test of subjectScopedTests) {
+      counts[test.status] += 1;
+    }
+    return counts;
+  }, [subjectScopedTests]);
+
+  const filteredTests = useMemo(() => {
+    const q = testSearch.trim().toLowerCase();
+    return subjectScopedTests.filter((test) => {
+      if (statusFilter !== "ALL" && test.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        test.title.toLowerCase().includes(q) ||
+        test.slug.toLowerCase().includes(q) ||
+        test.subject.toLowerCase().includes(q) ||
+        (test.chapter ?? "").toLowerCase().includes(q) ||
+        test.category.toLowerCase().includes(q)
+      );
+    });
+  }, [subjectScopedTests, statusFilter, testSearch]);
 
   return (
     <StudyShell
@@ -330,27 +371,72 @@ export default function AdminDashboard() {
         <section className="panel-card">
           <div className="admin-list-head">
             <div>
-              <h2>Imported tests ({tests.length})</h2>
-              <span>Publish reviewed tests to make them available to students</span>
+              <h2>
+                {subjectFilter === "ALL" ? "Imported tests" : `${subjectFilter} tests`} ({filteredTests.length}
+                {filteredTests.length !== tests.length ? ` of ${tests.length}` : ""})
+              </h2>
+              <span>Filter by subject or status, then publish reviewed tests to students</span>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              <button className="btn btn-primary btn-sm" disabled={Boolean(workingId)} onClick={() => void bulkPublishSubject("ALL", "PUBLISHED")}>
-                Publish all
+            <div className="admin-actions">
+              <label className="search-input-wrap" style={{ width: 220 }}>
+                <span>⌕</span>
+                <input
+                  value={testSearch}
+                  onChange={(event) => setTestSearch(event.target.value)}
+                  placeholder="Title, chapter, or slug…"
+                  aria-label="Search tests"
+                />
+              </label>
+              <button className="btn btn-primary btn-sm" disabled={Boolean(workingId)} onClick={() => void bulkPublishSubject(subjectFilter, "PUBLISHED")}>
+                Publish {subjectFilter === "ALL" ? "all" : subjectFilter}
               </button>
-              {(["Reasoning", "English", "Math", "Odia"] as const).map((subject) => (
+              {subjectFilter !== "ALL" && (
+                <button className="btn btn-warning btn-sm" disabled={Boolean(workingId)} onClick={() => void bulkPublishSubject(subjectFilter, "DRAFT")}>
+                  Draft {subjectFilter}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="admin-filter-bar">
+            <div className="filter-pills" role="tablist" aria-label="Filter tests by subject">
+              {(["ALL", "Reasoning", "English", "Math", "Odia"] as const).map((subject) => (
                 <button
                   key={subject}
-                  className="btn btn-secondary btn-sm"
-                  disabled={Boolean(workingId)}
-                  onClick={() => void bulkPublishSubject(subject, "PUBLISHED")}
+                  type="button"
+                  role="tab"
+                  aria-selected={subjectFilter === subject}
+                  className={subjectFilter === subject ? "active" : ""}
+                  onClick={() => setSubjectFilter(subject)}
                 >
-                  Publish {subject}
+                  {subject === "ALL" ? "All subjects" : subject} ({subjectCounts[subject]})
+                </button>
+              ))}
+            </div>
+            <div className="filter-pills is-compact" role="tablist" aria-label="Filter tests by status">
+              {(
+                [
+                  ["ALL", "All status"],
+                  ["PUBLISHED", "Published"],
+                  ["DRAFT", "Draft"],
+                  ["ARCHIVED", "Archived"],
+                ] as const
+              ).map(([statusKey, label]) => (
+                <button
+                  key={statusKey}
+                  type="button"
+                  role="tab"
+                  aria-selected={statusFilter === statusKey}
+                  className={statusFilter === statusKey ? "active" : ""}
+                  onClick={() => setStatusFilter(statusKey)}
+                >
+                  {label} ({statusCounts[statusKey]})
                 </button>
               ))}
             </div>
           </div>
 
-          {tests.map((test) => (
+          {filteredTests.map((test) => (
             <article className="admin-row" key={test.id}>
               <div className="admin-person">
                 <span className="app-avatar">{test.subject.slice(0, 1)}</span>
@@ -386,7 +472,26 @@ export default function AdminDashboard() {
               </div>
             </article>
           ))}
-          {!tests.length && <div className="empty-box">No tests seeded in PostgreSQL yet.</div>}
+          {!tests.length ? (
+            <div className="empty-box">No tests seeded in PostgreSQL yet.</div>
+          ) : (
+            !filteredTests.length && (
+              <div className="empty-box">
+                <p style={{ margin: "0 0 10px" }}>No tests match the selected filters.</p>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setSubjectFilter("ALL");
+                    setStatusFilter("ALL");
+                    setTestSearch("");
+                  }}
+                >
+                  Reset filters
+                </button>
+              </div>
+            )
+          )}
         </section>
       )}
     </StudyShell>

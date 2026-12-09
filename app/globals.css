@@ -2164,6 +2164,43 @@ dialog.app-dialog::backdrop {
   color: var(--ink-muted);
 }
 
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.admin-filter-bar .filter-pills {
+  margin-bottom: 0;
+  gap: 6px;
+}
+
+.admin-filter-bar .filter-pills button {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+}
+
+.admin-filter-bar .filter-pills button:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.admin-filter-bar .filter-pills button.active:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.admin-filter-bar .filter-pills.is-compact button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
 .admin-row {
   display: grid;
   grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 0.9fr) auto;
