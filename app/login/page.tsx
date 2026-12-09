@@ -16,7 +16,7 @@ export default function LoginPage() {
       <section className="account-card">
         <div className="kicker">WELCOME BACK</div>
         <h1>Sign in to Odisha Prep</h1>
-        <p>Student accounts use email and password. Administrators also enter an authenticator code.</p>
+        <p>Sign in with your email and password. Administrators can click Admin login below.</p>
         <AuthForm mode="login" />
         <div className="account-switch">
           New to Odisha Prep? <Link href="/register">Create a student account</Link>

@@ -7,6 +7,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,7 +77,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           </small>
         )}
       </label>
-      {mode === "login" && (
+      {mode === "login" && adminMode && (
         <label>
           <span>
             Administrator verification code <span style={{ color: "var(--ink-soft)", fontWeight: 400 }}>(admins only)</span>
@@ -88,6 +89,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             pattern="[0-9]{6}"
             maxLength={6}
             placeholder="6-digit authenticator code"
+            required
           />
         </label>
       )}
@@ -97,8 +99,22 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
       )}
       <button className="btn btn-primary" disabled={working} style={{ width: "100%", minHeight: 44 }}>
-        {working ? "Please wait…" : mode === "login" ? "Sign in ↗" : "Create student account ↗"}
+        {working ? "Please wait…" : mode === "login" ? (adminMode ? "Admin sign in ↗" : "Sign in ↗") : "Create student account ↗"}
       </button>
+      {mode === "login" && (
+        <button
+          type="button"
+          className="btn btn-secondary"
+          aria-expanded={adminMode}
+          onClick={() => {
+            setAdminMode((value) => !value);
+            setNotice("");
+          }}
+          style={{ width: "100%", minHeight: 40 }}
+        >
+          {adminMode ? "Back to student login" : "Admin login"}
+        </button>
+      )}
     </form>
   );
 }
