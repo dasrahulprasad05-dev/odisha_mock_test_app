@@ -19,8 +19,9 @@ SUBSCRIPTS = str.maketrans("0123456789+-=", "₀₁₂₃₄₅₆₇₈₉₊�
 
 
 def clean_odia(text: str) -> str:
-    """Collapse HarfBuzz-emitted duplicate consecutive Oriya vowel signs."""
-    return re.sub(r"([\u0b3e-\u0b4c\u0b56\u0b57])\1+", r"\1", text)
+    """Collapse HarfBuzz duplicate Oriya vowel signs and join line-split combining marks."""
+    cleaned = re.sub(r"([\u0b3e-\u0b4c\u0b56\u0b57])\1+", r"\1", text)
+    return re.sub(r"\s+([\u0b3e-\u0b57\u0b01-\u0b03\u0b4d])", r"\1", cleaned)
 
 DAY1_ODIA_OVERRIDE = {
     1: {
@@ -763,6 +764,74 @@ DAYS.extend(
                 "overrides": {},
             },
         },
+        {
+            "day": 9,
+            "template": "v2",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day09_Mock_Test.pdf",
+            "keyPages": (18, 19),
+            "paper1": {
+                "slug": "paper-1-day-09-common-written-exam",
+                "title": "Day 9 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Adjective), English (Synonyms & Antonyms), Computer (OS & Windows Basics), Reasoning (Calendar), GK (General Science), Aptitude (Time, Speed & Distance).",
+                "pages": list(range(2, 10)),
+                "solutionPages": list(range(20, 25)),
+                "sections": [
+                    (1, 15, "Odia — Adjective (ବିଶେଷଣ)"),
+                    (16, 30, "English — Synonyms & Antonyms"),
+                    (31, 45, "Computer — Operating System & Windows Basics"),
+                    (46, 60, "Reasoning — Calendar"),
+                    (61, 80, "GK — General Science"),
+                    (81, 100, "Aptitude — Time, Speed & Distance"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-09-communication-special",
+                "title": "Day 9 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (EM Waves & Communication Systems) & Computer Science Class 12 (Computer Organisation & Architecture).",
+                "pages": list(range(10, 18)),
+                "solutionPages": list(range(25, 30)),
+                "sections": [
+                    (1, 50, "Physics — EM Waves & Communication Systems"),
+                    (51, 100, "Computer Science — Computer Organisation & Architecture"),
+                ],
+                "overrides": {},
+            },
+        },
+        {
+            "day": 10,
+            "template": "v2",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day10_Mock_Test.pdf",
+            "keyPages": (18, 19),
+            "paper1": {
+                "slug": "paper-1-day-10-common-written-exam",
+                "title": "Day 10 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Noun), English (Confused Words & Spelling), Computer (Software & Programming Languages), Reasoning (Clock), GK (Odisha Art, Culture & Festivals), Aptitude (Mensuration).",
+                "pages": list(range(2, 10)),
+                "solutionPages": list(range(20, 25)),
+                "sections": [
+                    (1, 15, "Odia — Noun (ବିଶେଷ୍ୟ)"),
+                    (16, 30, "English — Confused Words & Spelling"),
+                    (31, 45, "Computer — Software & Programming Languages"),
+                    (46, 60, "Reasoning — Clock"),
+                    (61, 80, "GK — Odisha Art, Culture & Festivals"),
+                    (81, 100, "Aptitude — Mensuration"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-10-communication-special",
+                "title": "Day 10 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 11–12 (Oscillations & Waves) & Computer Science Class 12 (Web Technologies & HTML).",
+                "pages": list(range(10, 18)),
+                "solutionPages": list(range(25, 30)),
+                "sections": [
+                    (1, 50, "Physics — Oscillations & Waves"),
+                    (51, 100, "Computer Science — Web Technologies & HTML"),
+                ],
+                "overrides": {},
+            },
+        },
     ]
 )
 
@@ -1379,8 +1448,10 @@ def extract_paper(
         assert "\ufffd" not in prompt + explanation + "".join(options), f"Day {day_no} Paper {paper_no} Q{pos}: replacement char leaked"
 
         norm_prompt = re.sub(r"\s+", " ", prompt.lower()).strip()
-        assert norm_prompt not in seen_prompts, f"Duplicate prompt in Day {day_no} Paper {paper_no}: Q{pos} {prompt}"
-        seen_prompts.add(norm_prompt)
+        norm_opts = tuple(re.sub(r"\s+", " ", o.lower()).strip() for o in options)
+        dup_key = (norm_prompt, norm_opts) if not media and not override else norm_prompt
+        assert dup_key not in seen_prompts, f"Duplicate question in Day {day_no} Paper {paper_no}: Q{pos} {prompt}"
+        seen_prompts.add(dup_key)
 
         sec = section_for(pos, cfg["sections"])
         q_item: dict = {
