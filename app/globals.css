@@ -3124,6 +3124,7 @@ body,
 }
 
 .passage-card {
+  container-type: inline-size;
   padding: 18px 22px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
@@ -3132,6 +3133,34 @@ body,
   box-shadow: var(--shadow-sm);
   display: grid;
   gap: 12px;
+}
+
+.passage-directions {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  overflow-wrap: break-word;
+}
+
+.passage-figure {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-block-size: 380px;
+  object-fit: contain;
+  margin-inline: auto;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
+@container (max-width: 520px) {
+  .passage-figure {
+    padding: 6px;
+    max-block-size: 300px;
+  }
 }
 
 .passage-head {
@@ -3231,6 +3260,10 @@ body,
   line-height: 1.7;
   color: var(--ink-soft);
   white-space: pre-wrap;
+}
+
+.review-passage-card .passage-figure {
+  margin-top: 12px;
 }
 
 .review-passage-pill {

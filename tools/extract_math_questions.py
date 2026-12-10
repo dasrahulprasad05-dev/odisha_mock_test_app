@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -15,8 +16,9 @@ sys.path.insert(0, str(ROOT / ".deps"))
 
 try:
     import pdfplumber
+    import pymupdf
 except ImportError as exc:
-    raise SystemExit("Install PDF tooling with: python -m pip install --target .deps pdfplumber") from exc
+    raise SystemExit("Install PDF tooling with: python -m pip install --target .deps pdfplumber pymupdf") from exc
 
 QUESTION_MARKER = re.compile(r"(?m)^\s*(\d{1,3})\s*$")
 OPTION = re.compile(r"\(([A-D])\)\s*")
@@ -30,9 +32,17 @@ QUESTION_FILES = [
     {"chapterNo": 7, "chapter": "Profit and Loss", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch07_Profit_and_Loss_300_MCQs.pdf", "format": "q_dot"},
     {"chapterNo": 8, "chapter": "Simple Interest", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch08_Simple_Interest_300_MCQs.pdf", "format": "q_dot"},
     {"chapterNo": 9, "chapter": "Mensuration", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch09_Mensuration_300_MCQs.pdf", "format": "q_dot"},
+    {"chapterNo": 10, "chapter": "Time and Work", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch10_Time_and_Work_300_MCQs.pdf", "format": "q_dot"},
+    {"chapterNo": 11, "chapter": "Time, Speed and Distance", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch11_Time_Speed_and_Distance_300_MCQs.pdf", "format": "q_dot"},
+    {"chapterNo": 12, "chapter": "Data Interpretation", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch12_Data_Interpretation_300_MCQs.pdf", "format": "di_sets"},
+    {"chapterNo": 13, "chapter": "Analogy & Classification", "pdf": ROOT / "private-data" / "pdfs" / "math" / "Ch13_Analogy_and_Classification_300_MCQs.pdf", "format": "q_dot"},
 ]
 HEADER = re.compile(r"(?m)^\s*Odisha Police Constable 2026\s*\|\s*Maths\s*\|[^\n]*\n?", re.IGNORECASE)
-HEADER_QDOT = re.compile(r"(?m)^\s*Maths\s*\|\s*Chapter\s+\d+:[^\n]*\n?", re.IGNORECASE)
+HEADER_QDOT = re.compile(
+    r"(?:Maths|Reasoning)\s*\|\s*Chapter\s+\d+:[^\n]*?(?:\bPage\s+\d+\b|\n|$)\n?",
+    re.IGNORECASE,
+)
+PAGE_NO_QDOT = re.compile(r"(?m)^\s*Page\s+\d+\s*$", re.IGNORECASE)
 PAGE_NO = re.compile(r"(?m)^\s*-\s*\d+\s*-\s*$")
 SECTION = re.compile(r"(?m)^\s*SECTION\s+\d+\s*:\s*[^\n]*\n(?:[^\n]*\n)?", re.IGNORECASE)
 SECTION_QDOT = re.compile(
@@ -159,6 +169,7 @@ def normalize_answer(value: str) -> str:
 
 def clean_qdot_text(value: str) -> str:
     value = HEADER_QDOT.sub("", value)
+    value = PAGE_NO_QDOT.sub("", value)
     value = SECTION_QDOT.sub("", value)
     value = value.replace("\u00a0", " ").replace("\ufffd", "")
     return re.sub(r"[ \t]+", " ", value).strip()
@@ -259,19 +270,116 @@ def extract_solutions_qdot(pdf: Any) -> dict[int, dict[str, str]]:
     return result
 
 
+def extract_di_questions_and_crops(chapter: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    source = chapter["pdf"]
+    out_dir = ROOT / "private-data" / "question-images" / "math" / f"chapter-{chapter['chapterNo']:02d}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result: dict[int, dict[str, Any]] = {}
+    doc = pymupdf.open(source)
+    try:
+        with pdfplumber.open(source) as pdf:
+            for s in range(1, 61):
+                page_index = s + 1
+                mupdf_page = doc[page_index]
+                blocks = mupdf_page.get_text("blocks")
+                set_header = f"DI Set {s}"
+                directions = ""
+                chart_title = f"Set {s} chart"
+                dir_y1: float | None = None
+                q_start_num = (s - 1) * 5 + 1
+                q_y0: float | None = None
+                for block in blocks:
+                    txt = re.sub(r"\s+", " ", block[4]).strip()
+                    if re.match(rf"^SET\s+{s}\b", txt):
+                        parts = [p.strip() for p in txt.split("•") if p.strip()]
+                        set_type = parts[-1] if len(parts) >= 3 else "Data"
+                        set_header = f"Set {s} · {set_type} (Q{q_start_num}–Q{q_start_num + 4})"
+                    elif txt.startswith("Directions (") and dir_y1 is None:
+                        directions = txt
+                        dir_y1 = float(block[3])
+                    elif dir_y1 is not None and q_y0 is None and block[1] >= dir_y1 and not txt.startswith(f"Q{q_start_num}.") and chart_title == f"Set {s} chart":
+                        chart_title = txt
+                    elif txt.startswith(f"Q{q_start_num}.") and q_y0 is None:
+                        q_y0 = float(block[1])
+
+                if dir_y1 is None or q_y0 is None or q_y0 <= dir_y1:
+                    raise ValueError(f"DI Set {s}: failed to locate chart bounding box (dir_y1={dir_y1}, q_y0={q_y0}).")
+
+                crop_rect = pymupdf.Rect(28, dir_y1 + 2, mupdf_page.rect.width - 28, q_y0 - 12)
+                pix = mupdf_page.get_pixmap(matrix=pymupdf.Matrix(2.5, 2.5), clip=crop_rect, alpha=False)
+                rel_key = f"question-images/math/chapter-{chapter['chapterNo']:02d}/set-{s:02d}.png"
+                pix.save(str(ROOT / "private-data" / rel_key))
+
+                raw_text = pdf.pages[page_index].extract_text(x_tolerance=2, y_tolerance=3) or ""
+                cleaned = clean_qdot_text(raw_text)
+                q_match = re.search(rf"(?m)^\s*Q{q_start_num}\.\s*", cleaned)
+                if not q_match:
+                    raise ValueError(f"DI Set {s}: missing Q{q_start_num} marker.")
+                q_body = cleaned[q_match.start():]
+                section_value = f"PASSAGE::{set_header}\n{directions}"
+                media_item = {
+                    "storageKey": rel_key,
+                    "mimeType": "image/png",
+                    "altText": f"Data Interpretation {set_header}: {chart_title}",
+                    "position": 0,
+                }
+                for match in re.finditer(r"(?ms)^\s*Q(\d{1,3})\.\s*(.*?)(?=^\s*Q\d{1,3}\.\s*|\Z)", q_body):
+                    number = int(match.group(1))
+                    body = match.group(2).strip()
+                    a_match = re.search(r"(?m)^\s*\(A\)", body)
+                    if not a_match:
+                        raise ValueError(f"DI Question {number}: missing option (A).")
+                    prompt = re.sub(r"\s+", " ", body[:a_match.start()]).strip()
+                    option_block = body[a_match.start():]
+                    choices = list(OPTION.finditer(option_block))
+                    if len(choices) < 4 or [item.group(1) for item in choices[:4]] != list("ABCD"):
+                        raise ValueError(f"DI Question {number}: missing options A-D.")
+                    option_map = {
+                        choice.group(1): re.sub(
+                            r"\s+",
+                            " ",
+                            option_block[choice.end():(choices[idx + 1].start() if idx < 3 else len(option_block))],
+                        ).strip()
+                        for idx, choice in enumerate(choices[:4])
+                    }
+                    if not prompt or any(not option_map.get(label) for label in "ABCD"):
+                        raise ValueError(f"DI Question {number}: empty prompt or option.")
+                    result[number] = {
+                        "section": section_value,
+                        "prompt": prompt,
+                        "options": option_map,
+                        "sourcePage": page_index + 1,
+                        "media": [media_item],
+                    }
+    finally:
+        doc.close()
+
+    if set(result) != set(range(1, 301)):
+        missing = sorted(set(range(1, 301)) - set(result))
+        raise ValueError(f"DI extraction found {len(result)} items; missing: {missing[:20]}.")
+    return result
+
+
 def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
     source = chapter["pdf"]
     if not source.is_file():
         raise FileNotFoundError(f"PDF not found: {source}")
-    with pdfplumber.open(source) as pdf:
-        if chapter.get("format") == "q_dot":
-            questions = extract_questions_qdot(pdf)
+    fmt = chapter.get("format")
+    if fmt == "di_sets":
+        questions = extract_di_questions_and_crops(chapter)
+        with pdfplumber.open(source) as pdf:
             answer_key = extract_answer_key_qdot(pdf)
             solutions = extract_solutions_qdot(pdf)
-        else:
-            questions = extract_questions(pdf)
-            answer_key = extract_answer_key(pdf)
-            solutions = extract_solutions(pdf)
+    else:
+        with pdfplumber.open(source) as pdf:
+            if fmt == "q_dot":
+                questions = extract_questions_qdot(pdf)
+                answer_key = extract_answer_key_qdot(pdf)
+                solutions = extract_solutions_qdot(pdf)
+            else:
+                questions = extract_questions(pdf)
+                answer_key = extract_answer_key(pdf)
+                solutions = extract_solutions(pdf)
 
     staged: list[dict[str, Any]] = []
     seen: dict[tuple[str, tuple[str, ...]], int] = {}
@@ -283,7 +391,11 @@ def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
         answer_text = question["options"][answer_key[position]]
         if normalize_answer(answer_text) != normalize_answer(solution["answerText"]):
             raise ValueError(f"Question {position}: correct choice {answer_text!r} differs from solution answer {solution['answerText']!r}.")
-        signature = (normalize_answer(question["prompt"]), tuple(sorted(normalize_answer(value) for value in question["options"].values())))
+        signature = (
+            question.get("section") or "",
+            normalize_answer(question["prompt"]),
+            tuple(sorted(normalize_answer(value) for value in question["options"].values())),
+        )
         if signature in seen:
             raise ValueError(f"Duplicate MCQ at questions {seen[signature]} and {position} in {chapter['chapter']}.")
         seen[signature] = position
@@ -291,6 +403,7 @@ def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
             "id": f"math-ch{chapter['chapterNo']:02d}-q{position:03d}",
             "chapterNo": chapter["chapterNo"],
             "position": position,
+            "section": question.get("section"),
             "prompt": question["prompt"],
             "answer": answer_key[position],
             "explanation": solution["explanation"],
@@ -298,35 +411,55 @@ def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
             "sourcePage": question["sourcePage"],
             "isOriginal": False,
             "options": [{"label": label, "text": question["options"][label], "isCorrect": label == answer_key[position]} for label in "ABCD"],
-            "media": [],
+            "media": question.get("media", []),
         })
     return staged
 
 
 def main() -> None:
-    all_questions: list[dict[str, Any]] = []
-    chapters: list[dict[str, Any]] = []
+    parser = argparse.ArgumentParser(description="Extract OUSSSC Math PDFs into private-data/imports/math-ousssc/questions.json")
+    parser.add_argument("--chapters", type=int, nargs="*", help="Only extract and update these chapter numbers, merging into existing questions.json")
+    args = parser.parse_args()
+
+    output = ROOT / "private-data" / "imports" / "math-ousssc"
+    output.mkdir(parents=True, exist_ok=True)
+    out_file = output / "questions.json"
+
+    existing_chapters: dict[int, dict[str, Any]] = {}
+    existing_questions_by_ch: dict[int, list[dict[str, Any]]] = {}
+    if args.chapters and out_file.is_file():
+        existing = json.loads(out_file.read_text(encoding="utf-8"))
+        for ch in existing.get("chapters", []):
+            existing_chapters[int(ch["chapterNo"])] = ch
+        for q in existing.get("questions", []):
+            existing_questions_by_ch.setdefault(int(q["chapterNo"]), []).append(q)
+
+    selected = set(args.chapters) if args.chapters else None
     for chapter in QUESTION_FILES:
+        ch_no = int(chapter["chapterNo"])
+        if selected is not None and ch_no not in selected:
+            continue
         questions = extract_chapter(chapter)
-        all_questions.extend(questions)
-        chapters.append({
-            "chapterNo": chapter["chapterNo"],
+        existing_questions_by_ch[ch_no] = questions
+        existing_chapters[ch_no] = {
+            "chapterNo": ch_no,
             "chapter": chapter["chapter"],
             "total": len(questions),
             "sourcePdf": chapter["pdf"].name,
             "sourcePageRange": [min(q["sourcePage"] for q in questions), max(q["sourcePage"] for q in questions)],
-        })
-        print(f"{chapter['chapterNo']}. {chapter['chapter']}: 300 questions; answer keys match detailed solutions; no duplicate MCQs.")
-    output = ROOT / "private-data" / "imports" / "math-ousssc"
-    output.mkdir(parents=True, exist_ok=True)
+        }
+        print(f"{ch_no}. {chapter['chapter']}: 300 questions; answer keys match detailed solutions; no duplicate MCQs.")
+
+    chapters = [existing_chapters[k] for k in sorted(existing_chapters)]
+    all_questions = [q for k in sorted(existing_questions_by_ch) for q in existing_questions_by_ch[k]]
     bank = {
         "source": "Odisha Police Constable / OUSSSC Mathematics Practice Series",
         "status": "DRAFT_REVIEW_REQUIRED",
         "chapters": chapters,
         "questions": all_questions,
     }
-    (output / "questions.json").write_text(json.dumps(bank, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Staged {len(all_questions)} questions at {output}")
+    out_file.write_text(json.dumps(bank, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Staged {len(all_questions)} questions across {len(chapters)} chapters at {output}")
 
 
 if __name__ == "__main__":

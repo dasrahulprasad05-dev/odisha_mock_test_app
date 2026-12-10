@@ -15,6 +15,7 @@ export type ChapterMeta = {
 };
 
 type Option = { label: string; text: string };
+type QuestionMedia = { url: string; altText: string };
 type Question = {
   id: string;
   chapterNo: number;
@@ -23,6 +24,7 @@ type Question = {
   prompt: string;
   focusWord: string | null;
   options: Option[];
+  media?: QuestionMedia[];
 };
 type TestPack = {
   attemptId: string;
@@ -513,10 +515,20 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                   {passage && isNewPassageGroup && (
                     <details className={`review-passage-card ${odiaClass}`} open>
                       <summary>
-                        <span className="passage-badge">PASSAGE</span>
+                        <span className="passage-badge">{question.media?.length ? "DATA SET" : "PASSAGE"}</span>
                         <strong>{passage.heading}</strong>
                       </summary>
                       <p>{passage.body}</p>
+                      {question.media?.map((asset) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={asset.url}
+                          src={asset.url}
+                          alt={asset.altText}
+                          loading="lazy"
+                          className="passage-figure"
+                        />
+                      ))}
                     </details>
                   )}
                   <article
@@ -602,11 +614,12 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                   if (pack.questions[idx]?.section !== current.section) break;
                   lastPos = pack.questions[idx].position;
                 }
+                const hasMedia = Boolean(current.media?.length);
                 return (
                   <section key={passage.key} className={`passage-card ${odiaClass}`} aria-label={passage.heading}>
                     <div className="passage-head">
                       <div className="passage-title-group">
-                        <span className="passage-badge">PASSAGE</span>
+                        <span className="passage-badge">{hasMedia ? "DATA SET" : "PASSAGE"}</span>
                         <strong>{passage.heading}</strong>
                         <span className="passage-range">
                           Q{firstPos}–Q{lastPos}
@@ -618,10 +631,25 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                         aria-expanded={passageExpanded}
                         onClick={() => setPassageExpanded((prev) => !prev)}
                       >
-                        {passageExpanded ? "Hide passage" : "Show passage"}
+                        {passageExpanded ? (hasMedia ? "Hide data" : "Hide passage") : hasMedia ? "Show data" : "Show passage"}
                       </button>
                     </div>
-                    {passageExpanded && <div className="passage-body">{passage.body}</div>}
+                    {passageExpanded && (
+                      <>
+                        {passage.body && <div className={hasMedia ? "passage-directions" : "passage-body"}>{passage.body}</div>}
+                        {current.media?.map((asset) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={asset.url}
+                            src={asset.url}
+                            alt={asset.altText}
+                            loading="eager"
+                            fetchPriority="high"
+                            className="passage-figure"
+                          />
+                        ))}
+                      </>
+                    )}
                   </section>
                 );
               })()}

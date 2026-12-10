@@ -46,6 +46,10 @@ const MATH_SLUG_CHAPTER: Record<string, number> = {
   "math-ratio-and-proportion": 6,
   "math-simple-interest": 8,
   "math-mensuration": 9,
+  "math-time-and-work": 10,
+  "math-time-speed-and-distance": 11,
+  "math-data-interpretation": 12,
+  "math-analogy-and-classification": 13,
 };
 
 const COMPUTER_SLUG_CHAPTER: Record<string, number> = {
@@ -327,6 +331,7 @@ export async function loadChapterTestQuestions(
       prompt: true,
       focusWord: true,
       options: { orderBy: { label: "asc" }, select: { label: true, text: true } },
+      media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
     },
   });
 
@@ -341,6 +346,7 @@ export async function loadChapterTestQuestions(
       prompt: q.prompt,
       focusWord: q.focusWord,
       options: q.options,
+      media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
     })),
   };
 }
