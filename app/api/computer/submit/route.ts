@@ -4,5 +4,5 @@ import { handleChapterSubmit } from "@/lib/chapter-api";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  return handleChapterSubmit(request, "Computer", [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  return handleChapterSubmit(request, "Computer", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 }

@@ -64,6 +64,11 @@ QUESTION_FILES = [
         "chapter": "Social Media Awareness",
         "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch09_Social_Media_Awareness_300MCQ.pdf",
     },
+    {
+        "chapterNo": 10,
+        "chapter": "Basic Government Digital Services",
+        "pdf": ROOT / "private-data" / "pdfs" / "computer" / "Computer_Ch10_Basic_Government_Digital_Services_300MCQ.pdf",
+    },
 ]
 
 SPLIT_X = 290.0

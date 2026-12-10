@@ -19,6 +19,7 @@ type Question = {
   id: string;
   chapterNo: number;
   position: number;
+  section?: string | null;
   prompt: string;
   focusWord: string | null;
   options: Option[];
@@ -88,15 +89,57 @@ export type ChapterSubjectConfig = {
   isOdiaText?: boolean;
 };
 
+function parsePassageSection(section?: string | null) {
+  if (!section) return null;
+  const nl = section.indexOf("\n");
+  if (nl < 0) return null;
+  const heading = section.slice(0, nl).trim();
+  const body = section.slice(nl + 1).trim();
+  if (!heading || !body) return null;
+  return { key: heading, heading, body };
+}
+
+function isWordChar(ch: string | undefined) {
+  return Boolean(ch && /[\p{L}\p{N}]/u.test(ch));
+}
+
 function promptWithFocus(prompt: string, focusWord: string | null) {
   if (!focusWord) return prompt;
-  const start = prompt.toLocaleLowerCase().lastIndexOf(focusWord.toLocaleLowerCase());
-  if (start < 0) return prompt;
-  const end = start + focusWord.length;
+  const trimmed = focusWord.trim();
+  if (!trimmed) return prompt;
+  const nl = prompt.indexOf("\n");
+  const searchFrom = nl >= 0 ? nl + 1 : 0;
+  const lowerPrompt = prompt.toLocaleLowerCase();
+  const lowerTarget = trimmed.toLocaleLowerCase();
+  const needStartBoundary = isWordChar(trimmed[0]);
+  const needEndBoundary = isWordChar(trimmed[trimmed.length - 1]);
+
+  let matchStart = -1;
+  let cursor = searchFrom;
+  while (cursor < lowerPrompt.length) {
+    const idx = lowerPrompt.indexOf(lowerTarget, cursor);
+    if (idx < 0) break;
+    const beforeOk = !needStartBoundary || !isWordChar(prompt[idx - 1]);
+    const afterOk = !needEndBoundary || !isWordChar(prompt[idx + trimmed.length]);
+    if (beforeOk && afterOk) {
+      matchStart = idx;
+      break;
+    }
+    cursor = idx + 1;
+  }
+
+  if (matchStart < 0) {
+    matchStart = lowerPrompt.indexOf(lowerTarget, searchFrom);
+    if (matchStart < 0 && searchFrom > 0) {
+      matchStart = lowerPrompt.indexOf(lowerTarget);
+    }
+  }
+  if (matchStart < 0) return prompt;
+  const end = matchStart + trimmed.length;
   return (
     <>
-      {prompt.slice(0, start)}
-      <mark className="english-focus-word">{prompt.slice(start, end)}</mark>
+      {prompt.slice(0, matchStart)}
+      <mark className="english-focus-word">{prompt.slice(matchStart, end)}</mark>
       {prompt.slice(end)}
     </>
   );
@@ -127,6 +170,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
   const [search, setSearch] = useState("");
   const [timerChapter, setTimerChapter] = useState<number | null>(null);
+  const [passageExpanded, setPassageExpanded] = useState(true);
 
   const autoSubmittedRef = useRef(false);
   const answersRef = useRef<Record<string, string>>({});
@@ -460,39 +504,57 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           </div>
 
           <div className="review-list">
-            {visibleReview.map((question) => (
-              <article
-                className={`review-card ${odiaClass} ${question.correct ? "is-correct" : question.selected ? "is-wrong" : "is-empty"}`}
-                key={question.id}
-              >
-                <div className="review-card-top">
-                  <span>QUESTION {String(question.position).padStart(3, "0")}</span>
-                  <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
-                    {question.correct ? "Correct" : question.selected ? "Incorrect" : "Unanswered"}
-                  </b>
-                </div>
-                <h3>{promptWithFocus(question.prompt, question.focusWord)}</h3>
-                <div className="review-options">
-                  {question.options.map((option) => (
-                    <div
-                      key={option.label}
-                      className={`review-opt ${option.label === question.correctAnswer ? "is-right" : ""} ${question.selected === option.label && !question.correct ? "is-picked-wrong" : ""}`}
-                    >
-                      <b>{option.label}</b>
-                      <span>{option.text}</span>
-                      {option.label === question.correctAnswer && <i>Correct</i>}
-                      {question.selected === option.label && !question.correct && <i>Yours</i>}
+            {visibleReview.map((question, idx) => {
+              const passage = parsePassageSection(question.section);
+              const prevSection = idx > 0 ? visibleReview[idx - 1]?.section : null;
+              const isNewPassageGroup = Boolean(passage && question.section !== prevSection);
+              return (
+                <div key={question.id} className="review-item-group">
+                  {passage && isNewPassageGroup && (
+                    <details className={`review-passage-card ${odiaClass}`} open>
+                      <summary>
+                        <span className="passage-badge">PASSAGE</span>
+                        <strong>{passage.heading}</strong>
+                      </summary>
+                      <p>{passage.body}</p>
+                    </details>
+                  )}
+                  <article
+                    className={`review-card ${odiaClass} ${question.correct ? "is-correct" : question.selected ? "is-wrong" : "is-empty"}`}
+                  >
+                    <div className="review-card-top">
+                      <span>QUESTION {String(question.position).padStart(3, "0")}</span>
+                      {passage && !isNewPassageGroup && (
+                        <span className="review-passage-pill">{passage.heading}</span>
+                      )}
+                      <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
+                        {question.correct ? "Correct" : question.selected ? "Incorrect" : "Unanswered"}
+                      </b>
                     </div>
-                  ))}
+                    <h3>{promptWithFocus(question.prompt, question.focusWord)}</h3>
+                    <div className="review-options">
+                      {question.options.map((option) => (
+                        <div
+                          key={option.label}
+                          className={`review-opt ${option.label === question.correctAnswer ? "is-right" : ""} ${question.selected === option.label && !question.correct ? "is-picked-wrong" : ""}`}
+                        >
+                          <b>{option.label}</b>
+                          <span>{option.text}</span>
+                          {option.label === question.correctAnswer && <i>Correct</i>}
+                          {question.selected === option.label && !question.correct && <i>Yours</i>}
+                        </div>
+                      ))}
+                    </div>
+                    {question.clue && (
+                      <div className="clue-box">
+                        <span>{config.clueHeading}</span>
+                        <p>{question.clue}</p>
+                      </div>
+                    )}
+                  </article>
                 </div>
-                {question.clue && (
-                  <div className="clue-box">
-                    <span>{config.clueHeading}</span>
-                    <p>{question.clue}</p>
-                  </div>
-                )}
-              </article>
-            ))}
+              );
+            })}
             {!visibleReview.length && <div className="panel-card empty-box">No questions in this filter.</div>}
           </div>
 
@@ -526,7 +588,44 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           </div>
 
           <div className="test-grid">
-            <article key={current.id} className={`question-card ${odiaClass}`}>
+            <div className="question-column">
+              {(() => {
+                const passage = parsePassageSection(current.section);
+                if (!passage || !pack) return null;
+                let firstPos = current.position;
+                let lastPos = current.position;
+                for (let idx = questionIndex - 1; idx >= 0; idx -= 1) {
+                  if (pack.questions[idx]?.section !== current.section) break;
+                  firstPos = pack.questions[idx].position;
+                }
+                for (let idx = questionIndex + 1; idx < pack.questions.length; idx += 1) {
+                  if (pack.questions[idx]?.section !== current.section) break;
+                  lastPos = pack.questions[idx].position;
+                }
+                return (
+                  <section key={passage.key} className={`passage-card ${odiaClass}`} aria-label={passage.heading}>
+                    <div className="passage-head">
+                      <div className="passage-title-group">
+                        <span className="passage-badge">PASSAGE</span>
+                        <strong>{passage.heading}</strong>
+                        <span className="passage-range">
+                          Q{firstPos}–Q{lastPos}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm passage-toggle"
+                        aria-expanded={passageExpanded}
+                        onClick={() => setPassageExpanded((prev) => !prev)}
+                      >
+                        {passageExpanded ? "Hide passage" : "Show passage"}
+                      </button>
+                    </div>
+                    {passageExpanded && <div className="passage-body">{passage.body}</div>}
+                  </section>
+                );
+              })()}
+              <article key={current.id} className={`question-card ${odiaClass}`}>
               <div className="question-card-meta">
                 <span>
                   QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
@@ -570,7 +669,8 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                   </button>
                 </div>
               </div>
-            </article>
+              </article>
+            </div>
 
             <aside className="palette-card">
               <div className="palette-head">

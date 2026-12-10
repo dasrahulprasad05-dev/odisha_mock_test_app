@@ -32,6 +32,9 @@ const ENGLISH_SLUG_CHAPTER: Record<string, number> = {
   "english-articles-determiners": 6,
   "english-prepositions": 7,
   "english-tenses": 8,
+  "english-sentence-correction": 12,
+  "english-rearrangement-of-sentences": 14,
+  "english-comprehension": 15,
 };
 
 const MATH_SLUG_CHAPTER: Record<string, number> = {
@@ -55,6 +58,7 @@ const COMPUTER_SLUG_CHAPTER: Record<string, number> = {
   "computer-digital-payment-systems": 7,
   "computer-cyber-safety": 8,
   "computer-social-media-awareness": 9,
+  "computer-basic-government-digital-services": 10,
 };
 
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {
@@ -319,6 +323,7 @@ export async function loadChapterTestQuestions(
     select: {
       id: true,
       position: true,
+      section: true,
       prompt: true,
       focusWord: true,
       options: { orderBy: { label: "asc" }, select: { label: true, text: true } },
@@ -332,6 +337,7 @@ export async function loadChapterTestQuestions(
       id: q.id,
       chapterNo,
       position: q.position,
+      section: q.section ?? null,
       prompt: q.prompt,
       focusWord: q.focusWord,
       options: q.options,
