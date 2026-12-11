@@ -9,7 +9,7 @@ import {
   type SubjectName,
 } from "@/lib/test-engine";
 
-export async function handleChapterCatalog(subject: Exclude<SubjectName, "Reasoning">) {
+export async function handleChapterCatalog(subject: SubjectName) {
   const actor = await getActor();
   const isAdmin = actor?.role === "ADMIN";
   const { chapters } = await getSubjectCatalog(subject, isAdmin);
@@ -24,7 +24,7 @@ export async function handleChapterCatalog(subject: Exclude<SubjectName, "Reason
 
 export async function handleChapterQuestions(
   request: NextRequest,
-  subject: Exclude<SubjectName, "Reasoning">,
+  subject: SubjectName,
   validChapters: number[],
 ) {
   const auth = await requireStudentPack();
@@ -87,7 +87,7 @@ const ChapterSubmissionSchema = z.object({
 
 export async function handleChapterSubmit(
   request: NextRequest,
-  subject: Exclude<SubjectName, "Reasoning">,
+  subject: SubjectName,
   validChapters: number[],
 ) {
   if (!apiOriginIsSame(request)) {

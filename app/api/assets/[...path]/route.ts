@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 const allowedPath =
-  /^(?:question-images\/reasoning\/chapter-\d{2}\/book-\d{3}-page-\d{3}-col-[12]|question-images\/full-mocks\/day-\d{2}\/paper-[12]-q\d{3}|question-images\/math\/chapter-\d{2}\/set-\d{2})\.png$/;
+  /^(?:question-images\/full-mocks\/day-\d{2}\/paper-[12]-q\d{3}|question-images\/math\/chapter-\d{2}\/set-\d{2})\.png$/;
 
 export async function GET(_request: Request, context: { params: Promise<{ path: string[] }> }) {
   const auth = await requireStudentPack();

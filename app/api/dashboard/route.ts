@@ -5,12 +5,11 @@ import { chapterNoFromSlug, type SubjectName } from "@/lib/test-engine";
 
 export const dynamic = "force-dynamic";
 
-const CHAPTER_SUBJECTS: SubjectName[] = ["Reasoning", "English", "Math", "Odia", "Computer"];
+const CHAPTER_SUBJECTS: SubjectName[] = ["English", "Math", "Odia", "Computer"];
 
 function testHref(subject: string, category: string, slug: string): string {
   if (subject === "Paper 1") return "/paper-1";
   if (subject === "Paper 2") return "/paper-2";
-  if (subject === "Reasoning") return "/reasoning";
   const base = `/${subject.toLowerCase()}`;
   if (category === "CHAPTER_WISE") {
     const chNo = chapterNoFromSlug(subject as SubjectName, slug);

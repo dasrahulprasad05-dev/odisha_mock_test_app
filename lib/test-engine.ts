@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
-export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer";
+export type SubjectName = "English" | "Math" | "Odia" | "Computer";
 export type FullPaperSubject = "Paper 1" | "Paper 2";
-export type ReasoningMode = "chapter" | "full" | "expected";
 
 export function fullPaperDefaults(paper: FullPaperSubject) {
   return paper === "Paper 1"
@@ -66,10 +65,6 @@ const COMPUTER_SLUG_CHAPTER: Record<string, number> = {
 };
 
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {
-  if (subject === "Reasoning") {
-    const match = slug.match(/^reasoning-book-chapter-(\d{2})$/);
-    return match ? Number(match[1]) : null;
-  }
   if (subject === "Odia") {
     const match = slug.match(/^odia-(\d+)-/);
     return match ? Number(match[1]) : null;
@@ -107,54 +102,6 @@ export async function getSubjectCatalog(subject: SubjectName, includeDrafts: boo
       _count: { select: { questions: true } },
     },
   });
-
-  if (subject === "Reasoning") {
-    const [originalCounts, compositeTests] = await Promise.all([
-      prisma.question.groupBy({
-        by: ["testId", "isOriginal"],
-        where: { testId: { in: tests.map((t) => t.id) } },
-        _count: { _all: true },
-      }),
-      prisma.test.findMany({
-        where: { subject: "Reasoning", category: { in: ["FULL_LENGTH", "MOST_EXPECTED"] }, status: { in: [...allowedStatuses] } },
-        select: { slug: true, category: true, status: true, durationMins: true, totalMarks: true },
-      }),
-    ]);
-
-    const countsByTest = new Map<string, { book: number; original: number }>();
-    for (const row of originalCounts) {
-      const entry = countsByTest.get(row.testId) ?? { book: 0, original: 0 };
-      if (row.isOriginal) entry.original += row._count._all;
-      else entry.book += row._count._all;
-      countsByTest.set(row.testId, entry);
-    }
-
-    const chapters = tests
-      .map((test) => {
-        const chapterNo = chapterNoFromSlug("Reasoning", test.slug);
-        if (!chapterNo) return null;
-        const split = countsByTest.get(test.id) ?? { book: 0, original: 0 };
-        return {
-          chapterNo,
-          chapter: test.chapter ?? test.title,
-          total: test._count.questions,
-          bookQuestionsImported: split.book,
-          originalQuestionsAdded: split.original,
-          slug: test.slug,
-          status: test.status,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null)
-      .sort((a, b) => a.chapterNo - b.chapterNo);
-
-    return {
-      chapters,
-      modes: {
-        fullAvailable: compositeTests.some((t) => t.category === "FULL_LENGTH"),
-        expectedAvailable: compositeTests.some((t) => t.category === "MOST_EXPECTED"),
-      },
-    };
-  }
 
   const chapters = tests
     .map((test) => {
@@ -302,13 +249,13 @@ export async function loadFullPaperQuestions(
       focusWord: q.focusWord,
       marks: q.marks !== 1 ? q.marks : fallbackMarksPerQuestion,
       options: q.options,
-      media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
+      media: q.media.map((asset) => ({ url: `/api/assets/${asset.storageKey}`, altText: asset.altText })),
     })),
   };
 }
 
 export async function loadChapterTestQuestions(
-  subject: Exclude<SubjectName, "Reasoning">,
+  subject: SubjectName,
   chapterNo: number,
   includeDrafts: boolean,
 ) {
@@ -346,124 +293,9 @@ export async function loadChapterTestQuestions(
       prompt: q.prompt,
       focusWord: q.focusWord,
       options: q.options,
-      media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
+      media: q.media.map((asset) => ({ url: `/api/assets/${asset.storageKey}`, altText: asset.altText })),
     })),
   };
-}
-
-export async function loadReasoningTestQuestions(
-  mode: ReasoningMode,
-  chapterNo: number | undefined,
-  includeDrafts: boolean,
-) {
-  const allowedStatuses = includeDrafts ? (["DRAFT", "PUBLISHED"] as const) : (["PUBLISHED"] as const);
-
-  if (mode === "chapter") {
-    if (!chapterNo) return null;
-    const slug = `reasoning-book-chapter-${String(chapterNo).padStart(2, "0")}`;
-    const test = await prisma.test.findFirst({
-      where: { slug, subject: "Reasoning", status: { in: [...allowedStatuses] } },
-      select: { id: true, slug: true, title: true, chapter: true, durationMins: true, status: true },
-    });
-    if (!test) return null;
-    const questions = await prisma.question.findMany({
-      where: { testId: test.id },
-      orderBy: { position: "asc" },
-      take: 100,
-      select: {
-        id: true,
-        position: true,
-        prompt: true,
-        isOriginal: true,
-        options: { orderBy: { label: "asc" }, select: { label: true, text: true } },
-        media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
-      },
-    });
-    if (!questions.length) return null;
-    return {
-      test,
-      questions: questions.map((q) => ({
-        id: q.id,
-        chapterNo,
-        position: q.position,
-        prompt: q.prompt,
-        source: q.isOriginal ? ("original" as const) : ("book" as const),
-        options: q.options,
-        media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
-      })),
-    };
-  }
-
-  const targetSlug = mode === "full" ? "reasoning-full-mock" : "reasoning-most-expected";
-  const compositeTest = await prisma.test.findFirst({
-    where: { slug: targetSlug, subject: "Reasoning", status: { in: [...allowedStatuses] } },
-    select: { id: true, slug: true, title: true, chapter: true, durationMins: true, status: true },
-  });
-  if (!compositeTest) return null;
-
-  const chapterTests = await prisma.test.findMany({
-    where: { subject: "Reasoning", category: "CHAPTER_WISE", status: { in: [...allowedStatuses] } },
-    orderBy: { slug: "asc" },
-    select: { id: true, slug: true },
-  });
-  if (!chapterTests.length) return null;
-
-  const perChapter = await Promise.all(
-    chapterTests.map(async (chapterTest) => {
-      const chNo = chapterNoFromSlug("Reasoning", chapterTest.slug) ?? 0;
-      const items = await prisma.question.findMany({
-        where: {
-          testId: chapterTest.id,
-          ...(mode === "expected" ? { isOriginal: false } : {}),
-        },
-        orderBy: { position: "asc" },
-        take: mode === "expected" ? 2 : 4,
-        select: {
-          id: true,
-          position: true,
-          prompt: true,
-          isOriginal: true,
-          options: { orderBy: { label: "asc" }, select: { label: true, text: true } },
-          media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
-        },
-      });
-      return { chNo, items };
-    }),
-  );
-
-  const selected =
-    mode === "expected"
-      ? perChapter.flatMap(({ chNo, items }) =>
-          items.map((q) => ({
-            id: q.id,
-            chapterNo: chNo,
-            position: q.position,
-            prompt: q.prompt,
-            source: q.isOriginal ? ("original" as const) : ("book" as const),
-            options: q.options,
-            media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
-          })),
-        )
-      : Array.from({ length: 4 }, (_, round) =>
-          perChapter.flatMap(({ chNo, items }, index) => {
-            const q = items[round];
-            if (!q || (round >= 3 && index >= 16)) return [];
-            return [
-              {
-                id: q.id,
-                chapterNo: chNo,
-                position: q.position,
-                prompt: q.prompt,
-                source: q.isOriginal ? ("original" as const) : ("book" as const),
-                options: q.options,
-                media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
-              },
-            ];
-          }),
-        ).flat();
-
-  if (!selected.length) return null;
-  return { test: compositeTest, questions: selected };
 }
 
 export async function startOrResumeAttempt(params: {
@@ -616,7 +448,7 @@ export async function gradeAndSubmitAttempt(params: {
       marks: qMarks,
       marksEarned,
       options: q.options.map(({ label, text }) => ({ label, text })),
-      media: q.media.map((asset) => ({ url: `/api/reasoning/assets/${asset.storageKey}`, altText: asset.altText })),
+      media: q.media.map((asset) => ({ url: `/api/assets/${asset.storageKey}`, altText: asset.altText })),
       selected,
       correct,
       correctAnswer: correctOption?.label ?? null,

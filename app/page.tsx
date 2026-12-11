@@ -24,11 +24,10 @@ type ActiveAttemptRow = {
 };
 
 const SUBJECTS = [
-  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,800 Qs · 28 chapters", desc: "Chapter-wise, 100-question full mock, and 56-question expected set with visual figures." },
-  { href: "/english", badge: "Ab", name: "English", count: "2,100 Qs · 7 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, and tenses." },
-  { href: "/math", badge: "∑", name: "Math", count: "2,700 Qs · 9 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, and mensuration." },
+  { href: "/english", badge: "Ab", name: "English", count: "3,000 Qs · 10 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, sentence correction, rearrangement, and comprehension." },
+  { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "1,800 Qs · 6 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ଓ ପ୍ରତିଶବ୍ଦ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
-  { href: "/computer", badge: "⌘", name: "Computer", count: "2,700 Qs · 9 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, and Social Media." },
+  { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
 ];
 
 let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -74,8 +73,8 @@ export default function OverviewPage() {
       onSignOut={() => void signOut()}
       noteTitle="Steady daily practice."
       noteBody="Pick a subject, set your timer, and track every attempt in your account."
-      noteHref="/reasoning"
-      noteLabel="Start Reasoning ↗"
+      noteHref="/math"
+      noteLabel="Start Math ↗"
     >
       <section className="hero-card">
         <div>
@@ -84,7 +83,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            12,100+ curated mock questions across Reasoning, English, Math, Odia, and Computer—with instant autosave, keyboard shortcuts, and detailed solutions.
+            11,700+ curated chapter-wise MCQs across English, Math, Odia, and Computer plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -304,7 +303,7 @@ export default function OverviewPage() {
               </article>
             ))
           ) : (
-            <div className="empty-box">Complete a mock test in Reasoning, English, Math, Odia, or Computer to track your progress here.</div>
+            <div className="empty-box">Complete a mock test in English, Math, Odia, or Computer to track your progress here.</div>
           )}
         </div>
       </section>

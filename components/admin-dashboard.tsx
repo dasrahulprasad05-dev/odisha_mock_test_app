@@ -30,7 +30,7 @@ export default function AdminDashboard() {
   const [page, setPage] = useState(1);
   const [tests, setTests] = useState<AdminTest[]>([]);
   const [subjectFilter, setSubjectFilter] = useState<
-    "ALL" | "Reasoning" | "English" | "Math" | "Odia" | "Computer" | "Paper 1" | "Paper 2"
+    "ALL" | "English" | "Math" | "Odia" | "Computer" | "Paper 1" | "Paper 2"
   >("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
   const [testSearch, setTestSearch] = useState("");
@@ -137,7 +137,7 @@ export default function AdminDashboard() {
   }
 
   async function bulkPublishSubject(
-    subject: "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "Paper 1" | "Paper 2" | "ALL",
+    subject: "English" | "Math" | "Odia" | "Computer" | "Paper 1" | "Paper 2" | "ALL",
     status: "DRAFT" | "PUBLISHED",
   ) {
     setWorkingId(`bulk-${subject}`);
@@ -165,7 +165,6 @@ export default function AdminDashboard() {
   const subjectCounts = useMemo(() => {
     const counts = {
       ALL: tests.length,
-      Reasoning: 0,
       English: 0,
       Math: 0,
       Odia: 0,
@@ -414,7 +413,7 @@ export default function AdminDashboard() {
 
           <div className="admin-filter-bar">
             <div className="filter-pills" role="tablist" aria-label="Filter tests by subject">
-              {(["ALL", "Reasoning", "English", "Math", "Odia", "Computer", "Paper 1", "Paper 2"] as const).map((subject) => (
+              {(["ALL", "English", "Math", "Odia", "Computer", "Paper 1", "Paper 2"] as const).map((subject) => (
                 <button
                   key={subject}
                   type="button"
