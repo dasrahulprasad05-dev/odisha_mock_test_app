@@ -10,6 +10,7 @@ export type NavSection =
   | "overview"
   | "dashboard"
   | "planner"
+  | "reasoning"
   | "english"
   | "odia"
   | "math"
@@ -98,6 +99,9 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "planner" ? "active" : ""}`} href="/planner" prefetch onClick={() => handleNavClick("planner")}>
             <span className="app-nav-icon">◫</span>Study Planner
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "reasoning" ? "active" : ""}`} href="/reasoning" prefetch onClick={() => handleNavClick("reasoning")}>
+            <span className="app-nav-icon">▦</span>Reasoning
           </Link>
           <Link className={`app-nav-link ${currentNav === "english" ? "active" : ""}`} href="/english" prefetch onClick={() => handleNavClick("english")}>
             <span className="app-nav-icon">Ab</span>English

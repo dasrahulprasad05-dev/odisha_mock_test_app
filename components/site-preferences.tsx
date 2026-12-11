@@ -11,7 +11,7 @@ const ODIA: Record<string, string> = {
   "My progress": "ମୋର ଅଗ୍ରଗତି", "Access & help": "ପ୍ରବେଶ ଓ ସହାୟତା", "My study space": "ମୋର ଅଧ୍ୟୟନ ସ୍ଥାନ",
   "Need help?": "ସହାୟତା ଦରକାର?", "LOCAL PREVIEW": "ସ୍ଥାନୀୟ ପୂର୍ବଦୃଶ୍ୟ", "Student preview": "ଛାତ୍ର ପୂର୍ବଦୃଶ୍ୟ",
   "Words become": "ଶବ୍ଦ ହୁଏ", "marks with practice.": "ଅଭ୍ୟାସରେ ନମ୍ବର।", "Choose a chapter": "ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
-  "Browse chapters": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ", "Choose an English chapter": "ଇଂରାଜୀ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
+  "Browse chapters": "ଅଧ୍ୟାୟ ଦେଖନ୍ତୁ", "Choose a Reasoning chapter": "ଯୁକ୍ତି ଅଧ୍ୟାୟ ବାଛନ୍ତୁ", "Choose an English chapter": "ଇଂରାଜୀ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
   "Choose an Odia chapter": "ଓଡ଼ିଆ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ", "Choose a Math chapter": "ଗଣିତ ଅଧ୍ୟାୟ ବାଛନ୍ତୁ", "Choose a Computer chapter": "କମ୍ପ୍ୟୁଟର ଅଧ୍ୟାୟ ବାଛନ୍ତୁ",
   "CHAPTER-WISE PRACTICE": "ଅଧ୍ୟାୟ ଅନୁସାରେ ଅଭ୍ୟାସ", "YOUR RECENT ATTEMPTS": "ଆପଣଙ୍କ ସାମ୍ପ୍ରତିକ ପରୀକ୍ଷା",
   "Keep your progress in view": "ଆପଣଙ୍କ ଅଗ୍ରଗତି ଦେଖନ୍ତୁ", "Your first English score will appear here.": "ଆପଣଙ୍କ ପ୍ରଥମ ଇଂରାଜୀ ଫଳ ଏଠାରେ ଦେଖାଯିବ।",
