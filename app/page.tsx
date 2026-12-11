@@ -25,7 +25,7 @@ type ActiveAttemptRow = {
 
 const SUBJECTS = [
   { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,100 Qs · 7 chapters", desc: "Analogy, Classification, Number & Letter Series, Coding-Decoding, Blood Relations, Direction Sense, and Order & Ranking with detailed PDF solutions." },
-  { href: "/english", badge: "Ab", name: "English", count: "3,000 Qs · 10 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, sentence correction, rearrangement, and comprehension." },
+  { href: "/english", badge: "Ab", name: "English", count: "3,600 Qs · 12 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, active/passive voice, direct/indirect speech, sentence correction, rearrangement, and comprehension." },
   { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "2,700 Qs · 9 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ପ୍ରତିଶବ୍ଦ, ବିପରୀତାର୍ଥକ, ସମୋଚ୍ଚାରିତ ଭିନ୍ନାର୍ଥକ ଓ ଅନେକାର୍ଥବୋଧକ ଶବ୍ଦ।" },
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
@@ -85,7 +85,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            17,200+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, and GK plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            17,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, and GK plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -115,7 +115,7 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>17.2k+</b>
+            <b>17.8k+</b>
             <span>6 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>

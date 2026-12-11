@@ -31,6 +31,8 @@ const ENGLISH_SLUG_CHAPTER: Record<string, number> = {
   "english-articles-determiners": 6,
   "english-prepositions": 7,
   "english-tenses": 8,
+  "english-active-passive-voice": 10,
+  "english-direct-indirect-speech": 11,
   "english-sentence-correction": 12,
   "english-rearrangement-of-sentences": 14,
   "english-comprehension": 15,
