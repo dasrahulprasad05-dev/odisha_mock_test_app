@@ -1,0 +1,8 @@
+import { NextRequest } from "next/server";
+import { handleChapterQuestions } from "@/lib/chapter-api";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  return handleChapterQuestions(request, "GK", [1, 2, 3, 4, 5]);
+}

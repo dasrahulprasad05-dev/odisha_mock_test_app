@@ -29,6 +29,7 @@ const SUBJECTS = [
   { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "1,800 Qs · 6 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ଓ ପ୍ରତିଶବ୍ଦ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
+  { href: "/gk", badge: "◈", name: "GK", count: "2,500 Qs · 5 chapters", desc: "Economy, General Science, Geography, History, and Indian Polity — 500 MCQs per chapter with full PDF explanations." },
 ];
 
 let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -84,7 +85,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            13,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, and Computer plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            16,300+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, and GK plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -114,8 +115,8 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>12.1k</b>
-            <span>5 SUBJECTS · EXPLAINED</span>
+            <b>16.3k+</b>
+            <span>6 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>
         </div>

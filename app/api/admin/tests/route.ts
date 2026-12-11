@@ -37,7 +37,7 @@ const UpdateTestSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("publish-subject"),
-    subject: z.enum(["English", "Math", "Odia", "Reasoning", "Computer", "Paper 1", "Paper 2", "ALL"]),
+    subject: z.enum(["English", "Math", "Odia", "Reasoning", "Computer", "GK", "Paper 1", "Paper 2", "ALL"]),
     status: z.enum(["DRAFT", "PUBLISHED"]),
   }),
 ]);

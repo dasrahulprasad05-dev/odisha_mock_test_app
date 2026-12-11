@@ -15,6 +15,7 @@ export type NavSection =
   | "odia"
   | "math"
   | "computer"
+  | "gk"
   | "paper-1"
   | "paper-2"
   | "support"
@@ -114,6 +115,9 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "computer" ? "active" : ""}`} href="/computer" prefetch onClick={() => handleNavClick("computer")}>
             <span className="app-nav-icon">⌘</span>Computer
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "gk" ? "active" : ""}`} href="/gk" prefetch onClick={() => handleNavClick("gk")}>
+            <span className="app-nav-icon">◈</span>GK
           </Link>
           <div className="app-nav-label" style={{ marginTop: 10 }}>FULL-LENGTH MOCKS</div>
           <Link className={`app-nav-link ${currentNav === "paper-1" ? "active" : ""}`} href="/paper-1" prefetch onClick={() => handleNavClick("paper-1")}>

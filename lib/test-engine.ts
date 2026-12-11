@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer";
+export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK";
 export type FullPaperSubject = "Paper 1" | "Paper 2";
 
 export function fullPaperDefaults(paper: FullPaperSubject) {
@@ -74,7 +74,20 @@ const REASONING_SLUG_CHAPTER: Record<string, number> = {
   "reasoning-order-and-ranking": 7,
 };
 
+const GK_SLUG_CHAPTER: Record<string, number> = {
+  "gk-ch01-economy": 1,
+  "gk-ch02-general-science": 2,
+  "gk-ch03-geography": 3,
+  "gk-ch04-history": 4,
+  "gk-ch05-polity": 5,
+};
+
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {
+  if (subject === "GK") {
+    if (GK_SLUG_CHAPTER[slug]) return GK_SLUG_CHAPTER[slug];
+    const match = slug.match(/^gk-ch(\d+)-/);
+    return match ? Number(match[1]) : null;
+  }
   if (subject === "Reasoning") {
     if (REASONING_SLUG_CHAPTER[slug]) return REASONING_SLUG_CHAPTER[slug];
     const match = slug.match(/^reasoning-ch(\d+)-/);
