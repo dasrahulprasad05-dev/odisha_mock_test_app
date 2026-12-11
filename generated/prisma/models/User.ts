@@ -281,6 +281,7 @@ export type UserWhereInput = {
   changedGrants?: Prisma.AccessGrantListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   studyPlan?: Prisma.XOR<Prisma.StudyPlanNullableScalarRelationFilter, Prisma.StudyPlanWhereInput> | null
+  emailTokens?: Prisma.EmailTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -305,6 +306,7 @@ export type UserOrderByWithRelationInput = {
   changedGrants?: Prisma.AccessGrantOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   studyPlan?: Prisma.StudyPlanOrderByWithRelationInput
+  emailTokens?: Prisma.EmailTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -332,6 +334,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   changedGrants?: Prisma.AccessGrantListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   studyPlan?: Prisma.XOR<Prisma.StudyPlanNullableScalarRelationFilter, Prisma.StudyPlanWhereInput> | null
+  emailTokens?: Prisma.EmailTokenListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -394,6 +397,7 @@ export type UserCreateInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -418,6 +422,7 @@ export type UserUncheckedCreateInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -442,6 +447,7 @@ export type UserUpdateInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -466,6 +472,7 @@ export type UserUncheckedUpdateInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -736,6 +743,20 @@ export type UserUpdateOneRequiredWithoutStudyPlanNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStudyPlanInput, Prisma.UserUpdateWithoutStudyPlanInput>, Prisma.UserUncheckedUpdateWithoutStudyPlanInput>
 }
 
+export type UserCreateNestedOneWithoutEmailTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailTokensInput, Prisma.UserUncheckedCreateWithoutEmailTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEmailTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailTokensInput, Prisma.UserUncheckedCreateWithoutEmailTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailTokensInput
+  upsert?: Prisma.UserUpsertWithoutEmailTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailTokensInput, Prisma.UserUpdateWithoutEmailTokensInput>, Prisma.UserUncheckedUpdateWithoutEmailTokensInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -757,6 +778,7 @@ export type UserCreateWithoutSessionsInput = {
   reviewedRequests?: Prisma.AccessRequestCreateNestedManyWithoutReviewedByInput
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -780,6 +802,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   reviewedRequests?: Prisma.AccessRequestUncheckedCreateNestedManyWithoutReviewedByInput
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -819,6 +842,7 @@ export type UserUpdateWithoutSessionsInput = {
   reviewedRequests?: Prisma.AccessRequestUpdateManyWithoutReviewedByNestedInput
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -842,6 +866,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   reviewedRequests?: Prisma.AccessRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccessRequestsInput = {
@@ -865,6 +890,7 @@ export type UserCreateWithoutAccessRequestsInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccessRequestsInput = {
@@ -888,6 +914,7 @@ export type UserUncheckedCreateWithoutAccessRequestsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccessRequestsInput = {
@@ -916,6 +943,7 @@ export type UserCreateWithoutReviewedRequestsInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedRequestsInput = {
@@ -939,6 +967,7 @@ export type UserUncheckedCreateWithoutReviewedRequestsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedRequestsInput = {
@@ -978,6 +1007,7 @@ export type UserUpdateWithoutAccessRequestsInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccessRequestsInput = {
@@ -1001,6 +1031,7 @@ export type UserUncheckedUpdateWithoutAccessRequestsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedRequestsInput = {
@@ -1035,6 +1066,7 @@ export type UserUpdateWithoutReviewedRequestsInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedRequestsInput = {
@@ -1058,6 +1090,7 @@ export type UserUncheckedUpdateWithoutReviewedRequestsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccessGrantsInput = {
@@ -1081,6 +1114,7 @@ export type UserCreateWithoutAccessGrantsInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccessGrantsInput = {
@@ -1104,6 +1138,7 @@ export type UserUncheckedCreateWithoutAccessGrantsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccessGrantsInput = {
@@ -1132,6 +1167,7 @@ export type UserCreateWithoutChangedGrantsInput = {
   reviewedRequests?: Prisma.AccessRequestCreateNestedManyWithoutReviewedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChangedGrantsInput = {
@@ -1155,6 +1191,7 @@ export type UserUncheckedCreateWithoutChangedGrantsInput = {
   reviewedRequests?: Prisma.AccessRequestUncheckedCreateNestedManyWithoutReviewedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChangedGrantsInput = {
@@ -1194,6 +1231,7 @@ export type UserUpdateWithoutAccessGrantsInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccessGrantsInput = {
@@ -1217,6 +1255,7 @@ export type UserUncheckedUpdateWithoutAccessGrantsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutChangedGrantsInput = {
@@ -1251,6 +1290,7 @@ export type UserUpdateWithoutChangedGrantsInput = {
   reviewedRequests?: Prisma.AccessRequestUpdateManyWithoutReviewedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChangedGrantsInput = {
@@ -1274,6 +1314,7 @@ export type UserUncheckedUpdateWithoutChangedGrantsInput = {
   reviewedRequests?: Prisma.AccessRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttemptsInput = {
@@ -1297,6 +1338,7 @@ export type UserCreateWithoutAttemptsInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttemptsInput = {
@@ -1320,6 +1362,7 @@ export type UserUncheckedCreateWithoutAttemptsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttemptsInput = {
@@ -1359,6 +1402,7 @@ export type UserUpdateWithoutAttemptsInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttemptsInput = {
@@ -1382,6 +1426,7 @@ export type UserUncheckedUpdateWithoutAttemptsInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubmittedMessagesInput = {
@@ -1405,6 +1450,7 @@ export type UserCreateWithoutSubmittedMessagesInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmittedMessagesInput = {
@@ -1428,6 +1474,7 @@ export type UserUncheckedCreateWithoutSubmittedMessagesInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmittedMessagesInput = {
@@ -1456,6 +1503,7 @@ export type UserCreateWithoutReceivedMessagesInput = {
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReceivedMessagesInput = {
@@ -1479,6 +1527,7 @@ export type UserUncheckedCreateWithoutReceivedMessagesInput = {
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReceivedMessagesInput = {
@@ -1518,6 +1567,7 @@ export type UserUpdateWithoutSubmittedMessagesInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmittedMessagesInput = {
@@ -1541,6 +1591,7 @@ export type UserUncheckedUpdateWithoutSubmittedMessagesInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReceivedMessagesInput = {
@@ -1575,6 +1626,7 @@ export type UserUpdateWithoutReceivedMessagesInput = {
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
@@ -1598,6 +1650,7 @@ export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStudyPlanInput = {
@@ -1621,6 +1674,7 @@ export type UserCreateWithoutStudyPlanInput = {
   reviewedRequests?: Prisma.AccessRequestCreateNestedManyWithoutReviewedByInput
   changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  emailTokens?: Prisma.EmailTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStudyPlanInput = {
@@ -1644,6 +1698,7 @@ export type UserUncheckedCreateWithoutStudyPlanInput = {
   reviewedRequests?: Prisma.AccessRequestUncheckedCreateNestedManyWithoutReviewedByInput
   changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  emailTokens?: Prisma.EmailTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStudyPlanInput = {
@@ -1683,6 +1738,7 @@ export type UserUpdateWithoutStudyPlanInput = {
   reviewedRequests?: Prisma.AccessRequestUpdateManyWithoutReviewedByNestedInput
   changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  emailTokens?: Prisma.EmailTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudyPlanInput = {
@@ -1706,6 +1762,119 @@ export type UserUncheckedUpdateWithoutStudyPlanInput = {
   reviewedRequests?: Prisma.AccessRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  emailTokens?: Prisma.EmailTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutEmailTokensInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  displayName: string
+  role?: $Enums.Role
+  disabledAt?: Date | string | null
+  totpSecretEncrypted?: string | null
+  lastTotpCounter?: number
+  emailVerifiedAt?: Date | string | null
+  leaderboardOptIn?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accessRequests?: Prisma.AccessRequestCreateNestedManyWithoutStudentInput
+  accessGrants?: Prisma.AccessGrantCreateNestedManyWithoutStudentInput
+  attempts?: Prisma.AttemptCreateNestedManyWithoutStudentInput
+  submittedMessages?: Prisma.SupportMessageCreateNestedManyWithoutSenderInput
+  receivedMessages?: Prisma.SupportMessageCreateNestedManyWithoutStudentInput
+  reviewedRequests?: Prisma.AccessRequestCreateNestedManyWithoutReviewedByInput
+  changedGrants?: Prisma.AccessGrantCreateNestedManyWithoutChangedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  studyPlan?: Prisma.StudyPlanCreateNestedOneWithoutStudentInput
+}
+
+export type UserUncheckedCreateWithoutEmailTokensInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  displayName: string
+  role?: $Enums.Role
+  disabledAt?: Date | string | null
+  totpSecretEncrypted?: string | null
+  lastTotpCounter?: number
+  emailVerifiedAt?: Date | string | null
+  leaderboardOptIn?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accessRequests?: Prisma.AccessRequestUncheckedCreateNestedManyWithoutStudentInput
+  accessGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutStudentInput
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutStudentInput
+  submittedMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  receivedMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutStudentInput
+  reviewedRequests?: Prisma.AccessRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  changedGrants?: Prisma.AccessGrantUncheckedCreateNestedManyWithoutChangedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  studyPlan?: Prisma.StudyPlanUncheckedCreateNestedOneWithoutStudentInput
+}
+
+export type UserCreateOrConnectWithoutEmailTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailTokensInput, Prisma.UserUncheckedCreateWithoutEmailTokensInput>
+}
+
+export type UserUpsertWithoutEmailTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEmailTokensInput, Prisma.UserUncheckedUpdateWithoutEmailTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailTokensInput, Prisma.UserUncheckedCreateWithoutEmailTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEmailTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEmailTokensInput, Prisma.UserUncheckedUpdateWithoutEmailTokensInput>
+}
+
+export type UserUpdateWithoutEmailTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastTotpCounter?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaderboardOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accessRequests?: Prisma.AccessRequestUpdateManyWithoutStudentNestedInput
+  accessGrants?: Prisma.AccessGrantUpdateManyWithoutStudentNestedInput
+  attempts?: Prisma.AttemptUpdateManyWithoutStudentNestedInput
+  submittedMessages?: Prisma.SupportMessageUpdateManyWithoutSenderNestedInput
+  receivedMessages?: Prisma.SupportMessageUpdateManyWithoutStudentNestedInput
+  reviewedRequests?: Prisma.AccessRequestUpdateManyWithoutReviewedByNestedInput
+  changedGrants?: Prisma.AccessGrantUpdateManyWithoutChangedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  studyPlan?: Prisma.StudyPlanUpdateOneWithoutStudentNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEmailTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totpSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastTotpCounter?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leaderboardOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accessRequests?: Prisma.AccessRequestUncheckedUpdateManyWithoutStudentNestedInput
+  accessGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutStudentNestedInput
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutStudentNestedInput
+  submittedMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedRequests?: Prisma.AccessRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  changedGrants?: Prisma.AccessGrantUncheckedUpdateManyWithoutChangedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  studyPlan?: Prisma.StudyPlanUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 
@@ -1722,6 +1891,7 @@ export type UserCountOutputType = {
   reviewedRequests: number
   changedGrants: number
   sessions: number
+  emailTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1733,6 +1903,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reviewedRequests?: boolean | UserCountOutputTypeCountReviewedRequestsArgs
   changedGrants?: boolean | UserCountOutputTypeCountChangedGrantsArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+  emailTokens?: boolean | UserCountOutputTypeCountEmailTokensArgs
 }
 
 /**
@@ -1801,6 +1972,13 @@ export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.SessionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEmailTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1824,6 +2002,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   changedGrants?: boolean | Prisma.User$changedGrantsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   studyPlan?: boolean | Prisma.User$studyPlanArgs<ExtArgs>
+  emailTokens?: boolean | Prisma.User$emailTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1883,6 +2062,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   changedGrants?: boolean | Prisma.User$changedGrantsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   studyPlan?: boolean | Prisma.User$studyPlanArgs<ExtArgs>
+  emailTokens?: boolean | Prisma.User$emailTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1900,6 +2080,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     changedGrants: Prisma.$AccessGrantPayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     studyPlan: Prisma.$StudyPlanPayload<ExtArgs> | null
+    emailTokens: Prisma.$EmailTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2317,6 +2498,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   changedGrants<T extends Prisma.User$changedGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$changedGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   studyPlan<T extends Prisma.User$studyPlanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studyPlanArgs<ExtArgs>>): Prisma.Prisma__StudyPlanClient<runtime.Types.Result.GetResult<Prisma.$StudyPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  emailTokens<T extends Prisma.User$emailTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2959,6 +3141,30 @@ export type User$studyPlanArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.StudyPlanInclude<ExtArgs> | null
   where?: Prisma.StudyPlanWhereInput
+}
+
+/**
+ * User.emailTokens
+ */
+export type User$emailTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailToken
+   */
+  select?: Prisma.EmailTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailToken
+   */
+  omit?: Prisma.EmailTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailTokenInclude<ExtArgs> | null
+  where?: Prisma.EmailTokenWhereInput
+  orderBy?: Prisma.EmailTokenOrderByWithRelationInput | Prisma.EmailTokenOrderByWithRelationInput[]
+  cursor?: Prisma.EmailTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailTokenScalarFieldEnum | Prisma.EmailTokenScalarFieldEnum[]
 }
 
 /**

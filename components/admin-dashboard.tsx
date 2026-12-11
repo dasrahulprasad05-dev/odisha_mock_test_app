@@ -98,10 +98,19 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, studentId, ...(action === "grant" ? { days: validDays } : {}) }),
       });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as {
+        error?: string;
+        emailSent?: boolean;
+        emailReason?: string | null;
+      };
       if (!response.ok) throw new Error(data.error ?? "Access could not be changed.");
+      const grantMessage = data.emailSent
+        ? "Test pack access granted / extended and confirmation email sent."
+        : data.emailReason === "NOT_CONFIGURED"
+          ? "Test pack access granted / extended (confirmation email skipped: email API key not configured)."
+          : "Test pack access granted / extended (confirmation email could not be delivered).";
       const labels: Record<typeof action, string> = {
-        grant: "Test pack access granted / extended.",
+        grant: grantMessage,
         suspend: "Test pack access suspended.",
         revoke: "Test pack access revoked.",
         disable: "Student account disabled.",

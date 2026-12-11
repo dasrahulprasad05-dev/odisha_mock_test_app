@@ -426,6 +426,23 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
 }
 
+export type EnumEmailTokenPurposeFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailTokenPurpose | Prisma.EnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailTokenPurposeFilter<$PrismaModel> | $Enums.EmailTokenPurpose
+}
+
+export type EnumEmailTokenPurposeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailTokenPurpose | Prisma.EnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailTokenPurposeWithAggregatesFilter<$PrismaModel> | $Enums.EmailTokenPurpose
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmailTokenPurposeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmailTokenPurposeFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -800,6 +817,23 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumEmailTokenPurposeFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailTokenPurpose | Prisma.EnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailTokenPurposeFilter<$PrismaModel> | $Enums.EmailTokenPurpose
+}
+
+export type NestedEnumEmailTokenPurposeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailTokenPurpose | Prisma.EnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailTokenPurpose[] | Prisma.ListEnumEmailTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailTokenPurposeWithAggregatesFilter<$PrismaModel> | $Enums.EmailTokenPurpose
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmailTokenPurposeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmailTokenPurposeFilter<$PrismaModel>
 }
 
 

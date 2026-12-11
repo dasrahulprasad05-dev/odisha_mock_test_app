@@ -42,6 +42,11 @@ enum AttemptStatus {
   EXPIRED
 }
 
+enum EmailTokenPurpose {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
 model User {
   id                String         @id @default(cuid())
   email             String         @unique
@@ -64,6 +69,7 @@ model User {
   changedGrants     AccessGrant[]    @relation("GrantAdministrator")
   sessions          Session[]
   studyPlan         StudyPlan?
+  emailTokens       EmailToken[]
 }
 
 model Session {
@@ -265,4 +271,18 @@ model StudyPlanTask {
   updatedAt  DateTime  @updatedAt
   plan       StudyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   @@index([planId, dayNumber, position])
+}
+
+model EmailToken {
+  id        String            @id @default(cuid())
+  userId    String
+  purpose   EmailTokenPurpose
+  tokenHash String            @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime          @default(now())
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, expiresAt])
+  @@index([expiresAt])
 }

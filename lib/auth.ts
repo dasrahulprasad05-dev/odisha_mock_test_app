@@ -262,6 +262,7 @@ export async function cleanupExpiredAuthRecords() {
   const staleWindow = new Date(now.getTime() - 24 * 60 * 60_000);
   await Promise.all([
     prisma.session.deleteMany({ where: { expiresAt: { lte: now } } }),
+    prisma.emailToken.deleteMany({ where: { expiresAt: { lte: now } } }),
     prisma.authThrottle.deleteMany({
       where: {
         OR: [

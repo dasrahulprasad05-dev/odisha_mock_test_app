@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clearSessionCache, primeSessionCache, type SessionUser } from "@/components/use-session";
@@ -60,10 +61,30 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       )}
       <label>
         Email
-        <input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" required />
+        <input
+          name="email"
+          type="email"
+          autoComplete={mode === "login" ? "username" : "email"}
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="next"
+          maxLength={254}
+          placeholder="you@example.com"
+          required
+        />
       </label>
       <label>
-        Password
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <span>Password</span>
+          {mode === "login" && (
+            <Link
+              href="/forgot-password"
+              style={{ color: "var(--accent)", fontWeight: 700, fontSize: 12.5, textDecoration: "none" }}
+            >
+              Forgot password?
+            </Link>
+          )}
+        </span>
         <div className="account-input-row">
           <input
             name="password"
@@ -77,6 +98,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           <button
             type="button"
             className="account-toggle-pw"
+            aria-pressed={showPassword}
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >

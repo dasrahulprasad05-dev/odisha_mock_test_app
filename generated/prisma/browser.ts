@@ -92,3 +92,8 @@ export type StudyPlan = Prisma.StudyPlanModel
  * 
  */
 export type StudyPlanTask = Prisma.StudyPlanTaskModel
+/**
+ * Model EmailToken
+ * 
+ */
+export type EmailToken = Prisma.EmailTokenModel

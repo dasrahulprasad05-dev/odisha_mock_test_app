@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiOriginIsSame, readJsonLimited, requireRecentAdminMfa } from "@/lib/auth";
+import { getAppBaseUrl, sendPackApprovedEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,10 @@ export async function POST(request: NextRequest) {
   try { raw = await readJsonLimited(request, 4000); } catch (error) { return NextResponse.json({ error: "Check the action and try again." }, { status: error instanceof RangeError ? 413 : 400 }); }
   const parsed = Action.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ error: "Choose a valid access action." }, { status: 400 });
-  const student = await prisma.user.findFirst({ where: { id: parsed.data.studentId, role: "STUDENT" }, select: { id: true, disabledAt: true } });
+  const student = await prisma.user.findFirst({
+    where: { id: parsed.data.studentId, role: "STUDENT" },
+    select: { id: true, email: true, displayName: true, disabledAt: true },
+  });
   if (!student) return NextResponse.json({ error: "Student was not found." }, { status: 404 });
   const now = new Date();
 
@@ -46,7 +50,7 @@ export async function POST(request: NextRequest) {
 
   if (parsed.data.action === "grant") {
     const grantDays = parsed.data.days;
-    const grant = await prisma.$transaction(async (tx) => {
+    const { created: grant, extended } = await prisma.$transaction(async (tx) => {
       const existing = await tx.accessGrant.findFirst({
         where: { studentId: student.id, status: "ACTIVE", expiresAt: { gt: now } },
         orderBy: { expiresAt: "desc" },
@@ -72,9 +76,27 @@ export async function POST(request: NextRequest) {
           },
         },
       });
-      return created;
+      return { created, extended: Boolean(existing) };
     });
-    return NextResponse.json({ ok: true, grant });
+
+    const emailResult = await sendPackApprovedEmail({
+      to: student.email,
+      displayName: student.displayName,
+      days: grantDays,
+      expiresAt: grant.expiresAt,
+      extended,
+      appUrl: getAppBaseUrl(),
+    });
+    if (!emailResult.sent && emailResult.reason === "PROVIDER_ERROR") {
+      console.error("Pack approval email failed:", emailResult.error);
+    }
+
+    return NextResponse.json({
+      ok: true,
+      grant,
+      emailSent: emailResult.sent,
+      emailReason: emailResult.sent ? null : emailResult.reason,
+    });
   }
 
   const grant = await prisma.accessGrant.findFirst({ where: { studentId: student.id, status: "ACTIVE" }, orderBy: { createdAt: "desc" } });

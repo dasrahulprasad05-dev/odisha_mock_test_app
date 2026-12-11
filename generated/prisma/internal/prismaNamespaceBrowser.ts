@@ -65,7 +65,8 @@ export const ModelName = {
   SupportMessage: 'SupportMessage',
   AuditEvent: 'AuditEvent',
   StudyPlan: 'StudyPlan',
-  StudyPlanTask: 'StudyPlanTask'
+  StudyPlanTask: 'StudyPlanTask',
+  EmailToken: 'EmailToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -298,6 +299,19 @@ export const StudyPlanTaskScalarFieldEnum = {
 } as const
 
 export type StudyPlanTaskScalarFieldEnum = (typeof StudyPlanTaskScalarFieldEnum)[keyof typeof StudyPlanTaskScalarFieldEnum]
+
+
+export const EmailTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  purpose: 'purpose',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailTokenScalarFieldEnum = (typeof EmailTokenScalarFieldEnum)[keyof typeof EmailTokenScalarFieldEnum]
 
 
 export const SortOrder = {
