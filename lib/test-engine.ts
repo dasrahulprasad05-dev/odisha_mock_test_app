@@ -69,6 +69,9 @@ const REASONING_SLUG_CHAPTER: Record<string, number> = {
   "reasoning-classification": 2,
   "reasoning-number-and-letter-series": 3,
   "reasoning-coding-decoding": 4,
+  "reasoning-blood-relations": 5,
+  "reasoning-direction-sense": 6,
+  "reasoning-order-and-ranking": 7,
 };
 
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {

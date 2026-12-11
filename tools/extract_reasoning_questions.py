@@ -38,6 +38,9 @@ QUESTION_FILES = [
     {"chapterNo": 2, "chapter": "Classification", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch02_Classification_300_MCQs.pdf"},
     {"chapterNo": 3, "chapter": "Number and Letter Series", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch03_Number_and_Letter_Series_300_MCQs.pdf"},
     {"chapterNo": 4, "chapter": "Coding-Decoding", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch04_Coding_Decoding_300_MCQs.pdf"},
+    {"chapterNo": 5, "chapter": "Blood Relations", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch05_Blood_Relations_300_MCQs.pdf"},
+    {"chapterNo": 6, "chapter": "Direction Sense", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch06_Direction_Sense_300_MCQs.pdf"},
+    {"chapterNo": 7, "chapter": "Order and Ranking", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch07_Order_and_Ranking_300_MCQs.pdf"},
 ]
 
 

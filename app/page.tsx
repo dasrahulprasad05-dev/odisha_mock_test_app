@@ -24,7 +24,7 @@ type ActiveAttemptRow = {
 };
 
 const SUBJECTS = [
-  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "1,200 Qs · 4 chapters", desc: "Analogy, Classification, Number & Letter Series, and Coding-Decoding with detailed PDF solutions." },
+  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,100 Qs · 7 chapters", desc: "Analogy, Classification, Number & Letter Series, Coding-Decoding, Blood Relations, Direction Sense, and Order & Ranking with detailed PDF solutions." },
   { href: "/english", badge: "Ab", name: "English", count: "3,000 Qs · 10 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, sentence correction, rearrangement, and comprehension." },
   { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "1,800 Qs · 6 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ଓ ପ୍ରତିଶବ୍ଦ ଉପରେ ବିସ୍ତୃତ ବ୍ୟାଖ୍ୟା ସହିତ ଅଭ୍ୟାସ।" },
@@ -84,7 +84,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            12,900+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, and Computer plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            13,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, and Computer plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
