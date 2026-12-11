@@ -544,6 +544,20 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                       </b>
                     </div>
                     <h3>{promptWithFocus(question.prompt, question.focusWord)}</h3>
+                    {!passage && question.media && question.media.length > 0 && (
+                      <div className="question-media">
+                        {question.media.map((asset) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={asset.url}
+                            src={asset.url}
+                            alt={asset.altText}
+                            loading="lazy"
+                            className="question-figure"
+                          />
+                        ))}
+                      </div>
+                    )}
                     <div className="review-options">
                       {question.options.map((option) => (
                         <div
@@ -661,6 +675,21 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                 <span>{answers[current.id] ? "ANSWER SELECTED" : "NOT ANSWERED"}</span>
               </div>
               <h2 className="question-prompt">{promptWithFocus(current.prompt, current.focusWord)}</h2>
+              {!parsePassageSection(current.section) && current.media && current.media.length > 0 && (
+                <div className="question-media">
+                  {current.media.map((asset) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={asset.url}
+                      src={asset.url}
+                      alt={asset.altText}
+                      loading="eager"
+                      fetchPriority="high"
+                      className="question-figure"
+                    />
+                  ))}
+                </div>
+              )}
               <div className="choice-list">
                 {current.options.map((option) => (
                   <button

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -15,8 +16,9 @@ sys.path.insert(0, str(ROOT / ".deps"))
 
 try:
     import pdfplumber
+    from PIL import Image
 except ImportError as exc:
-    raise SystemExit("Install PDF tooling with: python -m pip install --target .deps pdfplumber") from exc
+    raise SystemExit("Install PDF tooling with: python -m pip install --target .deps pdfplumber pillow") from exc
 
 OPTION = re.compile(r"\(([A-D])\)\s*")
 HEADER_QDOT = re.compile(
@@ -29,7 +31,7 @@ SECTION_QDOT = re.compile(
     re.IGNORECASE,
 )
 SOLUTION = re.compile(
-    r"(?ms)^\s*Q\s*(\d{1,3})\.\s*Ans:\s*\(([A-D])\)\s*([^\n]*)\n?(.*?)(?=^\s*Q\s*\d{1,3}\.\s*Ans:|\Z)",
+    r"(?ms)^\s*Q\s*(\d{1,3})\.\s*Ans:\s*\(([A-D])\)[ \t]*([^\n]*)\r?\n?(.*?)(?=^\s*Q\s*\d{1,3}\.\s*Ans:|\Z)",
     re.IGNORECASE,
 )
 
@@ -41,6 +43,8 @@ QUESTION_FILES = [
     {"chapterNo": 5, "chapter": "Blood Relations", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch05_Blood_Relations_300_MCQs.pdf"},
     {"chapterNo": 6, "chapter": "Direction Sense", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch06_Direction_Sense_300_MCQs.pdf"},
     {"chapterNo": 7, "chapter": "Order and Ranking", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch07_Order_and_Ranking_300_MCQs.pdf"},
+    {"chapterNo": 8, "chapter": "Pattern Completion", "kind": "figure", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch08_Pattern_Completion_300_MCQs.pdf"},
+    {"chapterNo": 9, "chapter": "Figure Analogy", "kind": "figure", "pdf": ROOT / "private-data" / "pdfs" / "reasoning" / "Ch09_Figure_Analogy_300_MCQs.pdf"},
 ]
 
 
@@ -152,12 +156,88 @@ def extract_solutions_qdot(pdf: Any) -> dict[int, dict[str, str]]:
     return result
 
 
+def extract_figure_questions_qdot(pdf: Any, chapter_no: int, chapter_name: str) -> dict[int, dict[str, Any]]:
+    image_dir = ROOT / "private-data" / "question-images" / "reasoning" / f"chapter-{chapter_no:02d}"
+    image_dir.mkdir(parents=True, exist_ok=True)
+    result: dict[int, dict[str, Any]] = {}
+    seen_hashes: dict[str, int] = {}
+
+    for page_index, page in enumerate(pdf.pages):
+        raw_text = page.extract_text(x_tolerance=2, y_tolerance=3) or ""
+        if re.search(r"(?m)^\s*ANSWER KEY\s*$", raw_text, re.IGNORECASE):
+            break
+        if page_index < 2:
+            continue
+
+        cleaned = clean_qdot_text(raw_text)
+        matches = list(re.finditer(r"(?ms)^\s*Q(\d{1,3})\.\s*(.*?)(?=^\s*Q\d{1,3}\.\s*|\Z)", cleaned))
+        page_images = sorted(page.images, key=lambda item: float(item["top"]))
+        if len(matches) != len(page_images):
+            raise ValueError(
+                f"{chapter_name} page {page_index + 1}: {len(matches)} questions vs {len(page_images)} images."
+            )
+
+        for match, img_meta in zip(matches, page_images):
+            number = int(match.group(1))
+            if not (1 <= number <= 300):
+                raise ValueError(f"{chapter_name} page {page_index + 1}: unexpected question Q{number}.")
+            if number in result:
+                raise ValueError(f"{chapter_name}: duplicate question Q{number}.")
+
+            prompt = re.sub(r"\s+", " ", match.group(2)).strip()
+            if not prompt:
+                raise ValueError(f"{chapter_name} Q{number}: empty prompt.")
+
+            w, h = img_meta["srcsize"]
+            raw_bytes = img_meta["stream"].get_data()
+            if len(raw_bytes) != w * h * 3:
+                raise ValueError(
+                    f"{chapter_name} Q{number}: expected RGB image ({w}x{h}x3={w*h*3} bytes), got {len(raw_bytes)}."
+                )
+
+            digest = hashlib.sha256(raw_bytes).hexdigest()
+            if digest in seen_hashes:
+                raise ValueError(
+                    f"{chapter_name}: duplicate figure image between Q{seen_hashes[digest]} and Q{number}."
+                )
+            seen_hashes[digest] = number
+
+            pil_img = Image.frombytes("RGB", (w, h), raw_bytes)
+            pal_img = pil_img.convert("P", palette=Image.Palette.ADAPTIVE, colors=64)
+            storage_key = f"question-images/reasoning/chapter-{chapter_no:02d}/q{number:03d}.png"
+            out_path = ROOT / "private-data" / storage_key
+            pal_img.save(out_path, format="PNG", optimize=True)
+
+            result[number] = {
+                "prompt": prompt,
+                "options": {label: f"Figure ({label})" for label in "ABCD"},
+                "sourcePage": page_index + 1,
+                "media": [
+                    {
+                        "storageKey": storage_key,
+                        "mimeType": "image/png",
+                        "altText": f"{chapter_name} Q{number} pattern and answer figures (A) to (D)",
+                        "position": 0,
+                    }
+                ],
+            }
+
+    if set(result) != set(range(1, 301)):
+        missing = sorted(set(range(1, 301)) - set(result))
+        raise ValueError(f"{chapter_name}: figure extraction found {len(result)} items; missing: {missing[:20]}.")
+    return result
+
+
 def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
     source = chapter["pdf"]
     if not source.is_file():
         raise FileNotFoundError(f"PDF not found: {source}")
+    is_figure = chapter.get("kind") == "figure"
     with pdfplumber.open(source) as pdf:
-        questions = extract_questions_qdot(pdf)
+        if is_figure:
+            questions = extract_figure_questions_qdot(pdf, chapter["chapterNo"], chapter["chapter"])
+        else:
+            questions = extract_questions_qdot(pdf)
         answer_key = extract_answer_key_qdot(pdf)
         solutions = extract_solutions_qdot(pdf)
 
@@ -168,16 +248,19 @@ def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
         solution = solutions[position]
         if answer_key[position] != solution["label"]:
             raise ValueError(f"Question {position}: key and solution disagree ({answer_key[position]} vs {solution['label']}).")
-        answer_text = question["options"][answer_key[position]]
-        if normalize_answer(answer_text) != normalize_answer(solution["answerText"]):
-            raise ValueError(f"Question {position}: choice {answer_text!r} differs from solution answer {solution['answerText']!r}.")
-        signature = (
-            normalize_answer(question["prompt"]),
-            tuple(sorted(normalize_answer(value) for value in question["options"].values())),
-        )
-        if signature in seen:
-            raise ValueError(f"Duplicate MCQ at questions {seen[signature]} and {position} in {chapter['chapter']}.")
-        seen[signature] = position
+        if not solution["explanation"]:
+            raise ValueError(f"Question {position}: missing explanation in {chapter['chapter']}.")
+        if not is_figure:
+            answer_text = question["options"][answer_key[position]]
+            if normalize_answer(answer_text) != normalize_answer(solution["answerText"]):
+                raise ValueError(f"Question {position}: choice {answer_text!r} differs from solution answer {solution['answerText']!r}.")
+            signature = (
+                normalize_answer(question["prompt"]),
+                tuple(sorted(normalize_answer(value) for value in question["options"].values())),
+            )
+            if signature in seen:
+                raise ValueError(f"Duplicate MCQ at questions {seen[signature]} and {position} in {chapter['chapter']}.")
+            seen[signature] = position
         staged.append({
             "id": f"reasoning-ch{chapter['chapterNo']:02d}-q{position:03d}",
             "chapterNo": chapter["chapterNo"],
@@ -192,7 +275,7 @@ def extract_chapter(chapter: dict[str, Any]) -> list[dict[str, Any]]:
                 {"label": label, "text": question["options"][label], "isCorrect": label == answer_key[position]}
                 for label in "ABCD"
             ],
-            "media": [],
+            "media": question.get("media", []),
         })
     return staged
 

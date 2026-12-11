@@ -13,6 +13,7 @@ type ImportedReasoningQuestion = {
   sourcePage: number;
   isOriginal: false;
   options: Array<{ label: string; text: string; isCorrect: boolean }>;
+  media?: Array<{ storageKey: string; mimeType: string; altText: string; position: number }>;
 };
 
 type ReasoningBank = {
@@ -44,15 +45,25 @@ async function main() {
       category: "CHAPTER_WISE",
       durationMins: 225,
       totalMarks: questions.length,
-      questions: questions.map((q) => ({
-        id: q.id,
-        position: q.position,
-        prompt: q.prompt,
-        explanation: q.explanation,
-        sourcePage: q.sourcePage,
-        isOriginal: false,
-        options: q.options,
-      })),
+      questions: await Promise.all(
+        questions.map(async (q) => ({
+          id: q.id,
+          position: q.position,
+          prompt: q.prompt,
+          explanation: q.explanation,
+          sourcePage: q.sourcePage,
+          isOriginal: false as const,
+          options: q.options,
+          media: q.media?.length
+            ? await Promise.all(
+                q.media.map(async (asset) => ({
+                  ...asset,
+                  data: await readFile(path.resolve(here, "../private-data", asset.storageKey)),
+                })),
+              )
+            : undefined,
+        })),
+      ),
       publish,
     });
     console.log(

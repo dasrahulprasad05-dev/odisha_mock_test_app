@@ -3156,10 +3156,29 @@ body,
   background: #ffffff;
 }
 
+.question-media {
+  margin-block: 14px 18px;
+}
+
+.question-figure {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  max-block-size: 420px;
+  object-fit: contain;
+  margin-inline: auto;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
 @container (max-width: 520px) {
-  .passage-figure {
+  .passage-figure,
+  .question-figure {
     padding: 6px;
-    max-block-size: 300px;
+    max-block-size: 320px;
   }
 }
 
