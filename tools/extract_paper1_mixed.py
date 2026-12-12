@@ -1,4 +1,4 @@
-"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-05) into staged JSON."""
+"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-07) into staged JSON + PNG crops."""
 
 from __future__ import annotations
 
@@ -13,11 +13,15 @@ sys.path.insert(0, str(ROOT / ".deps"))
 
 import pdfplumber  # noqa: E402
 import pypdfium2 as pdfium  # noqa: E402
+from PIL import Image  # noqa: E402
 
 PDF_DIR = ROOT / "private-data" / "pdfs" / "paper1-mixed"
+MEDIA_DIR = ROOT / "private-data" / "question-images" / "full-mocks" / "mixed"
 OUT_PATH = ROOT / "private-data" / "imports" / "paper1-mixed" / "tests.json"
 
-SECTION_TITLES = {
+SUPERSCRIPT_DIGITS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+SERIES_1_SECTIONS = {
     "A": "Section A — General Knowledge",
     "B": "Section B — Basic Computer Knowledge",
     "C": "Section C — Arithmetic",
@@ -26,19 +30,35 @@ SECTION_TITLES = {
     "F": "Section F — English Language",
 }
 
+SERIES_2_SECTIONS = {
+    "A": "Section A — Odia Language",
+    "B": "Section B — English Language",
+    "C": "Section C — General Knowledge & Current Affairs",
+    "D": "Section D — Quantitative Aptitude",
+    "E": "Section E — Reasoning",
+    "F": "Section F — Basic Computer Literacy",
+}
+
 SKIP_LINE_PREFIXES = (
     "ODISHA POLICE CONSTABLE",
+    "COMPETITIVE EXAM SERIES",
     "PAPER 1",
     "MOCK TEST",
     "ଓଡ଼ିଶା ପୋଲିସ କନଷ୍ଟେବଳ ମକ୍",
     "Total Questions:",
     "Instructions (",
     "deducted for each wrong answer",
+    "be deducted for each wrong answer",
     "ପାଇଁ ୦.୨୫ ନମ୍ବର କଟାଯିବ",
+    "ପ୍ରତ୍ୟେକ ଭୁଲ୍ ଉତ୍ତର ପାଇଁ",
+    "Syllabus followed:",
+    "Section Subject Questions",
     "ANSWER KEY",
     "Q. Ans Q. Ans",
     "SELECTED EXPLANATIONS",
     "QUICK NOTES",
+    "SOLUTIONS —",
+    "— End of Mock Test",
 )
 
 
@@ -115,63 +135,140 @@ def dp_align_spaces(p_line: str, i_line: str) -> str:
 
 def normalize_odia(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
-    # Collapse decomposed nukta letters back to precomposed Odia syllables
     text = text.replace("ଡ\u0b3c", "ଡ଼").replace("ଢ\u0b3c", "ଢ଼")
-    # Clean spaces before punctuation that sometimes appear after parentheses
-    text = re.sub(r"\s+([,?;:!।\)])", r"\1", text)
+    text = re.sub(r"\s+([,।\)])", r"\1", text)
     text = re.sub(r"\(\s+", "(", text)
     text = re.sub(r" {2,}", " ", text)
     return text.strip()
 
 
-def extract_aligned_pages(pdf_path: Path) -> list[list[tuple[str, float]]]:
-    pages_out: list[list[tuple[str, float]]] = []
-    doc = pdfium.PdfDocument(str(pdf_path))
-    with pdfplumber.open(str(pdf_path)) as pdf:
-        if len(pdf.pages) != len(doc):
-            raise RuntimeError(f"Page count mismatch in {pdf_path.name}")
-        for pno in range(len(pdf.pages)):
-            chars = pdf.pages[pno].chars
-            p_rows: list[tuple[str, float]] = []
-            cur: list[str] = []
-            min_x: float | None = None
+def plumber_rows_for_page(page: pdfplumber.page.Page) -> list[tuple[str, float, float, float]]:
+    """Build (text, min_x, top, bottom) rows in PDF stream order, preserving superscripts."""
+    chars = page.chars
+    rows: list[list[dict]] = []
+    cur: list[dict] = []
+    prev_c = None
+    for c in chars:
+        if prev_c and abs(c["top"] - prev_c["top"]) > 5.0 and cur:
+            rows.append(cur)
+            cur = []
             prev_c = None
-            for c in chars:
-                t = c["text"]
-                if prev_c and abs(c["top"] - prev_c["top"]) > 5.0 and cur:
-                    joined = "".join(cur).strip()
-                    if joined:
-                        p_rows.append((joined, min_x or 0.0))
-                    cur = []
-                    min_x = None
-                    prev_c = None
-                if t == " ":
-                    if cur and cur[-1] != " ":
-                        cur.append(" ")
-                    continue
-                if prev_c and c["x0"] - prev_c["x1"] > 14.0 and cur and cur[-1] != " ":
-                    cur.append(" ")
-                cur.append(t)
-                if min_x is None or c["x0"] < min_x:
-                    min_x = float(c["x0"])
-                prev_c = c
-            if cur:
-                joined = "".join(cur).strip()
-                if joined:
-                    p_rows.append((joined, min_x or 0.0))
+        cur.append(c)
+        prev_c = c
+    if cur:
+        rows.append(cur)
 
-            tp = doc[pno].get_textpage()
-            i_lines = [l.strip() for l in tp.get_text_range(0, tp.count_chars()).splitlines() if l.strip()]
-            if len(p_rows) != len(i_lines):
-                raise RuntimeError(
-                    f"Line count mismatch in {pdf_path.name} p{pno+1}: plumber={len(p_rows)} vs pdfium={len(i_lines)}"
+    out: list[tuple[str, float, float, float]] = []
+    for r in rows:
+        non_ws = [c for c in r if c["text"].strip()]
+        if not non_ws:
+            continue
+        max_size = max(float(c["size"]) for c in non_ws)
+        base_top = max(float(c["top"]) for c in non_ws if float(c["size"]) >= max_size - 0.8)
+        parts: list[str] = []
+        pc = None
+        for c in r:
+            t = c["text"]
+            if t == " ":
+                if parts and parts[-1] != " ":
+                    parts.append(" ")
+                continue
+            if pc and c["x0"] - pc["x1"] > 14.0 and parts and parts[-1] != " ":
+                parts.append(" ")
+            if t.isdigit() and float(c["size"]) <= max_size - 1.2 and float(c["top"]) <= base_top - 1.5:
+                parts.append(t.translate(SUPERSCRIPT_DIGITS))
+            else:
+                parts.append(t)
+            pc = c
+        joined = "".join(parts).strip()
+        if joined:
+            out.append(
+                (
+                    joined,
+                    min(float(c["x0"]) for c in non_ws),
+                    min(float(c["top"]) for c in non_ws),
+                    max(float(c["bottom"]) for c in non_ws),
                 )
-            aligned: list[tuple[str, float]] = []
-            for (p_text, row_x), i_text in zip(p_rows, i_lines):
-                clean = normalize_odia(dp_align_spaces(p_text, i_text))
-                aligned.append((clean, row_x))
-            pages_out.append(aligned)
-    return pages_out
+            )
+    return out
+
+
+def preprocess_pdfium_text(raw: str) -> list[str]:
+    # Collapse exponent-only splits such as "3\r\n45?" -> "3⁴⁵?" and "3\r\n45 ର" -> "3⁴⁵ ର"
+    fixed = re.sub(
+        r"(\b\d)\r?\n(\d{1,3})(\??(?:\s+ର\b|\s|$))",
+        lambda m: f"{m.group(1)}{m.group(2).translate(SUPERSCRIPT_DIGITS)}{m.group(3)}",
+        raw,
+    )
+    return [ln.strip() for ln in fixed.splitlines() if ln.strip()]
+
+
+def odia_skeleton(s: str) -> str:
+    return "".join(ch for ch in s if ("\u0b05" <= ch <= "\u0b39") or ("\u0b5c" <= ch <= "\u0b61") or ch.isdigit())
+
+
+def match_plumber_row(
+    i_line: str,
+    p_rows: list[tuple[str, float, float, float]],
+    cursor: int,
+) -> tuple[int, tuple[str, float, float, float] | None]:
+    if not p_rows:
+        return cursor, None
+    i_has_odia = bool(re.search(r"[\u0b00-\u0b7f]", i_line))
+    if cursor < len(p_rows) and len(p_rows) == 1:
+        return cursor + 1, p_rows[0]
+
+    # Try exact sequential match when counts are close, or fuzzy skeleton search in nearby window
+    best_idx = min(cursor, len(p_rows) - 1)
+    best_score = -1.0
+    i_skel = odia_skeleton(i_line)
+    i_ascii = re.sub(r"[^a-zA-Z0-9]", "", i_line)[:18]
+    start = max(0, cursor - 2)
+    end = min(len(p_rows), cursor + 6)
+    for idx in range(start, end):
+        pt = p_rows[idx][0]
+        score = 0.0
+        if idx == cursor:
+            score += 0.5
+        if i_has_odia and (re.search(r"[\u0b00-\u0b7f]", pt) or "\x00" in pt):
+            p_skel = odia_skeleton(pt)
+            common = sum(1 for ch in set(i_skel) if ch in p_skel)
+            score += 2.0 + common - 0.1 * abs(len(p_skel) - len(i_skel))
+        elif i_ascii and re.sub(r"[^a-zA-Z0-9]", "", pt)[:18] == i_ascii:
+            score += 5.0
+        if score > best_score:
+            best_score = score
+            best_idx = idx
+    return best_idx + 1, p_rows[best_idx]
+
+
+def extract_aligned_pages(pdf_path: Path) -> tuple[list[list[dict]], pdfium.PdfDocument, pdfplumber.PDF]:
+    doc = pdfium.PdfDocument(str(pdf_path))
+    pdf = pdfplumber.open(str(pdf_path))
+    if len(pdf.pages) != len(doc):
+        raise RuntimeError(f"Page count mismatch in {pdf_path.name}")
+
+    pages_out: list[list[dict]] = []
+    for pno in range(len(pdf.pages)):
+        p_rows = plumber_rows_for_page(pdf.pages[pno])
+        tp = doc[pno].get_textpage()
+        i_lines = preprocess_pdfium_text(tp.get_text_range(0, tp.count_chars()))
+
+        aligned: list[dict] = []
+        if len(p_rows) == len(i_lines):
+            pairs = list(zip(p_rows, i_lines))
+        else:
+            pairs = []
+            cursor = 0
+            for i_text in i_lines:
+                cursor, matched = match_plumber_row(i_text, p_rows, cursor)
+                pairs.append((matched or (i_text, 0.0, 0.0, 0.0), i_text))
+
+        for (p_text, row_x, top, bot), i_text in pairs:
+            clean = normalize_odia(dp_align_spaces(p_text, i_text))
+            aligned.append({"text": clean, "min_x": row_x, "top": top, "bottom": bot})
+        pages_out.append(aligned)
+    return pages_out, doc, pdf
 
 
 def is_skip_line(text: str) -> bool:
@@ -180,18 +277,18 @@ def is_skip_line(text: str) -> bool:
             return True
     if re.match(r"^MOCK TEST\s*[–-]\s*\d+\s+Page\s+\d+", text):
         return True
+    if re.match(r"^\(Q\.\d+\s*[–-]\s*Q\.\d+\)$", text):
+        return True
+    if re.match(r"^[A-F]\s+.+\s+Q\.\d+\s*[–-]\s*Q\.\d+\s*\(\d+\)$", text):
+        return True
     return False
 
 
 def format_bilingual_prompt(prompt_lines: list[str]) -> str:
-    """Keep English stem together and Odia translation directly on the line below."""
     if len(prompt_lines) <= 1:
         return prompt_lines[0] if prompt_lines else ""
-
-    # Separate contiguous non-Odia/English lead lines from trailing Odia translation lines
     has_odia = [bool(re.search(r"[\u0b00-\u0b7f]", ln)) for ln in prompt_lines]
     if any(has_odia) and not all(has_odia):
-        # Find transition from English lines to Odia translation lines
         split_idx = next((idx for idx, flag in enumerate(has_odia) if flag), len(prompt_lines))
         en_part = " ".join(prompt_lines[:split_idx]).strip()
         or_part = " ".join(prompt_lines[split_idx:]).strip()
@@ -200,176 +297,364 @@ def format_bilingual_prompt(prompt_lines: list[str]) -> str:
     return " ".join(prompt_lines).strip()
 
 
-def section_for_qnum(qnum: int) -> str:
-    if 1 <= qnum <= 20:
-        return SECTION_TITLES["A"]
-    if 21 <= qnum <= 35:
-        return SECTION_TITLES["B"]
-    if 36 <= qnum <= 55:
-        return SECTION_TITLES["C"]
-    if 56 <= qnum <= 70:
-        return SECTION_TITLES["D"]
-    if 71 <= qnum <= 85:
-        return SECTION_TITLES["E"]
-    if 86 <= qnum <= 100:
-        return SECTION_TITLES["F"]
+def section_for_qnum(qnum: int, series: int) -> str:
+    if series == 1:
+        if 1 <= qnum <= 20:
+            return SERIES_1_SECTIONS["A"]
+        if 21 <= qnum <= 35:
+            return SERIES_1_SECTIONS["B"]
+        if 36 <= qnum <= 55:
+            return SERIES_1_SECTIONS["C"]
+        if 56 <= qnum <= 70:
+            return SERIES_1_SECTIONS["D"]
+        if 71 <= qnum <= 85:
+            return SERIES_1_SECTIONS["E"]
+        if 86 <= qnum <= 100:
+            return SERIES_1_SECTIONS["F"]
+    else:
+        if 1 <= qnum <= 15:
+            return SERIES_2_SECTIONS["A"]
+        if 16 <= qnum <= 30:
+            return SERIES_2_SECTIONS["B"]
+        if 31 <= qnum <= 55:
+            return SERIES_2_SECTIONS["C"]
+        if 56 <= qnum <= 70:
+            return SERIES_2_SECTIONS["D"]
+        if 71 <= qnum <= 85:
+            return SERIES_2_SECTIONS["E"]
+        if 86 <= qnum <= 100:
+            return SERIES_2_SECTIONS["F"]
     raise ValueError(f"Unexpected question number: {qnum}")
 
 
-def parse_mock(mock_num: int) -> dict:
+def crop_question_image(
+    doc: pdfium.PdfDocument,
+    plumber_pdf: pdfplumber.PDF,
+    page_idx: int,
+    y_start: float,
+    y_limit: float,
+    out_path: Path,
+) -> None:
+    pg = plumber_pdf.pages[page_idx]
+    shapes = [
+        s
+        for s in (pg.rects + pg.curves + pg.lines)
+        if float(s["top"]) >= y_start - 8.0
+        and float(s["bottom"]) <= y_limit - 2.0
+        and (float(s["x1"]) - float(s["x0"])) < 490.0
+    ]
+    lines_in_band = [
+        l
+        for l in (pg.extract_text_lines() or [])
+        if float(l["top"]) >= y_start - 2.0 and float(l["bottom"]) <= y_limit - 2.0
+    ]
+    if not shapes and not lines_in_band:
+        raise RuntimeError(f"Empty crop region p{page_idx + 1} y={y_start:.1f}..{y_limit:.1f}")
+
+    top_candidates = [float(s["top"]) for s in shapes] + [float(l["top"]) for l in lines_in_band]
+    bot_candidates = [float(s["bottom"]) for s in shapes] + [float(l["bottom"]) for l in lines_in_band]
+    crop_y0 = max(y_start - 1.0, min(top_candidates) - 4.0)
+    crop_y1 = min(y_limit - 2.0, max(bot_candidates) + 6.0)
+
+    scale = 3.0
+    pil_full: Image.Image = doc[page_idx].render(scale=scale).to_pil()
+    left_px = max(0, int(35 * scale))
+    right_px = min(pil_full.width, int(560 * scale))
+    top_px = max(0, int(crop_y0 * scale))
+    bot_px = min(pil_full.height, int(crop_y1 * scale))
+
+    cropped = pil_full.crop((left_px, top_px, right_px, bot_px)).convert("P", palette=Image.Palette.ADAPTIVE, colors=64)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    cropped.save(out_path, format="PNG", optimize=True)
+
+
+def parse_mock(mock_num: int, series: int) -> dict:
     pdf_path = PDF_DIR / f"Mock_Test_{mock_num:02d}.pdf"
-    pages = extract_aligned_pages(pdf_path)
+    pages, doc, plumber_pdf = extract_aligned_pages(pdf_path)
+    try:
+        key_pno = next(i for i, pg in enumerate(pages) if any(row["text"].startswith("ANSWER KEY") for row in pg))
 
-    # Locate Answer Key page (100 questions end right before it)
-    key_pno = next(i for i, pg in enumerate(pages) if any(ln.startswith("ANSWER KEY") for ln, _ in pg))
+        questions: list[dict] = []
+        cur_q: dict | None = None
+        in_options = False
+        last_left_opt: str | None = None
+        last_right_opt: str | None = None
+        expected_qnum = 1
 
-    # 1. Parse Questions (pages 0 .. key_pno - 1)
-    questions: list[dict] = []
-    cur_q: dict | None = None
-    in_options = False
-    last_left_opt: str | None = None
-    last_right_opt: str | None = None
-    expected_qnum = 1
+        # Shared context state (Reading passage for Q29-30, DI table for Q69-70 in series 2)
+        in_passage = False
+        passage_lines: list[str] = []
+        shared_passage: str | None = None
+        table_media: dict | None = None
+        table_intro_en: str | None = None
+        table_intro_or: str | None = None
+        in_table_caption = False
+        table_caption_end_y: tuple[int, float] | None = None
 
-    for pno in range(key_pno):
-        for text, min_x in pages[pno]:
-            if is_skip_line(text):
-                continue
-            sec_m = re.match(r"^SECTION\s*[–-]\s*([A-F])\s*:", text)
-            if sec_m:
-                continue
+        # Track question visual bounds for figure crops (Q81-Q85 in series 2)
+        q_visual_bounds: dict[int, dict] = {}
 
-            q_m = re.match(r"^(\d{1,3})\.\s+(.+)$", text)
-            if q_m and int(q_m.group(1)) == expected_qnum:
-                if cur_q is not None:
-                    questions.append(cur_q)
-                cur_q = {
-                    "num": expected_qnum,
-                    "section": section_for_qnum(expected_qnum),
-                    "prompt_lines": [q_m.group(2).strip()],
-                    "options": {},
+        for pno in range(key_pno):
+            pg_rows = pages[pno]
+            for r_idx, row in enumerate(pg_rows):
+                text = row["text"]
+                min_x = row["min_x"]
+
+                if is_skip_line(text):
+                    continue
+
+                if re.match(r"^SECTION\s*[–-]\s*([A-F])\s*:", text):
+                    if cur_q is not None and cur_q["num"] in q_visual_bounds and q_visual_bounds[cur_q["num"]].get("limit") is None:
+                        if q_visual_bounds[cur_q["num"]]["page"] == pno:
+                            q_visual_bounds[cur_q["num"]]["limit"] = row["top"]
+                    in_passage = False
+                    in_table_caption = False
+                    continue
+
+                if text.startswith("Read the passage and answer"):
+                    in_passage = True
+                    passage_lines = []
+                    continue
+
+                if text.startswith("Study the table below and answer"):
+                    in_table_caption = True
+                    table_intro_en = text
+                    table_intro_or = None
+                    table_caption_end_y = (pno, row["bottom"])
+                    continue
+
+                q_m = re.match(r"^(\d{1,3})\.\s+(.+)$", text)
+                if q_m and int(q_m.group(1)) == expected_qnum:
+                    qnum = expected_qnum
+                    if in_passage:
+                        shared_passage = re.sub(r"(\w)-\s+(\w)", r"\1-\2", " ".join(passage_lines)).strip()
+                        in_passage = False
+                    if in_table_caption:
+                        in_table_caption = False
+                        if table_caption_end_y is not None:
+                            tbl_pno, tbl_start_y = table_caption_end_y
+                            key = f"question-images/full-mocks/mixed/mock-{mock_num:02d}-q069.png"
+                            crop_question_image(doc, plumber_pdf, tbl_pno, tbl_start_y + 2.0, row["top"], ROOT / "private-data" / key)
+                            table_media = {
+                                "storageKey": key,
+                                "mimeType": "image/png",
+                                "altText": f"Mock Test {mock_num:02d} Quantitative Aptitude data table for Q.69 and Q.70",
+                                "position": 0,
+                            }
+
+                    if cur_q is not None:
+                        if cur_q["num"] in q_visual_bounds and q_visual_bounds[cur_q["num"]].get("limit") is None:
+                            if q_visual_bounds[cur_q["num"]]["page"] == pno:
+                                q_visual_bounds[cur_q["num"]]["limit"] = row["top"]
+                        questions.append(cur_q)
+
+                    cur_q = {
+                        "num": qnum,
+                        "section": section_for_qnum(qnum, series),
+                        "prompt_lines": [q_m.group(2).strip()],
+                        "options": {},
+                        "passage": shared_passage if (series == 2 and qnum in (29, 30)) else None,
+                        "table_media": table_media if (series == 2 and qnum in (69, 70)) else None,
+                        "table_intro": (
+                            f"{table_intro_en}\n{table_intro_or}"
+                            if (series == 2 and qnum in (69, 70) and table_intro_en and table_intro_or)
+                            else None
+                        ),
+                    }
+                    if series == 2 and 81 <= qnum <= 85:
+                        q_visual_bounds[qnum] = {"page": pno, "start": row["bottom"], "limit": None}
+
+                    expected_qnum += 1
+                    in_options = False
+                    last_left_opt = None
+                    last_right_opt = None
+                    continue
+
+                if in_passage:
+                    passage_lines.append(text)
+                    continue
+
+                if in_table_caption:
+                    if re.search(r"[\u0b00-\u0b7f]", text) and text.endswith("):"):
+                        table_intro_or = text
+                        table_caption_end_y = (pno, row["bottom"])
+                    continue
+
+                if cur_q is None:
+                    continue
+
+                # Ignore figure-box isolated glyphs like "→ → → ?", "mirror", "water" on Q81-Q85
+                if series == 2 and 81 <= cur_q["num"] <= 85 and in_options is False:
+                    if re.fullmatch(r"[→?:\s]+|mirror|water", text):
+                        continue
+
+                # Only enter/parse options when a line starts with (A)-(D) or already in options and contains option markers
+                starts_with_opt = bool(re.match(r"^\s*\(([A-D])\)", text))
+                opt_matches = list(re.finditer(r"\(([A-D])\)\s*", text))
+                if opt_matches and starts_with_opt:
+                    in_options = True
+                    # Pure image option row: "(A) (B) (C) (D)"
+                    if re.fullmatch(r"(?:\([A-D]\)\s*){2,4}", text):
+                        for lbl in re.findall(r"\(([A-D])\)", text):
+                            cur_q["options"][lbl] = f"Figure ({lbl})"
+                        continue
+                    for idx, m in enumerate(opt_matches):
+                        lbl = m.group(1)
+                        start = m.end()
+                        end = opt_matches[idx + 1].start() if idx + 1 < len(opt_matches) else len(text)
+                        val = text[start:end].strip()
+                        cur_q["options"][lbl] = val
+                        if lbl in ("A", "C"):
+                            last_left_opt = lbl
+                        else:
+                            last_right_opt = lbl
+                    continue
+
+                if in_options:
+                    # For series 2 Q81-85, skip stray figure labels if options already populated
+                    if series == 2 and 81 <= cur_q["num"] <= 85:
+                        continue
+                    target_lbl = last_left_opt if min_x < 250.0 else last_right_opt
+                    if not target_lbl:
+                        target_lbl = last_right_opt or last_left_opt
+                    if not target_lbl:
+                        raise RuntimeError(f"Orphan option line in Mock {mock_num} Q{cur_q['num']}: {text}")
+                    cur_q["options"][target_lbl] = f"{cur_q['options'][target_lbl]} {text}".strip()
+                else:
+                    cur_q["prompt_lines"].append(text)
+                    if cur_q["num"] in q_visual_bounds:
+                        q_visual_bounds[cur_q["num"]]["start"] = row["bottom"]
+
+        if cur_q is not None:
+            questions.append(cur_q)
+
+        # Crop Q81-Q85 vector diagrams for series 2
+        fig_media_by_q: dict[int, dict] = {}
+        if series == 2:
+            for qnum in range(81, 86):
+                b = q_visual_bounds[qnum]
+                y_lim = b["limit"] if b["limit"] is not None else 808.0
+                key = f"question-images/full-mocks/mixed/mock-{mock_num:02d}-q{qnum:03d}.png"
+                crop_question_image(doc, plumber_pdf, b["page"], b["start"] + 2.0, y_lim, ROOT / "private-data" / key)
+                fig_media_by_q[qnum] = {
+                    "storageKey": key,
+                    "mimeType": "image/png",
+                    "altText": f"Mock Test {mock_num:02d} Q.{qnum} question diagram and answer figures (A) to (D)",
+                    "position": 0,
                 }
-                expected_qnum += 1
-                in_options = False
-                last_left_opt = None
-                last_right_opt = None
-                continue
 
-            if cur_q is None:
-                continue
+        if len(questions) != 100 or [q["num"] for q in questions] != list(range(1, 101)):
+            raise RuntimeError(f"Mock {mock_num} extracted {len(questions)} questions")
 
-            opt_matches = list(re.finditer(r"\(([A-D])\)\s*", text))
-            if opt_matches and (text.lstrip().startswith("(") or in_options):
-                in_options = True
-                for idx, m in enumerate(opt_matches):
-                    lbl = m.group(1)
-                    start = m.end()
-                    end = opt_matches[idx + 1].start() if idx + 1 < len(opt_matches) else len(text)
-                    val = text[start:end].strip()
-                    cur_q["options"][lbl] = val
-                    if lbl in ("A", "C"):
-                        last_left_opt = lbl
-                    else:
-                        last_right_opt = lbl
-                continue
+        # Answer Key page (stop before SOLUTIONS on the same page!)
+        key_lines = []
+        for row in pages[key_pno]:
+            if row["text"].startswith("SOLUTIONS"):
+                break
+            key_lines.append(row["text"])
+        pairs = re.findall(r"\b(\d{1,3})\s*\(([A-D])\)", "\n".join(key_lines))
+        answer_key = {int(q): ans for q, ans in pairs}
+        if len(answer_key) != 100 or set(answer_key.keys()) != set(range(1, 101)):
+            raise RuntimeError(f"Mock {mock_num} answer key incomplete: got {len(answer_key)} items")
 
-            if in_options:
-                target_lbl = last_left_opt if min_x < 250.0 else last_right_opt
-                if not target_lbl:
-                    target_lbl = last_right_opt or last_left_opt
-                if not target_lbl:
-                    raise RuntimeError(f"Orphan option line in Mock {mock_num} Q{cur_q['num']}: {text}")
-                cur_q["options"][target_lbl] = f"{cur_q['options'][target_lbl]} {text}".strip()
+        # Explanations / Solutions (starts on key_pno if SOLUTIONS present, plus subsequent pages)
+        explanations: dict[int, tuple[str, str]] = {}
+        cur_exp_q: int | None = None
+        cur_exp_ans: str | None = None
+        cur_exp_lines: list[str] = []
+        in_solutions = False
+
+        for pno in range(key_pno, len(pages)):
+            for row in pages[pno]:
+                text = row["text"]
+                if pno == key_pno:
+                    if text.startswith("SOLUTIONS"):
+                        in_solutions = True
+                        continue
+                    if not in_solutions:
+                        continue
+                if is_skip_line(text):
+                    continue
+                em = re.match(r"^Q\.(\d{1,3})\s*\(([A-D])\)\s*(.*)$", text)
+                if em:
+                    if cur_exp_q is not None and cur_exp_ans is not None:
+                        explanations[cur_exp_q] = (cur_exp_ans, " ".join(cur_exp_lines).strip())
+                    cur_exp_q = int(em.group(1))
+                    cur_exp_ans = em.group(2)
+                    rest = em.group(3).strip()
+                    cur_exp_lines = [rest] if rest else []
+                elif cur_exp_q is not None:
+                    cur_exp_lines.append(text)
+        if cur_exp_q is not None and cur_exp_ans is not None:
+            explanations[cur_exp_q] = (cur_exp_ans, " ".join(cur_exp_lines).strip())
+
+        staged_questions = []
+        slug = f"paper-1-mixed-{mock_num:02d}"
+        for q in questions:
+            qnum = q["num"]
+            opts = q["options"]
+            if set(opts.keys()) != {"A", "B", "C", "D"}:
+                raise RuntimeError(f"Mock {mock_num} Q{qnum} missing options: {list(opts.keys())}")
+            correct_lbl = answer_key[qnum]
+            if qnum in explanations:
+                exp_ans, exp_body = explanations[qnum]
+                if exp_ans != correct_lbl:
+                    raise RuntimeError(
+                        f"Mock {mock_num} Q{qnum} explanation key {exp_ans} != answer key {correct_lbl}"
+                    )
+                if exp_body.startswith(":"):
+                    detail = exp_body.lstrip(":").strip()
+                    explanation = f"Answer: ({correct_lbl}) {opts[correct_lbl]}\n{detail}"
+                elif ": " in exp_body:
+                    head, detail = exp_body.split(": ", 1)
+                    explanation = f"Answer: ({correct_lbl}) {head.strip()}\n{detail.strip()}"
+                else:
+                    explanation = f"Answer: ({correct_lbl}) {opts[correct_lbl]}\n{exp_body}"
             else:
-                cur_q["prompt_lines"].append(text)
+                explanation = f"Answer: ({correct_lbl}) {opts[correct_lbl]}"
 
-    if cur_q is not None:
-        questions.append(cur_q)
+            prompt = format_bilingual_prompt(q["prompt_lines"])
+            if q.get("passage"):
+                prompt = f"Read the passage and answer:\n{q['passage']}\n\n{prompt}"
+            elif q.get("table_intro"):
+                prompt = f"{q['table_intro']}\n\n{prompt}"
 
-    if len(questions) != 100 or [q["num"] for q in questions] != list(range(1, 101)):
-        raise RuntimeError(f"Mock {mock_num} extracted {len(questions)} questions")
+            for chk in [prompt, explanation, *opts.values()]:
+                if "\x00" in chk or "\ufffd" in chk:
+                    raise RuntimeError(f"Corrupt glyph found in Mock {mock_num} Q{qnum}: {chk}")
 
-    # 2. Parse Answer Key (page key_pno)
-    key_text = "\n".join(ln for ln, _ in pages[key_pno])
-    pairs = re.findall(r"\b(\d{1,3})\s*\(([A-D])\)", key_text)
-    answer_key = {int(q): ans for q, ans in pairs}
-    if len(answer_key) != 100 or set(answer_key.keys()) != set(range(1, 101)):
-        raise RuntimeError(f"Mock {mock_num} answer key incomplete: got {len(answer_key)} items")
+            media_list = []
+            if qnum in fig_media_by_q:
+                media_list.append(fig_media_by_q[qnum])
+            elif q.get("table_media"):
+                media_list.append(q["table_media"])
 
-    # 3. Parse Explanations & Quick Notes (pages key_pno + 1 .. end)
-    explanations: dict[int, tuple[str, str]] = {}
-    cur_exp_q: int | None = None
-    cur_exp_ans: str | None = None
-    cur_exp_lines: list[str] = []
-
-    for pno in range(key_pno + 1, len(pages)):
-        for text, _ in pages[pno]:
-            if is_skip_line(text):
-                continue
-            em = re.match(r"^Q\.(\d{1,3})\s*\(([A-D])\)\s*(.+)$", text)
-            if em:
-                if cur_exp_q is not None and cur_exp_ans is not None:
-                    explanations[cur_exp_q] = (cur_exp_ans, " ".join(cur_exp_lines).strip())
-                cur_exp_q = int(em.group(1))
-                cur_exp_ans = em.group(2)
-                cur_exp_lines = [em.group(3).strip()]
-            elif cur_exp_q is not None:
-                cur_exp_lines.append(text)
-    if cur_exp_q is not None and cur_exp_ans is not None:
-        explanations[cur_exp_q] = (cur_exp_ans, " ".join(cur_exp_lines).strip())
-
-    # 4. Assemble staged questions & validate every option, key, and glyph
-    staged_questions = []
-    slug = f"paper-1-mixed-{mock_num:02d}"
-    for q in questions:
-        qnum = q["num"]
-        opts = q["options"]
-        if set(opts.keys()) != {"A", "B", "C", "D"}:
-            raise RuntimeError(f"Mock {mock_num} Q{qnum} missing options: {list(opts.keys())}")
-        correct_lbl = answer_key[qnum]
-        if qnum in explanations:
-            exp_ans, exp_body = explanations[qnum]
-            if exp_ans != correct_lbl:
-                raise RuntimeError(
-                    f"Mock {mock_num} Q{qnum} explanation key {exp_ans} != answer key {correct_lbl}"
-                )
-            if ": " in exp_body:
-                head, detail = exp_body.split(": ", 1)
-                explanation = f"Answer: ({correct_lbl}) {head.strip()}\n{detail.strip()}"
-            else:
-                explanation = f"Answer: ({correct_lbl}) {opts[correct_lbl]}\n{exp_body}"
-        else:
-            explanation = f"Answer: ({correct_lbl}) {opts[correct_lbl]}"
-
-        prompt = format_bilingual_prompt(q["prompt_lines"])
-        # Guard against zero bytes or missing glyph artifacts
-        for chk in [prompt, explanation, *opts.values()]:
-            if "\x00" in chk or "\ufffd" in chk:
-                raise RuntimeError(f"Corrupt glyph found in Mock {mock_num} Q{qnum}: {chk}")
-
-        staged_questions.append(
-            {
-                "id": f"{slug}-q{qnum:03d}",
-                "position": qnum,
-                "section": q["section"],
-                "prompt": prompt,
-                "focusWord": None,
-                "explanation": explanation,
-                "isOriginal": False,
-                "marks": 1,
-                "options": [
-                    {"label": lbl, "text": opts[lbl], "isCorrect": lbl == correct_lbl}
-                    for lbl in ("A", "B", "C", "D")
-                ],
-            }
-        )
+            staged_questions.append(
+                {
+                    "id": f"{slug}-q{qnum:03d}",
+                    "position": qnum,
+                    "section": q["section"],
+                    "prompt": prompt,
+                    "focusWord": None,
+                    "explanation": explanation,
+                    "isOriginal": False,
+                    "marks": 1,
+                    "options": [
+                        {"label": lbl, "text": opts[lbl], "isCorrect": lbl == correct_lbl}
+                        for lbl in ("A", "B", "C", "D")
+                    ],
+                    **({"media": media_list} if media_list else {}),
+                }
+            )
+    finally:
+        plumber_pdf.close()
 
     return {
         "slug": slug,
         "title": f"Mixed Mock Test – {mock_num:02d}",
         "description": (
             f"Odisha Police Constable Mixed Chapter Mock Test {mock_num:02d}: 100 bilingual MCQs "
-            "(General Knowledge, Computer, Arithmetic, Reasoning, Odia Language, and English Language) · +1 / -0.25 · 120 mins."
+            "(Odia, English, GK, Arithmetic/Quantitative Aptitude, Reasoning, and Computer) · +1 / -0.25 · 120 mins."
         ),
         "durationMins": 120,
         "totalMarks": 100,
@@ -379,7 +664,8 @@ def parse_mock(mock_num: int) -> dict:
 
 
 def main() -> None:
-    tests = [parse_mock(i) for i in range(1, 6)]
+    specs = [(i, 1) for i in range(1, 6)] + [(6, 2), (7, 2)]
+    tests = [parse_mock(mock_num, series) for mock_num, series in specs]
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps({"tests": tests}, ensure_ascii=False, indent=2), encoding="utf-8")
     total_qs = sum(len(t["questions"]) for t in tests)
