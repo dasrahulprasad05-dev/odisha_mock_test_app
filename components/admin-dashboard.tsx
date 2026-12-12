@@ -168,6 +168,30 @@ export default function AdminDashboard() {
     }
   }
 
+  async function publishPendingTests(
+    subject: "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Paper 1" | "Paper 2" | "ALL",
+    pendingIds: string[],
+  ) {
+    if (!pendingIds.length) return;
+    setWorkingId(`pending-${subject}`);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/tests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "publish-pending", subject, testIds: pendingIds }),
+      });
+      const data = (await response.json()) as { error?: string; updatedCount?: number };
+      if (!response.ok) throw new Error(data.error ?? "Pending tests could not be published.");
+      setNotice(`Published ${data.updatedCount ?? 0} pending test(s).`);
+      await loadTests();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Pending tests could not be published.");
+    } finally {
+      setWorkingId("");
+    }
+  }
+
   const draftCount = tests.filter((t) => t.status === "DRAFT").length;
   const publishedCount = tests.filter((t) => t.status === "PUBLISHED").length;
 
@@ -219,6 +243,11 @@ export default function AdminDashboard() {
     });
   }, [subjectScopedTests, statusFilter, testSearch]);
 
+  const filteredPendingTests = useMemo(
+    () => filteredTests.filter((test) => test.status === "DRAFT"),
+    [filteredTests],
+  );
+
   return (
     <StudyShell
       active="admin"
@@ -232,7 +261,7 @@ export default function AdminDashboard() {
             <span className="app-nav-icon">👥</span>Students ({totalStudents})
           </button>
           <button type="button" className={`app-nav-link ${tab === "tests" ? "active" : ""}`} onClick={() => setTab("tests")}>
-            <span className="app-nav-icon">▤</span>Tests ({draftCount} draft)
+            <span className="app-nav-icon">▤</span>Tests ({draftCount} pending)
           </button>
         </>
       }
@@ -244,7 +273,7 @@ export default function AdminDashboard() {
           <p>
             {tab === "students"
               ? "Grant, extend, suspend, or revoke test-pack access and manage student accounts."
-              : `${publishedCount} published, ${draftCount} draft tests in PostgreSQL.`}
+              : `${publishedCount} published, ${draftCount} pending (draft) tests in PostgreSQL.`}
           </p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -401,7 +430,7 @@ export default function AdminDashboard() {
               </h2>
               <span>Filter by subject or status, then publish reviewed tests to students</span>
             </div>
-            <div className="admin-actions">
+            <div className="admin-actions" role="toolbar" aria-label="Test publishing actions">
               <label className="search-input-wrap" style={{ width: 220 }}>
                 <span>⌕</span>
                 <input
@@ -411,11 +440,30 @@ export default function AdminDashboard() {
                   aria-label="Search tests"
                 />
               </label>
-              <button className="btn btn-primary btn-sm" disabled={Boolean(workingId)} onClick={() => void bulkPublishSubject(subjectFilter, "PUBLISHED")}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                aria-disabled={Boolean(workingId) || filteredPendingTests.length === 0}
+                disabled={Boolean(workingId) || filteredPendingTests.length === 0}
+                onClick={() => void publishPendingTests(subjectFilter, filteredPendingTests.map((t) => t.id))}
+              >
+                Publish pending ({filteredPendingTests.length})
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={Boolean(workingId)}
+                onClick={() => void bulkPublishSubject(subjectFilter, "PUBLISHED")}
+              >
                 Publish {subjectFilter === "ALL" ? "all" : subjectFilter}
               </button>
               {subjectFilter !== "ALL" && (
-                <button className="btn btn-warning btn-sm" disabled={Boolean(workingId)} onClick={() => void bulkPublishSubject(subjectFilter, "DRAFT")}>
+                <button
+                  type="button"
+                  className="btn btn-warning btn-sm"
+                  disabled={Boolean(workingId)}
+                  onClick={() => void bulkPublishSubject(subjectFilter, "DRAFT")}
+                >
                   Draft {subjectFilter}
                 </button>
               )}
@@ -423,7 +471,7 @@ export default function AdminDashboard() {
           </div>
 
           <div className="admin-filter-bar">
-            <div className="filter-pills" role="tablist" aria-label="Filter tests by subject">
+            <div className="filter-pills is-scrollable" role="tablist" aria-label="Filter tests by subject">
               {(["ALL", "Reasoning", "English", "Math", "Odia", "Computer", "GK", "Paper 1", "Paper 2"] as const).map((subject) => (
                 <button
                   key={subject}
@@ -437,12 +485,12 @@ export default function AdminDashboard() {
                 </button>
               ))}
             </div>
-            <div className="filter-pills is-compact" role="tablist" aria-label="Filter tests by status">
+            <div className="filter-pills is-compact is-scrollable" role="tablist" aria-label="Filter tests by status">
               {(
                 [
                   ["ALL", "All status"],
                   ["PUBLISHED", "Published"],
-                  ["DRAFT", "Draft"],
+                  ["DRAFT", "Pending"],
                   ["ARCHIVED", "Archived"],
                 ] as const
               ).map(([statusKey, label]) => (

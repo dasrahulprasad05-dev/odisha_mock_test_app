@@ -40,6 +40,11 @@ const UpdateTestSchema = z.discriminatedUnion("action", [
     subject: z.enum(["English", "Math", "Odia", "Reasoning", "Computer", "GK", "Paper 1", "Paper 2", "ALL"]),
     status: z.enum(["DRAFT", "PUBLISHED"]),
   }),
+  z.object({
+    action: z.literal("publish-pending"),
+    subject: z.enum(["English", "Math", "Odia", "Reasoning", "Computer", "GK", "Paper 1", "Paper 2", "ALL"]).optional().default("ALL"),
+    testIds: z.array(z.string().cuid()).max(250).optional(),
+  }),
 ]);
 
 export async function POST(request: NextRequest) {
@@ -84,6 +89,32 @@ export async function POST(request: NextRequest) {
       }),
     ]);
     return NextResponse.json({ ok: true });
+  }
+
+  if (parsed.data.action === "publish-pending") {
+    const { subject, testIds } = parsed.data;
+    const where = {
+      status: "DRAFT" as const,
+      ...(subject !== "ALL" ? { subject } : {}),
+      ...(testIds?.length ? { id: { in: testIds } } : {}),
+    };
+    const result = await prisma.$transaction(async (tx) => {
+      const updated = await tx.test.updateMany({
+        where,
+        data: { status: "PUBLISHED", publishedAt: now },
+      });
+      await tx.auditEvent.create({
+        data: {
+          actorId: auth.actor.id,
+          action: "TESTS_PUBLISH_PENDING",
+          entityType: "Test",
+          entityId: subject,
+          details: { count: updated.count },
+        },
+      });
+      return updated;
+    });
+    return NextResponse.json({ ok: true, updatedCount: result.count });
   }
 
   const { subject, status } = parsed.data;

@@ -1680,10 +1680,12 @@ a {
   font-weight: 600;
 }
 
-.filter-pills button.active {
+.filter-pills button.active,
+.filter-pills button[aria-selected="true"] {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.45);
 }
 
 .review-list {
