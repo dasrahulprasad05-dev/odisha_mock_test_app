@@ -30,7 +30,7 @@ export default function AdminDashboard() {
   const [page, setPage] = useState(1);
   const [tests, setTests] = useState<AdminTest[]>([]);
   const [subjectFilter, setSubjectFilter] = useState<
-    "ALL" | "Reasoning" | "English" | "Math" | "Odia" | "Computer" | "GK" | "Paper 1" | "Paper 2"
+    "ALL" | "Reasoning" | "English" | "Math" | "Odia" | "Computer" | "GK" | "Physics" | "Paper 1" | "Paper 2"
   >("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
   const [testSearch, setTestSearch] = useState("");
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
   }
 
   async function bulkPublishSubject(
-    subject: "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Paper 1" | "Paper 2" | "ALL",
+    subject: "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Physics" | "Paper 1" | "Paper 2" | "ALL",
     status: "DRAFT" | "PUBLISHED",
   ) {
     setWorkingId(`bulk-${subject}`);
@@ -169,7 +169,7 @@ export default function AdminDashboard() {
   }
 
   async function publishPendingTests(
-    subject: "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Paper 1" | "Paper 2" | "ALL",
+    subject: "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Physics" | "Paper 1" | "Paper 2" | "ALL",
     pendingIds: string[],
   ) {
     if (!pendingIds.length) return;
@@ -204,6 +204,7 @@ export default function AdminDashboard() {
       Odia: 0,
       Computer: 0,
       GK: 0,
+      Physics: 0,
       "Paper 1": 0,
       "Paper 2": 0,
     };
@@ -472,7 +473,7 @@ export default function AdminDashboard() {
 
           <div className="admin-filter-bar">
             <div className="filter-pills is-scrollable" role="tablist" aria-label="Filter tests by subject">
-              {(["ALL", "Reasoning", "English", "Math", "Odia", "Computer", "GK", "Paper 1", "Paper 2"] as const).map((subject) => (
+              {(["ALL", "Reasoning", "English", "Math", "Odia", "Computer", "GK", "Physics", "Paper 1", "Paper 2"] as const).map((subject) => (
                 <button
                   key={subject}
                   type="button"

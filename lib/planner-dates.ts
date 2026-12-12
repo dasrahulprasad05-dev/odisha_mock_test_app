@@ -80,6 +80,7 @@ const CORE_SUBJECT_ROTATION = [
   { subject: "Reasoning", chapterTask: "Reasoning visual & logic problems + speed test" },
   { subject: "Computer", chapterTask: "Computer & Cyber Safety notes + 100 MCQs" },
   { subject: "GK", chapterTask: "GK Economy, Science, Geography, History & Polity + 100 MCQs" },
+  { subject: "Physics", chapterTask: "Physics Class 11-12 Magnetism, EMI, Modern Physics & EM Waves + 100 MCQs" },
   { subject: "Paper 2", chapterTask: "Physics / Computer Science Class 12 topic revision" },
 ];
 

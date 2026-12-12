@@ -69,8 +69,8 @@ type ActiveAttemptRow = {
 };
 
 export type ChapterSubjectConfig = {
-  nav: "reasoning" | "english" | "math" | "odia" | "computer" | "gk";
-  subject: "Reasoning" | "English" | "Math" | "Odia" | "Computer" | "GK";
+  nav: "reasoning" | "english" | "math" | "odia" | "computer" | "gk" | "physics";
+  subject: "Reasoning" | "English" | "Math" | "Odia" | "Computer" | "GK" | "Physics";
   apiBase: string;
   totalBadgeCount: string;
   bookLabel: string;

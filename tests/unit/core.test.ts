@@ -47,6 +47,8 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch10-mirror-image-and-water-image"), 10);
     assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch11-figure-classification-odd-one-out"), 11);
     assert.equal(chapterNoFromSlug("GK", "gk-ch05-polity"), 5);
+    assert.equal(chapterNoFromSlug("Physics", "physics-ch03-magnetic-effects-of-current-and-magnetism"), 3);
+    assert.equal(chapterNoFromSlug("Physics", "physics-ch09-em-waves-and-communication-systems"), 9);
     assert.equal(chapterNoFromSlug("Odia", "odia-10-karaka-bibhakti"), 10);
   });
 });
@@ -261,6 +263,39 @@ describe("staged Reasoning JSON data integrity", () => {
         const assetFile = path.join(process.cwd(), "private-data", asset.storageKey);
         assert.equal(fs.existsSync(assetFile), true, `Missing image asset ${asset.storageKey}`);
       }
+    }
+  });
+});
+
+describe("staged Physics JSON data integrity", () => {
+  it("validates staged Physics chapters 3, 4, 6, 7, 8, and 9 if generated locally", () => {
+    const filePath = path.join(process.cwd(), "private-data", "imports", "physics-comm", "questions.json");
+    if (!fs.existsSync(filePath)) return;
+
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as {
+      chapters: Array<{ chapterNo: number; chapter: string; total: number }>;
+      questions: Array<{
+        id: string;
+        chapterNo: number;
+        position: number;
+        prompt: string;
+        explanation: string;
+        options: Array<{ label: string; text: string; isCorrect: boolean }>;
+      }>;
+    };
+
+    assert.deepEqual(
+      parsed.chapters.map((c) => c.chapterNo),
+      [3, 4, 6, 7, 8, 9],
+    );
+    assert.equal(parsed.questions.length, 1800);
+    for (const q of parsed.questions) {
+      assert.ok(q.prompt.trim().length > 0);
+      assert.ok(q.explanation.trim().length > 0);
+      assert.equal(q.options.length, 4);
+      assert.equal(q.options.filter((o) => o.isCorrect).length, 1);
+      assert.equal(q.prompt.includes("\ufffd"), false);
+      assert.equal(q.prompt.includes("\u0000"), false);
     }
   });
 });

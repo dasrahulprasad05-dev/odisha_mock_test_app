@@ -5,7 +5,7 @@ import { chapterNoFromSlug, type SubjectName } from "@/lib/test-engine";
 
 export const dynamic = "force-dynamic";
 
-const CHAPTER_SUBJECTS: SubjectName[] = ["Reasoning", "English", "Math", "Odia", "Computer", "GK"];
+const CHAPTER_SUBJECTS: SubjectName[] = ["Reasoning", "English", "Math", "Odia", "Computer", "GK", "Physics"];
 
 function testHref(subject: string, category: string, slug: string): string {
   if (subject === "Paper 1") return "/paper-1";

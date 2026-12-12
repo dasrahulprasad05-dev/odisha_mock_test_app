@@ -4,7 +4,7 @@ import { getOrSetCached } from "@/lib/server-cache";
 const PUBLISHED_CATALOG_TTL_MS = 120_000;
 const PUBLISHED_QUESTIONS_TTL_MS = 300_000;
 
-export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK";
+export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Physics";
 export type FullPaperSubject = "Paper 1" | "Paper 2";
 
 export function fullPaperDefaults(paper: FullPaperSubject) {
@@ -89,7 +89,21 @@ const GK_SLUG_CHAPTER: Record<string, number> = {
   "gk-ch05-polity": 5,
 };
 
+const PHYSICS_SLUG_CHAPTER: Record<string, number> = {
+  "physics-ch03-magnetic-effects-of-current-and-magnetism": 3,
+  "physics-ch04-electromagnetic-induction-and-alternating-current": 4,
+  "physics-ch06-dual-nature-of-radiation-and-matter": 6,
+  "physics-ch07-atoms-and-nuclei": 7,
+  "physics-ch08-semiconductor-electronics": 8,
+  "physics-ch09-em-waves-and-communication-systems": 9,
+};
+
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {
+  if (subject === "Physics") {
+    if (PHYSICS_SLUG_CHAPTER[slug]) return PHYSICS_SLUG_CHAPTER[slug];
+    const match = slug.match(/^physics-ch(\d+)-/);
+    return match ? Number(match[1]) : null;
+  }
   if (subject === "GK") {
     if (GK_SLUG_CHAPTER[slug]) return GK_SLUG_CHAPTER[slug];
     const match = slug.match(/^gk-ch(\d+)-/);

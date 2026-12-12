@@ -37,6 +37,7 @@ const SUBJECT_TAGS = [
   "Math",
   "Computer",
   "GK",
+  "Physics",
   "Paper 1",
   "Paper 2",
   "Revision",
