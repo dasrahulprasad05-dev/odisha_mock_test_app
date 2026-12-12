@@ -106,6 +106,14 @@ type Result = {
   review: ReviewQuestion[];
 };
 
+export type FullPaperTabsConfig = {
+  primaryLabel: string;
+  mixedLabel: string;
+  mixedSlugPrefix: string;
+  mixedEmptyTitle: string;
+  mixedEmptyBody: string;
+};
+
 export type FullPaperConfig = {
   nav: "paper-1" | "paper-2";
   paper: "Paper 1" | "Paper 2";
@@ -119,6 +127,7 @@ export type FullPaperConfig = {
   heroTitleEm: string;
   heroSubtitle: string;
   syllabusNote: string;
+  tabs?: FullPaperTabsConfig;
 };
 
 function formatScore(value: number) {
@@ -172,7 +181,13 @@ function buildImprovementNotes(result: Result, config: FullPaperConfig): string[
   return tips;
 }
 
-export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
+export default function FullPaperRoom({
+  config,
+  initialTab = "primary",
+}: {
+  config: FullPaperConfig;
+  initialTab?: "primary" | "mixed";
+}) {
   const { user, loaded: sessionLoaded, signOut } = useSession();
   const [tests, setTests] = useState<FullPaperTestMeta[]>([]);
   const [pack, setPack] = useState<TestPack | null>(null);
@@ -189,6 +204,7 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [notice, setNotice] = useState("");
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
+  const [activeTab, setActiveTab] = useState<"primary" | "mixed">(initialTab);
 
   const autoSubmittedRef = useRef(false);
   const answersRef = useRef<Record<string, string>>({});
@@ -426,6 +442,20 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
   }
 
   const improvementNotes = useMemo(() => (result ? buildImprovementNotes(result, config) : []), [config, result]);
+
+  const { primaryTests, mixedTests, visibleTests } = useMemo(() => {
+    if (!config.tabs) {
+      return { primaryTests: tests, mixedTests: [] as FullPaperTestMeta[], visibleTests: tests };
+    }
+    const prefix = config.tabs.mixedSlugPrefix;
+    const mixed = tests.filter((item) => item.slug.startsWith(prefix));
+    const primary = tests.filter((item) => !item.slug.startsWith(prefix));
+    return {
+      primaryTests: primary,
+      mixedTests: mixed,
+      visibleTests: activeTab === "mixed" ? mixed : primary,
+    };
+  }, [activeTab, config.tabs, tests]);
 
   return (
     <StudyShell
@@ -966,11 +996,38 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
               </div>
             </div>
 
+            {config.tabs && (
+              <div
+                className="filter-pills is-scrollable"
+                role="tablist"
+                aria-label={`${config.paper} mock test categories`}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "primary"}
+                  className={activeTab === "primary" ? "active" : ""}
+                  onClick={() => setActiveTab("primary")}
+                >
+                  {config.tabs.primaryLabel} ({primaryTests.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "mixed"}
+                  className={activeTab === "mixed" ? "active" : ""}
+                  onClick={() => setActiveTab("mixed")}
+                >
+                  {config.tabs.mixedLabel} ({mixedTests.length})
+                </button>
+              </div>
+            )}
+
             {loading ? (
               <div className="panel-card empty-box">Loading {config.paper} mock tests…</div>
-            ) : tests.length ? (
+            ) : visibleTests.length ? (
               <div className="card-grid cols-2">
-                {tests.map((test, index) => (
+                {visibleTests.map((test, index) => (
                   <article key={test.id} className="chapter-tile" style={{ cursor: "default" }}>
                     <div className="chapter-tile-top">
                       <span className={`chapter-badge ${index % 3 === 1 ? "tone-1" : index % 3 === 2 ? "tone-2" : ""}`}>
@@ -1030,6 +1087,11 @@ export default function FullPaperRoom({ config }: { config: FullPaperConfig }) {
                     </div>
                   </article>
                 ))}
+              </div>
+            ) : config.tabs && activeTab === "mixed" ? (
+              <div className="panel-card empty-box">
+                <b style={{ display: "block", marginBottom: 6 }}>{config.tabs.mixedEmptyTitle}</b>
+                <span>{config.tabs.mixedEmptyBody}</span>
               </div>
             ) : (
               <div className="panel-card empty-box">
