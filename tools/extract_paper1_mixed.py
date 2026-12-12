@@ -381,7 +381,7 @@ def parse_mock(mock_num: int) -> dict:
 def main() -> None:
     tests = [parse_mock(i) for i in range(1, 6)]
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(tests, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT_PATH.write_text(json.dumps({"tests": tests}, ensure_ascii=False, indent=2), encoding="utf-8")
     total_qs = sum(len(t["questions"]) for t in tests)
     print(f"Wrote {len(tests)} tests / {total_qs} questions to {OUT_PATH.relative_to(ROOT)}")
 
