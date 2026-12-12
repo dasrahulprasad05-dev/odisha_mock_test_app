@@ -229,3 +229,36 @@ describe("staged Paper 1 Mixed JSON data integrity", () => {
     }
   });
 });
+
+describe("staged Reasoning JSON data integrity", () => {
+  it("validates staged Reasoning chapters 1-11 and visual PNG assets if generated locally", () => {
+    const filePath = path.join(process.cwd(), "private-data", "imports", "reasoning-ousssc", "questions.json");
+    if (!fs.existsSync(filePath)) return;
+
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as {
+      chapters: Array<{ chapterNo: number; chapter: string; total: number }>;
+      questions: Array<{
+        id: string;
+        chapterNo: number;
+        position: number;
+        prompt: string;
+        explanation: string;
+        options: Array<{ label: string; text: string; isCorrect: boolean }>;
+        media?: Array<{ storageKey: string }>;
+      }>;
+    };
+
+    assert.equal(parsed.chapters.length, 11);
+    assert.equal(parsed.questions.length, 3500);
+    for (const q of parsed.questions) {
+      assert.ok(q.prompt.trim().length > 0);
+      assert.ok(q.explanation.trim().length > 0);
+      assert.equal(q.options.length, 4);
+      assert.equal(q.options.filter((o) => o.isCorrect).length, 1);
+      for (const asset of q.media ?? []) {
+        const assetFile = path.join(process.cwd(), "private-data", asset.storageKey);
+        assert.equal(fs.existsSync(assetFile), true, `Missing image asset ${asset.storageKey}`);
+      }
+    }
+  });
+});
