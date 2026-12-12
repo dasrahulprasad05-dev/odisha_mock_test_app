@@ -1,4 +1,6 @@
 import "dotenv/config";
+import dns from "node:dns";
+dns.setDefaultResultOrder("ipv4first");
 import { prisma } from "../lib/prisma.js";
 
 export type SeedQuestionInput = {
@@ -190,7 +192,7 @@ export async function upsertTestWithQuestions(params: {
         await tx.questionAsset.createMany({ data: allAssets });
       }
     },
-    { timeout: 60_000 },
+    { timeout: 120_000 },
   );
 
   return test;
