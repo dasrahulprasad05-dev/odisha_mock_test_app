@@ -1006,6 +1006,45 @@ DAYS.extend(
                 "overrides": {},
             },
         },
+        {
+            "day": 15,
+            "template": "v3",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day15_Mock_Test.pdf",
+            "keyPages": (13, 13),
+            "paper1": {
+                "slug": "paper-1-day-15-common-written-exam",
+                "title": "Day 15 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Literature, Authors & Works), English (Reading Comprehension), Computer (Emerging Technologies & Digital India), Reasoning (Dice & Cubes), GK (Sports & Awards), Aptitude (Boats & Streams, Pipes & Cisterns).",
+                "pages": list(range(2, 8)),
+                "solutionPages": list(range(14, 17)),
+                "passageGroups": [
+                    {"qStart": 16, "qEnd": 20, "page": 2, "clip": (25.0, 498.0, 575.0, 588.0)},
+                    {"qStart": 21, "qEnd": 25, "page": 3, "clip": (25.0, 30.0, 575.0, 120.0)},
+                    {"qStart": 26, "qEnd": 30, "page": 3, "clip": (25.0, 330.0, 575.0, 406.0)},
+                ],
+                "sections": [
+                    (1, 15, "Odia — Literature, Authors & Works (ଓଡ଼ିଆ ସାହିତ୍ୟ)"),
+                    (16, 30, "English — Reading Comprehension"),
+                    (31, 45, "Computer — Emerging Technologies & Digital India"),
+                    (46, 60, "Reasoning — Dice & Cubes"),
+                    (61, 80, "GK — Sports & Awards"),
+                    (81, 100, "Aptitude — Boats & Streams · Pipes & Cisterns"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-15-communication-special",
+                "title": "Day 15 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 11–12 (Mechanics, Gravitation, Properties of Matter, Heat & Thermodynamics) & Computer Science (DOS/Linux Commands, SDLC & Testing).",
+                "pages": list(range(8, 13)),
+                "solutionPages": list(range(17, 20)),
+                "sections": [
+                    (1, 50, "Physics — Mechanics, Gravitation, Matter & Thermodynamics"),
+                    (51, 100, "Computer Science — DOS/Linux Commands, SDLC & Testing"),
+                ],
+                "overrides": {},
+            },
+        },
     ]
 )
 
@@ -1338,8 +1377,12 @@ def _v3_page_lines_in_reading_order(page: pymupdf.Page) -> list[dict]:
     for l in raw_lines:
         bx = l["bbox"]
         txt = "".join(s["text"] for s in l.get("spans", [])).strip()
-        if (bx[0] < 35.0 and bx[2] > 298.5) or txt.startswith("Directions (Q"):
-            full_breaks.append((bx[1], bx[3]))
+        if (
+            (bx[0] < 45.0 and bx[2] > 298.5)
+            or txt.startswith("Directions (Q")
+            or (re.match(r"^Q\d+[–-]\d+\s*·\s*\d+\s+Qs", txt) and bx[0] > 380.0)
+        ):
+            full_breaks.append((bx[1] - 1.5, bx[3] + 1.5))
     full_breaks.sort()
 
     strips: list[tuple[float, float]] = []
@@ -1445,6 +1488,27 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
     visual_qs: set[int] = set(cfg.get("visualQuestions", ()))
     mark_bold_range: tuple[int, int] | None = cfg.get("markBoldRange")
     di_groups: list[dict] = cfg.get("diGroups", [])
+    passage_groups: list[dict] = cfg.get("passageGroups", [])
+
+    # Extract any reading-comprehension passages by clipping their full-width banner boxes
+    passage_by_q: dict[int, str] = {}
+    passage_excludes: list[tuple[int, pymupdf.Rect]] = []
+    for pg in passage_groups:
+        p_page = doc[pg["page"] - 1]
+        rect = pymupdf.Rect(*pg["clip"])
+        passage_excludes.append((pg["page"], rect))
+        p_lines: list[dict] = []
+        for b in p_page.get_text("dict", clip=rect)["blocks"]:
+            for l in b.get("lines", []):
+                if any(s["text"].strip() for s in l.get("spans", [])):
+                    p_lines.append(l)
+        merged = _v3_merge_rows(p_lines)
+        if merged:
+            head_txt = merged[0][3]
+            body_txt = re.sub(r"\s+", " ", " ".join(r[3] for r in merged[1:])).strip()
+            full_passage = f"{head_txt}\n{body_txt}" if body_txt else head_txt
+            for q_idx in range(pg["qStart"], pg["qEnd"] + 1):
+                passage_by_q[q_idx] = full_passage
 
     # Export any full-width DI chart/table PNGs first
     di_media_by_q: dict[int, list[dict]] = {}
@@ -1464,10 +1528,10 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
         for q_idx in range(dg["qStart"], dg["qEnd"] + 1):
             di_media_by_q[q_idx] = [dict(media_item)]
 
-    # Build exclusion boxes for DI artwork regions so chart tick labels aren't read as stems/options
+    # Build exclusion boxes for DI artwork and passage boxes so they aren't read as question stems/options
     di_excludes: list[tuple[int, pymupdf.Rect]] = [
         (dg["page"], pymupdf.Rect(*dg["clip"])) for dg in di_groups
-    ]
+    ] + passage_excludes
 
     parsed: dict[int, dict] = {}
     q_start_re = re.compile(r"^(\d{1,3})\.\s+(.+)$")
@@ -1518,7 +1582,7 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
                     m = q_start_re.match(txt)
                     if (
                         m
-                        and l["bbox"][0] < col_x0 + 15.0
+                        and l["bbox"][0] < col_x0 + 40.0
                         and spans
                         and "Bold" in spans[0].get("font", "")
                     ):
@@ -1628,6 +1692,8 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
                                 opts[cur_lbl].append(rtxt)
 
                     assert len(opts) == 4, f"Day {day_no} Paper {paper_no} Q{qno}: parsed options {list(opts.keys())}"
+                    if qno in passage_by_q:
+                        prompt_text = f"{passage_by_q[qno]}\n\n{prompt_text}"
                     q_entry: dict = {
                         "prompt": prompt_text,
                         "options": [
@@ -2175,8 +2241,12 @@ def _v3_page_lines_in_reading_order(page: pymupdf.Page) -> list[dict]:
     for l in raw_lines:
         bx = l["bbox"]
         txt = "".join(s["text"] for s in l.get("spans", [])).strip()
-        if (bx[0] < 35.0 and bx[2] > 298.5) or txt.startswith("Directions (Q"):
-            full_breaks.append((bx[1], bx[3]))
+        if (
+            (bx[0] < 45.0 and bx[2] > 298.5)
+            or txt.startswith("Directions (Q")
+            or (re.match(r"^Q\d+[–-]\d+\s*·\s*\d+\s+Qs", txt) and bx[0] > 380.0)
+        ):
+            full_breaks.append((bx[1] - 1.5, bx[3] + 1.5))
     full_breaks.sort()
 
     strips: list[tuple[float, float]] = []
@@ -2282,6 +2352,27 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
     visual_qs: set[int] = set(cfg.get("visualQuestions", ()))
     mark_bold_range: tuple[int, int] | None = cfg.get("markBoldRange")
     di_groups: list[dict] = cfg.get("diGroups", [])
+    passage_groups: list[dict] = cfg.get("passageGroups", [])
+
+    # Extract any reading-comprehension passages by clipping their full-width banner boxes
+    passage_by_q: dict[int, str] = {}
+    passage_excludes: list[tuple[int, pymupdf.Rect]] = []
+    for pg in passage_groups:
+        p_page = doc[pg["page"] - 1]
+        rect = pymupdf.Rect(*pg["clip"])
+        passage_excludes.append((pg["page"], rect))
+        p_lines: list[dict] = []
+        for b in p_page.get_text("dict", clip=rect)["blocks"]:
+            for l in b.get("lines", []):
+                if any(s["text"].strip() for s in l.get("spans", [])):
+                    p_lines.append(l)
+        merged = _v3_merge_rows(p_lines)
+        if merged:
+            head_txt = merged[0][3]
+            body_txt = re.sub(r"\s+", " ", " ".join(r[3] for r in merged[1:])).strip()
+            full_passage = f"{head_txt}\n{body_txt}" if body_txt else head_txt
+            for q_idx in range(pg["qStart"], pg["qEnd"] + 1):
+                passage_by_q[q_idx] = full_passage
 
     # Export any full-width DI chart/table PNGs first
     di_media_by_q: dict[int, list[dict]] = {}
@@ -2301,10 +2392,10 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
         for q_idx in range(dg["qStart"], dg["qEnd"] + 1):
             di_media_by_q[q_idx] = [dict(media_item)]
 
-    # Build exclusion boxes for DI artwork regions so chart tick labels aren't read as stems/options
+    # Build exclusion boxes for DI artwork and passage boxes so they aren't read as question stems/options
     di_excludes: list[tuple[int, pymupdf.Rect]] = [
         (dg["page"], pymupdf.Rect(*dg["clip"])) for dg in di_groups
-    ]
+    ] + passage_excludes
 
     parsed: dict[int, dict] = {}
     q_start_re = re.compile(r"^(\d{1,3})\.\s+(.+)$")
@@ -2355,7 +2446,7 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
                     m = q_start_re.match(txt)
                     if (
                         m
-                        and l["bbox"][0] < col_x0 + 15.0
+                        and l["bbox"][0] < col_x0 + 40.0
                         and spans
                         and "Bold" in spans[0].get("font", "")
                     ):
@@ -2465,6 +2556,8 @@ def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
                                 opts[cur_lbl].append(rtxt)
 
                     assert len(opts) == 4, f"Day {day_no} Paper {paper_no} Q{qno}: parsed options {list(opts.keys())}"
+                    if qno in passage_by_q:
+                        prompt_text = f"{passage_by_q[qno]}\n\n{prompt_text}"
                     q_entry: dict = {
                         "prompt": prompt_text,
                         "options": [

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
@@ -138,6 +138,17 @@ function clock(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function parsePassagePrompt(prompt: string) {
+  const match = prompt.match(/^(Directions\s*\(Q\d+[–-]\d+\):[^\n]*)\n([^\n]+)\n\n([\s\S]+)$/);
+  if (!match) return null;
+  return {
+    key: match[1].trim(),
+    heading: match[1].trim(),
+    body: match[2].trim(),
+    stem: match[3].trim(),
+  };
+}
+
 function buildImprovementNotes(result: Result, config: FullPaperConfig): string[] {
   const tips: string[] = [];
   if (result.accuracyPercent < 70 && result.answeredCount > 0) {
@@ -195,6 +206,7 @@ export default function FullPaperRoom({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [marked, setMarked] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [passageExpanded, setPassageExpanded] = useState(true);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -685,25 +697,39 @@ export default function FullPaperRoom({
           </div>
 
           <div className="review-list">
-            {visibleReview.map((question) => (
-              <article
-                className={`review-card ${question.correct ? "is-correct" : question.selected ? "is-wrong" : "is-empty"}`}
-                key={question.id}
-              >
-                <div className="review-card-top">
-                  <span>
-                    QUESTION {String(question.position).padStart(3, "0")}
-                    {question.section ? ` · ${question.section}` : ""}
-                  </span>
-                  <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
-                    {question.correct
-                      ? `Correct (+${question.marks})`
-                      : question.selected
-                        ? `Wrong (${formatScore(question.marksEarned)})`
-                        : "Unattempted (0)"}
-                  </b>
-                </div>
-                <h3>{question.prompt}</h3>
+            {visibleReview.map((question, idx) => {
+              const passage = parsePassagePrompt(question.prompt);
+              const prevPassage = idx > 0 ? parsePassagePrompt(visibleReview[idx - 1].prompt) : null;
+              const isNewPassage = Boolean(passage && passage.key !== prevPassage?.key);
+              return (
+                <Fragment key={question.id}>
+                  {passage && isNewPassage && (
+                    <details className="review-passage-card" open>
+                      <summary>
+                        <span className="passage-badge">PASSAGE</span>
+                        <strong>{passage.heading}</strong>
+                      </summary>
+                      <p>{passage.body}</p>
+                    </details>
+                  )}
+                  <article
+                    className={`review-card ${question.correct ? "is-correct" : question.selected ? "is-wrong" : "is-empty"}`}
+                  >
+                    <div className="review-card-top">
+                      <span>
+                        QUESTION {String(question.position).padStart(3, "0")}
+                        {question.section ? ` · ${question.section}` : ""}
+                      </span>
+                      <b className={question.correct ? "tag-good" : question.selected ? "tag-bad" : ""}>
+                        {question.correct
+                          ? `Correct (+${question.marks})`
+                          : question.selected
+                            ? `Wrong (${formatScore(question.marksEarned)})`
+                            : "Unattempted (0)"}
+                      </b>
+                    </div>
+                    {passage && !isNewPassage && <span className="review-passage-pill">{passage.heading}</span>}
+                    <h3>{passage ? passage.stem : question.prompt}</h3>
                 {question.media.length > 0 && (
                   <div className="question-media">
                     {question.media.map((asset) => (
@@ -732,7 +758,9 @@ export default function FullPaperRoom({
                   </div>
                 )}
               </article>
-            ))}
+                </Fragment>
+              );
+            })}
             {!visibleReview.length && <div className="panel-card empty-box">No questions in this filter.</div>}
           </div>
 
@@ -792,23 +820,47 @@ export default function FullPaperRoom({
           )}
 
           <div className="test-grid">
-            <article key={current.id} className="question-card">
-              <div className="question-card-meta">
-                <span>
-                  QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
-                  {current.section ? ` · ${current.section}` : ""}
-                </span>
-                <span className={marked.includes(current.id) && !answers[current.id] ? "status-review-tag" : ""}>
-                  {answers[current.id] && marked.includes(current.id)
-                    ? `SELECTED: ${answers[current.id]} · MARKED FOR REVIEW`
-                    : answers[current.id]
-                      ? `SELECTED: ${answers[current.id]}`
-                      : marked.includes(current.id)
-                        ? "MARKED FOR REVIEW · UNATTEMPTED (0 MARKS)"
-                        : "UNATTEMPTED (0 MARKS)"}
-                </span>
-              </div>
-              <h2 className="question-prompt">{current.prompt}</h2>
+            <div className="question-column">
+              {(() => {
+                const passage = parsePassagePrompt(current.prompt);
+                if (!passage) return null;
+                return (
+                  <section key={passage.key} className="passage-card" aria-label={passage.heading}>
+                    <div className="passage-head">
+                      <div className="passage-title-group">
+                        <span className="passage-badge">PASSAGE</span>
+                        <strong>{passage.heading}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm passage-toggle"
+                        aria-expanded={passageExpanded}
+                        onClick={() => setPassageExpanded((prev) => !prev)}
+                      >
+                        {passageExpanded ? "Hide passage" : "Show passage"}
+                      </button>
+                    </div>
+                    {passageExpanded && <div className="passage-body">{passage.body}</div>}
+                  </section>
+                );
+              })()}
+              <article key={current.id} className="question-card">
+                <div className="question-card-meta">
+                  <span>
+                    QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
+                    {current.section ? ` · ${current.section}` : ""}
+                  </span>
+                  <span className={marked.includes(current.id) && !answers[current.id] ? "status-review-tag" : ""}>
+                    {answers[current.id] && marked.includes(current.id)
+                      ? `SELECTED: ${answers[current.id]} · MARKED FOR REVIEW`
+                      : answers[current.id]
+                        ? `SELECTED: ${answers[current.id]}`
+                        : marked.includes(current.id)
+                          ? "MARKED FOR REVIEW · UNATTEMPTED (0 MARKS)"
+                          : "UNATTEMPTED (0 MARKS)"}
+                  </span>
+                </div>
+                <h2 className="question-prompt">{parsePassagePrompt(current.prompt)?.stem ?? current.prompt}</h2>
               {current.media.length > 0 && (
                 <div className="question-media">
                   {current.media.map((asset) => (
@@ -868,7 +920,8 @@ export default function FullPaperRoom({
                   </button>
                 </div>
               </div>
-            </article>
+              </article>
+            </div>
 
             <aside className={`palette-card is-collapsible-mobile ${paletteOpen ? "is-mobile-open" : ""}`}>
               <div className="palette-head">
