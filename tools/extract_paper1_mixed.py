@@ -1,4 +1,4 @@
-"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-10) into staged JSON + PNG crops."""
+"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-12) into staged JSON + PNG crops."""
 
 from __future__ import annotations
 
@@ -385,6 +385,9 @@ def parse_mock(mock_num: int, series: int) -> dict:
         in_passage = False
         passage_lines: list[str] = []
         shared_passage: str | None = None
+        in_odia_passage = False
+        odia_passage_lines: list[str] = []
+        odia_passage: str | None = None
         table_media: dict | None = None
         table_intro_en: str | None = None
         table_intro_or: str | None = None
@@ -408,7 +411,15 @@ def parse_mock(mock_num: int, series: int) -> dict:
                         if q_visual_bounds[cur_q["num"]]["page"] == pno:
                             q_visual_bounds[cur_q["num"]]["limit"] = row["top"]
                     in_passage = False
+                    in_odia_passage = False
                     in_table_caption = False
+                    continue
+
+                if text.startswith("ପରିଚ୍ଛେଦ:"):
+                    in_odia_passage = True
+                    odia_passage_lines = [text]
+                    odia_passage = None
+                    in_options = False
                     continue
 
                 if text.startswith("Read the passage and answer"):
@@ -429,6 +440,9 @@ def parse_mock(mock_num: int, series: int) -> dict:
                     if in_passage:
                         shared_passage = re.sub(r"(\w)-\s+(\w)", r"\1-\2", " ".join(passage_lines)).strip()
                         in_passage = False
+                    if in_odia_passage:
+                        odia_passage = " ".join(odia_passage_lines).strip()
+                        in_odia_passage = False
                     if in_table_caption:
                         in_table_caption = False
                         if table_caption_end_y is not None:
@@ -453,7 +467,11 @@ def parse_mock(mock_num: int, series: int) -> dict:
                         "section": section_for_qnum(qnum, series),
                         "prompt_lines": [q_m.group(2).strip()],
                         "options": {},
-                        "passage": shared_passage if (series == 2 and qnum in (29, 30)) else None,
+                        "passage": (
+                            odia_passage
+                            if odia_passage is not None
+                            else (shared_passage if (series == 2 and qnum in (29, 30)) else None)
+                        ),
                         "table_media": table_media if (series == 2 and qnum in (69, 70)) else None,
                         "table_intro": (
                             f"{table_intro_en}\n{table_intro_or}"
@@ -464,6 +482,7 @@ def parse_mock(mock_num: int, series: int) -> dict:
                     if series == 2 and 81 <= qnum <= 85:
                         q_visual_bounds[qnum] = {"page": pno, "start": row["bottom"], "limit": None}
 
+                    odia_passage = None
                     expected_qnum += 1
                     in_options = False
                     last_left_opt = None
@@ -472,6 +491,9 @@ def parse_mock(mock_num: int, series: int) -> dict:
 
                 if in_passage:
                     passage_lines.append(text)
+                    continue
+                if in_odia_passage:
+                    odia_passage_lines.append(text)
                     continue
 
                 if in_table_caption:
@@ -615,7 +637,8 @@ def parse_mock(mock_num: int, series: int) -> dict:
 
             prompt = format_bilingual_prompt(q["prompt_lines"])
             if q.get("passage"):
-                prompt = f"Read the passage and answer:\n{q['passage']}\n\n{prompt}"
+                prefix = "" if q["passage"].startswith("ପରିଚ୍ଛେଦ:") else "Read the passage and answer:\n"
+                prompt = f"{prefix}{q['passage']}\n\n{prompt}"
             elif q.get("table_intro"):
                 prompt = f"{q['table_intro']}\n\n{prompt}"
 
@@ -664,7 +687,7 @@ def parse_mock(mock_num: int, series: int) -> dict:
 
 
 def main() -> None:
-    specs = [(i, 1) for i in range(1, 6)] + [(6, 2), (7, 2)] + [(8, 1), (9, 1), (10, 1)]
+    specs = [(i, 1) for i in range(1, 6)] + [(6, 2), (7, 2)] + [(8, 1), (9, 1), (10, 1)] + [(11, 2), (12, 2)]
     tests = [parse_mock(mock_num, series) for mock_num, series in specs]
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps({"tests": tests}, ensure_ascii=False, indent=2), encoding="utf-8")
