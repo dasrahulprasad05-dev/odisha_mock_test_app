@@ -192,7 +192,7 @@ export async function upsertTestWithQuestions(params: {
         await tx.questionAsset.createMany({ data: allAssets });
       }
     },
-    { timeout: 120_000 },
+    { maxWait: 20_000, timeout: 120_000 },
   );
 
   return test;

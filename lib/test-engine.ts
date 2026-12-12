@@ -349,7 +349,7 @@ async function fetchChapterTestQuestions(
   const questions = await prisma.question.findMany({
     where: { testId: test.id },
     orderBy: { position: "asc" },
-    take: 300,
+    take: 500,
     select: {
       id: true,
       position: true,

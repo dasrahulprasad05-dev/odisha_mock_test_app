@@ -44,6 +44,8 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Math", "math-profit-and-loss"), 5);
     assert.equal(chapterNoFromSlug("Computer", "computer-cyber-safety"), 8);
     assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch09-figure-analogy"), 9);
+    assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch10-mirror-image-and-water-image"), 10);
+    assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch11-figure-classification-odd-one-out"), 11);
     assert.equal(chapterNoFromSlug("GK", "gk-ch05-polity"), 5);
     assert.equal(chapterNoFromSlug("Odia", "odia-10-karaka-bibhakti"), 10);
   });
@@ -209,7 +211,7 @@ describe("staged Paper 1 Mixed JSON data integrity", () => {
       }>;
     };
 
-    assert.equal(parsed.tests.length, 12);
+    assert.equal(parsed.tests.length, 15);
     for (const test of parsed.tests) {
       assert.ok(test.slug.startsWith("paper-1-mixed-"));
       assert.equal(test.durationMins, 120);

@@ -7,20 +7,20 @@ export default function ReasoningPage() {
         nav: "reasoning",
         subject: "Reasoning",
         apiBase: "/api/reasoning",
-        totalBadgeCount: "2,700",
+        totalBadgeCount: "3,500",
         bookLabel: "REASONING PRACTICE",
         bookIcon: "▦",
-        bookTagline: "VERBAL · NON-VERBAL · PATTERN COMPLETION · FIGURE ANALOGY",
+        bookTagline: "VERBAL · NON-VERBAL · MIRROR & WATER · FIGURE CLASSIFICATION",
         heroTitleTop: "Reasoning, made",
         heroTitleEm: "clearer with practice.",
         heroSubtitle:
-          "Chapter-wise Verbal & Non-Verbal Reasoning practice with 2,700 questions, pattern diagrams, answer keys and detailed explanations from your PDFs.",
+          "Chapter-wise Verbal & Non-Verbal Reasoning practice with 3,500 questions, figure diagrams, answer keys and detailed explanations from your PDFs.",
         bannerTitle: "QUESTION BANK CHECKED",
         bannerSubtitle:
-          "All 2,700 questions have answer keys and PDF explanations; diagram figures are verified crisp with zero duplicate items.",
+          "All 3,500 questions have answer keys and PDF explanations; diagram figures are verified crisp with zero duplicate items.",
         libraryTitle: "Choose a Reasoning chapter",
         librarySubtitle:
-          "Each chapter includes 300 questions. Set your custom timer, autosave answers, and review every explanation.",
+          "Chapters include 300 to 400 questions each. Set your custom timer, autosave answers, and review every explanation.",
         sidebarNoteTitle: "Patterns become marks with practice.",
         sidebarNoteBody:
           "Work through the questions, then use the step-by-step PDF explanations to sharpen speed and accuracy.",
@@ -35,6 +35,8 @@ export default function ReasoningPage() {
           7: "OR",
           8: "PC",
           9: "FA",
+          10: "MW",
+          11: "FC",
         },
         chapterDescriptions: {
           1: "Number analogies, letter analogies, word pairs, forward & reverse analogies, and relation matching.",
@@ -46,6 +48,8 @@ export default function ReasoningPage() {
           7: "Ranks, positions and totals, people between, queues and interchanges, comparisons, dictionary order, and alphabet positions.",
           8: "Visual non-verbal figure series, rotating elements, moving dots, 3x3 matrix completion, and combined pattern rules.",
           9: "Visual figure analogy pairs with rotation, mirror reflection, shading swap, side counts, dot shifts, and multi-rule transforms.",
+          10: "Mirror and water images of figures, words, alphanumerics, clocks, grid patterns, and image-vs-rotation identification.",
+          11: "Visual odd-one-out figure classification across sides, turns vs flips, nested shapes, dots, arms, shading, symmetry, and arrows.",
         },
       }}
     />

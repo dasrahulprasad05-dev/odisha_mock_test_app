@@ -687,7 +687,13 @@ def parse_mock(mock_num: int, series: int) -> dict:
 
 
 def main() -> None:
-    specs = [(i, 1) for i in range(1, 6)] + [(6, 2), (7, 2)] + [(8, 1), (9, 1), (10, 1)] + [(11, 2), (12, 2)]
+    specs = (
+        [(i, 1) for i in range(1, 6)]
+        + [(6, 2), (7, 2)]
+        + [(8, 1), (9, 1), (10, 1)]
+        + [(11, 2), (12, 2)]
+        + [(13, 1), (14, 1), (15, 1)]
+    )
     tests = [parse_mock(mock_num, series) for mock_num, series in specs]
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps({"tests": tests}, ensure_ascii=False, indent=2), encoding="utf-8")
