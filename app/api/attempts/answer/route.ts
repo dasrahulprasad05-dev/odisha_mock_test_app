@@ -33,25 +33,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid answer data." }, { status: 400 });
   }
 
-  const attempt = await prisma.attempt.findFirst({
-    where: { id: parsed.data.attemptId, studentId: auth.actor.id, status: "IN_PROGRESS" },
-    select: { id: true },
-  });
-  if (!attempt) {
-    return NextResponse.json({ error: "Active attempt not found." }, { status: 404 });
-  }
-
   if (parsed.data.label === null) {
+    const attempt = await prisma.attempt.findFirst({
+      where: { id: parsed.data.attemptId, studentId: auth.actor.id, status: "IN_PROGRESS" },
+      select: { id: true },
+    });
+    if (!attempt) {
+      return NextResponse.json({ error: "Active attempt not found." }, { status: 404 });
+    }
     await prisma.attemptAnswer.deleteMany({
       where: { attemptId: attempt.id, questionId: parsed.data.questionId },
     });
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const option = await prisma.option.findFirst({
-    where: { questionId: parsed.data.questionId, label: parsed.data.label },
-    select: { id: true },
-  });
+  const [attempt, option] = await Promise.all([
+    prisma.attempt.findFirst({
+      where: { id: parsed.data.attemptId, studentId: auth.actor.id, status: "IN_PROGRESS" },
+      select: { id: true },
+    }),
+    prisma.option.findFirst({
+      where: { questionId: parsed.data.questionId, label: parsed.data.label },
+      select: { id: true },
+    }),
+  ]);
+  if (!attempt) {
+    return NextResponse.json({ error: "Active attempt not found." }, { status: 404 });
+  }
   if (!option) {
     return NextResponse.json({ error: "Selected option was not found." }, { status: 400 });
   }

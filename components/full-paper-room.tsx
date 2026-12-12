@@ -208,6 +208,15 @@ export default function FullPaperRoom({
 
   const autoSubmittedRef = useRef(false);
   const answersRef = useRef<Record<string, string>>({});
+  const pendingSavesRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    const timers = pendingSavesRef.current;
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -303,6 +312,8 @@ export default function FullPaperRoom({
 
   const submitTest = useCallback(async () => {
     if (!pack || result || working) return;
+    pendingSavesRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    pendingSavesRef.current.clear();
     setWorking(true);
     setConfirmSubmit(false);
     try {
@@ -354,18 +365,29 @@ export default function FullPaperRoom({
         if (nextLabel === null) {
           const copy = { ...previous };
           delete copy[questionId];
+          answersRef.current = copy;
           return copy;
         }
-        return { ...previous, [questionId]: nextLabel };
+        const next = { ...previous, [questionId]: nextLabel };
+        answersRef.current = next;
+        return next;
       });
+      const prevTimer = pendingSavesRef.current.get(questionId);
+      if (prevTimer) window.clearTimeout(prevTimer);
       setSavingAnswer(true);
-      void fetch("/api/attempts/answer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ attemptId: pack.attemptId, questionId, label: nextLabel }),
-      })
-        .catch(() => undefined)
-        .finally(() => setSavingAnswer(false));
+      const timerId = window.setTimeout(() => {
+        pendingSavesRef.current.delete(questionId);
+        void fetch("/api/attempts/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ attemptId: pack.attemptId, questionId, label: nextLabel }),
+        })
+          .catch(() => undefined)
+          .finally(() => {
+            if (pendingSavesRef.current.size === 0) setSavingAnswer(false);
+          });
+      }, 300);
+      pendingSavesRef.current.set(questionId, timerId);
     },
     [pack, result],
   );

@@ -32,10 +32,18 @@ export async function requireRecentAdminMfa() {
   return auth;
 }
 
+const actorActivePackMap = new WeakMap<Actor, boolean>();
+
 export async function requireStudentPack() {
   const auth = await requireActor();
   if (auth.response) return auth;
-  if (auth.actor.role === "STUDENT" && !(await hasActivePack(auth.actor.id))) return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Contact the administrator through Support." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+  if (auth.actor.role === "STUDENT") {
+    const known = actorActivePackMap.get(auth.actor);
+    const active = known ?? (await hasActivePack(auth.actor.id));
+    if (!active) {
+      return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Contact the administrator through Support." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+    }
+  }
   return auth;
 }
 
@@ -169,8 +177,30 @@ export async function createSession(userId: string, mfaVerified = false) {
 export async function getActor(): Promise<Actor | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token || token.length > 100) return null;
-  const session = await prisma.session.findUnique({ where: { tokenHash: hashOpaqueToken(token) }, include: { user: true } });
-  if (!session || session.expiresAt <= new Date()) {
+  const now = new Date();
+  const session = await prisma.session.findUnique({
+    where: { tokenHash: hashOpaqueToken(token) },
+    select: {
+      id: true,
+      expiresAt: true,
+      mfaVerifiedAt: true,
+      user: {
+        select: {
+          id: true,
+          email: true,
+          displayName: true,
+          role: true,
+          disabledAt: true,
+          accessGrants: {
+            where: { status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
+            take: 1,
+            select: { id: true },
+          },
+        },
+      },
+    },
+  });
+  if (!session || session.expiresAt <= now) {
     if (session) await prisma.session.delete({ where: { id: session.id } });
     return null;
   }
@@ -178,7 +208,15 @@ export async function getActor(): Promise<Actor | null> {
     await prisma.session.delete({ where: { id: session.id } });
     return null;
   }
-  return { id: session.user.id, email: session.user.email, displayName: session.user.displayName, role: session.user.role, mfaVerifiedAt: session.mfaVerifiedAt };
+  const actor: Actor = {
+    id: session.user.id,
+    email: session.user.email,
+    displayName: session.user.displayName,
+    role: session.user.role,
+    mfaVerifiedAt: session.mfaVerifiedAt,
+  };
+  actorActivePackMap.set(actor, session.user.accessGrants.length > 0);
+  return actor;
 }
 
 export function summarizeGrants(grants: Array<{ status: string; startsAt: Date; expiresAt: Date }>, now = new Date()) {

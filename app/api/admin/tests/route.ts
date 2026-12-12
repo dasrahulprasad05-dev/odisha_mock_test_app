@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiOriginIsSame, readJsonLimited, requireAdmin, requireRecentAdminMfa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { invalidateTestCache } from "@/lib/server-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +89,7 @@ export async function POST(request: NextRequest) {
         },
       }),
     ]);
+    invalidateTestCache();
     return NextResponse.json({ ok: true });
   }
 
@@ -114,6 +116,7 @@ export async function POST(request: NextRequest) {
       });
       return updated;
     });
+    invalidateTestCache();
     return NextResponse.json({ ok: true, updatedCount: result.count });
   }
 
@@ -136,5 +139,6 @@ export async function POST(request: NextRequest) {
     return updated;
   });
 
+  invalidateTestCache();
   return NextResponse.json({ ok: true, updatedCount: result.count });
 }

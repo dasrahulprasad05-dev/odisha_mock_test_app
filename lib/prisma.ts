@@ -11,15 +11,22 @@ function createPrismaClient(): PrismaClient {
     throw new Error("DATABASE_URL is required to connect to PostgreSQL.");
   }
 
-  const maxConnections = Number(process.env.PG_POOL_MAX ?? 10);
-  const max = Number.isFinite(maxConnections) && maxConnections > 0 ? maxConnections : 10;
+  const isNeon = connectionString.includes("neon.tech");
+  const defaultPoolMax = isNeon && process.env.PRISMA_DRIVER !== "pg" ? 4 : 10;
+  const maxConnections = Number(process.env.PG_POOL_MAX ?? defaultPoolMax);
+  const max = Number.isFinite(maxConnections) && maxConnections > 0 ? maxConnections : defaultPoolMax;
 
-  if (connectionString.includes("neon.tech") && process.env.PRISMA_DRIVER !== "pg") {
+  if (isNeon && process.env.PRISMA_DRIVER !== "pg") {
     neonConfig.poolQueryViaFetch = true;
     if (typeof WebSocket !== "undefined") {
       neonConfig.webSocketConstructor = WebSocket;
     }
-    const adapter = new PrismaNeon({ connectionString, max });
+    const adapter = new PrismaNeon({
+      connectionString,
+      max,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 10_000,
+    });
     return new PrismaClient({ adapter });
   }
 

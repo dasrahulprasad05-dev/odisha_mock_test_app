@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import { getOrSetCached } from "@/lib/server-cache";
+
+const PUBLISHED_CATALOG_TTL_MS = 120_000;
+const PUBLISHED_QUESTIONS_TTL_MS = 300_000;
 
 export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK";
 export type FullPaperSubject = "Paper 1" | "Paper 2";
@@ -119,6 +123,15 @@ export function chapterNoFromSlug(subject: SubjectName, slug: string): number | 
 }
 
 export async function getSubjectCatalog(subject: SubjectName, includeDrafts: boolean) {
+  if (!includeDrafts) {
+    return getOrSetCached(`subject-catalog:${subject}`, PUBLISHED_CATALOG_TTL_MS, () =>
+      fetchSubjectCatalog(subject, false),
+    );
+  }
+  return fetchSubjectCatalog(subject, true);
+}
+
+async function fetchSubjectCatalog(subject: SubjectName, includeDrafts: boolean) {
   const allowedStatuses = includeDrafts ? (["DRAFT", "PUBLISHED"] as const) : (["PUBLISHED"] as const);
   const tests = await prisma.test.findMany({
     where: { subject, status: { in: [...allowedStatuses] }, category: "CHAPTER_WISE" },
@@ -154,6 +167,15 @@ export async function getSubjectCatalog(subject: SubjectName, includeDrafts: boo
 }
 
 export async function getFullPaperCatalog(paper: FullPaperSubject, includeDrafts: boolean) {
+  if (!includeDrafts) {
+    return getOrSetCached(`paper-catalog:${paper}`, PUBLISHED_CATALOG_TTL_MS, () =>
+      fetchFullPaperCatalog(paper, false),
+    );
+  }
+  return fetchFullPaperCatalog(paper, true);
+}
+
+async function fetchFullPaperCatalog(paper: FullPaperSubject, includeDrafts: boolean) {
   const allowedStatuses = includeDrafts ? (["DRAFT", "PUBLISHED"] as const) : (["PUBLISHED"] as const);
   const defaults = fullPaperDefaults(paper);
   const tests = await prisma.test.findMany({
@@ -201,6 +223,19 @@ export async function getFullPaperCatalog(paper: FullPaperSubject, includeDrafts
 }
 
 export async function loadFullPaperQuestions(
+  paper: FullPaperSubject,
+  slug: string,
+  includeDrafts: boolean,
+) {
+  if (!includeDrafts) {
+    return getOrSetCached(`paper-questions:${paper}:${slug}`, PUBLISHED_QUESTIONS_TTL_MS, () =>
+      fetchFullPaperQuestions(paper, slug, false),
+    );
+  }
+  return fetchFullPaperQuestions(paper, slug, true);
+}
+
+async function fetchFullPaperQuestions(
   paper: FullPaperSubject,
   slug: string,
   includeDrafts: boolean,
@@ -286,6 +321,19 @@ export async function loadFullPaperQuestions(
 }
 
 export async function loadChapterTestQuestions(
+  subject: SubjectName,
+  chapterNo: number,
+  includeDrafts: boolean,
+) {
+  if (!includeDrafts) {
+    return getOrSetCached(`chapter-questions:${subject}:${chapterNo}`, PUBLISHED_QUESTIONS_TTL_MS, () =>
+      fetchChapterTestQuestions(subject, chapterNo, false),
+    );
+  }
+  return fetchChapterTestQuestions(subject, chapterNo, true);
+}
+
+async function fetchChapterTestQuestions(
   subject: SubjectName,
   chapterNo: number,
   includeDrafts: boolean,
@@ -394,110 +442,26 @@ export async function startOrResumeAttempt(params: {
   };
 }
 
-export async function gradeAndSubmitAttempt(params: {
-  attemptId: string;
-  studentId: string;
-  questionIds: string[];
-  clientAnswers: Record<string, "A" | "B" | "C" | "D">;
-}) {
-  const { attemptId, studentId, questionIds, clientAnswers } = params;
+export type GradedReviewItem = {
+  section: string | null;
+  marks: number;
+  selected: string | null;
+  correct: boolean;
+};
 
-  const attempt = await prisma.attempt.findFirst({
-    where: { id: attemptId, studentId },
-    include: {
-      test: { select: { id: true, subject: true, negativeMarks: true, totalMarks: true, category: true } },
-      answers: {
-        select: {
-          questionId: true,
-          option: { select: { label: true } },
-        },
-      },
-    },
-  });
-  if (!attempt) return { error: "This test attempt could not be found.", status: 404 as const };
-
-  const questions = await prisma.question.findMany({
-    where: { id: { in: questionIds } },
-    select: {
-      id: true,
-      test: { select: { slug: true } },
-      position: true,
-      section: true,
-      prompt: true,
-      focusWord: true,
-      explanation: true,
-      isOriginal: true,
-      marks: true,
-      options: { orderBy: { label: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
-      media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
-    },
-  });
-
-  const byId = new Map(questions.map((q) => [q.id, q]));
-  if (questionIds.some((id) => !byId.has(id))) {
-    return { error: "This test submission contains invalid questions.", status: 400 as const };
-  }
-
-  // Merge saved DB answers with final client answers when still IN_PROGRESS
-  const effectiveAnswers: Record<string, string> = {};
-  if (attempt.status === "SUBMITTED") {
-    for (const row of attempt.answers) {
-      if (row.option?.label) effectiveAnswers[row.questionId] = row.option.label;
-    }
-  } else {
-    for (const row of attempt.answers) {
-      if (row.option?.label) effectiveAnswers[row.questionId] = row.option.label;
-    }
-    for (const [qId, label] of Object.entries(clientAnswers)) {
-      if (byId.has(qId)) effectiveAnswers[qId] = label;
-    }
-  }
-
-  const allDefaultMarks = questions.every((q) => q.marks === 1);
-  const uniformMarksPerQuestion =
-    allDefaultMarks && attempt.test.totalMarks > 0 && questionIds.length > 0 && attempt.test.totalMarks !== questionIds.length
-      ? Number((attempt.test.totalMarks / questionIds.length).toFixed(2))
-      : null;
-
-  const review = questionIds.map((id) => {
-    const q = byId.get(id)!;
-    const selected = effectiveAnswers[id] ?? null;
-    const correctOption = q.options.find((opt) => opt.isCorrect);
-    const correct = Boolean(selected && correctOption?.label === selected);
-    const chapterNo = chapterNoFromSlug(attempt.test.subject as SubjectName, q.test.slug) ?? 1;
-    const qMarks = uniformMarksPerQuestion ?? q.marks ?? 1;
-    const negMark = attempt.test.negativeMarks || 0;
-    const marksEarned = selected === null ? 0 : correct ? qMarks : Number((-negMark).toFixed(2));
-    return {
-      id: q.id,
-      chapterNo,
-      position: q.position,
-      section: q.section ?? null,
-      prompt: q.prompt,
-      focusWord: q.focusWord,
-      source: q.isOriginal ? ("original" as const) : ("book" as const),
-      marks: qMarks,
-      marksEarned,
-      options: q.options.map(({ label, text }) => ({ label, text })),
-      media: q.media.map((asset) => ({ url: `/api/assets/${asset.storageKey}`, altText: asset.altText })),
-      selected,
-      correct,
-      correctAnswer: correctOption?.label ?? null,
-      clue: q.explanation ?? "",
-      explanation: q.explanation,
-      selectedOptionId: selected ? (q.options.find((opt) => opt.label === selected)?.id ?? null) : null,
-    };
-  });
-
+export function summarizeGradedReview(
+  review: GradedReviewItem[],
+  negativeMarks: number,
+  fallbackTotalMarks: number,
+) {
   const correctCount = review.filter((r) => r.correct).length;
   const answeredCount = review.filter((r) => r.selected !== null).length;
   const incorrectCount = answeredCount - correctCount;
   const unansweredCount = review.length - answeredCount;
   const positiveMarks = Number(review.reduce((sum, r) => sum + (r.correct ? r.marks : 0), 0).toFixed(2));
-  const negativeMarks = attempt.test.negativeMarks || 0;
   const penaltyMarks = Number((incorrectCount * negativeMarks).toFixed(2));
   const netScore = Number((positiveMarks - penaltyMarks).toFixed(2));
-  const maxMarks = Number(review.reduce((sum, r) => sum + r.marks, 0).toFixed(2)) || attempt.test.totalMarks || review.length;
+  const maxMarks = Number(review.reduce((sum, r) => sum + r.marks, 0).toFixed(2)) || fallbackTotalMarks || review.length;
   const marksPerQuestion = review[0]?.marks ?? 1;
   const accuracyPercent = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
   const scorePercent = maxMarks > 0 ? Math.max(0, Math.round((netScore / maxMarks) * 100)) : 0;
@@ -545,17 +509,138 @@ export async function gradeAndSubmitAttempt(params: {
     };
   });
 
-  if (attempt.status !== "SUBMITTED") {
-    await prisma.$transaction(async (tx) => {
-      const upsertRows = review
-        .filter((r) => r.selectedOptionId !== null)
-        .map((r) => ({ attemptId: attempt.id, questionId: r.id, optionId: r.selectedOptionId! }));
+  return {
+    correctCount,
+    answeredCount,
+    incorrectCount,
+    unansweredCount,
+    positiveMarks,
+    penaltyMarks,
+    netScore,
+    maxMarks,
+    marksPerQuestion,
+    accuracyPercent,
+    scorePercent,
+    sectionBreakdown,
+  };
+}
 
-      await tx.attemptAnswer.deleteMany({ where: { attemptId: attempt.id } });
-      if (upsertRows.length) {
-        await tx.attemptAnswer.createMany({ data: upsertRows });
-      }
-      await tx.attempt.update({
+export async function gradeAndSubmitAttempt(params: {
+  attemptId: string;
+  studentId: string;
+  questionIds: string[];
+  clientAnswers: Record<string, "A" | "B" | "C" | "D">;
+}) {
+  const { attemptId, studentId, questionIds, clientAnswers } = params;
+
+  const attempt = await prisma.attempt.findFirst({
+    where: { id: attemptId, studentId },
+    include: {
+      test: { select: { id: true, subject: true, negativeMarks: true, totalMarks: true, category: true } },
+      answers: {
+        select: {
+          questionId: true,
+          option: { select: { label: true } },
+        },
+      },
+    },
+  });
+  if (!attempt) return { error: "This test attempt could not be found.", status: 404 as const };
+
+  const questions = await prisma.question.findMany({
+    where: { id: { in: questionIds } },
+    select: {
+      id: true,
+      test: { select: { slug: true } },
+      position: true,
+      section: true,
+      prompt: true,
+      focusWord: true,
+      explanation: true,
+      isOriginal: true,
+      marks: true,
+      options: { orderBy: { label: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
+      media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
+    },
+  });
+
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  if (questionIds.some((id) => !byId.has(id))) {
+    return { error: "This test submission contains invalid questions.", status: 400 as const };
+  }
+
+  const dbAnswers: Record<string, string> = {};
+  for (const row of attempt.answers) {
+    if (row.option?.label) dbAnswers[row.questionId] = row.option.label;
+  }
+
+  // Merge saved DB answers with final client answers when still IN_PROGRESS
+  const effectiveAnswers: Record<string, string> = { ...dbAnswers };
+  if (attempt.status !== "SUBMITTED") {
+    for (const [qId, label] of Object.entries(clientAnswers)) {
+      if (byId.has(qId)) effectiveAnswers[qId] = label;
+    }
+  }
+
+  const allDefaultMarks = questions.every((q) => q.marks === 1);
+  const uniformMarksPerQuestion =
+    allDefaultMarks && attempt.test.totalMarks > 0 && questionIds.length > 0 && attempt.test.totalMarks !== questionIds.length
+      ? Number((attempt.test.totalMarks / questionIds.length).toFixed(2))
+      : null;
+
+  const review = questionIds.map((id) => {
+    const q = byId.get(id)!;
+    const selected = effectiveAnswers[id] ?? null;
+    const correctOption = q.options.find((opt) => opt.isCorrect);
+    const correct = Boolean(selected && correctOption?.label === selected);
+    const chapterNo = chapterNoFromSlug(attempt.test.subject as SubjectName, q.test.slug) ?? 1;
+    const qMarks = uniformMarksPerQuestion ?? q.marks ?? 1;
+    const negMark = attempt.test.negativeMarks || 0;
+    const marksEarned = selected === null ? 0 : correct ? qMarks : Number((-negMark).toFixed(2));
+    return {
+      id: q.id,
+      chapterNo,
+      position: q.position,
+      section: q.section ?? null,
+      prompt: q.prompt,
+      focusWord: q.focusWord,
+      source: q.isOriginal ? ("original" as const) : ("book" as const),
+      marks: qMarks,
+      marksEarned,
+      options: q.options.map(({ label, text }) => ({ label, text })),
+      media: q.media.map((asset) => ({ url: `/api/assets/${asset.storageKey}`, altText: asset.altText })),
+      selected,
+      correct,
+      correctAnswer: correctOption?.label ?? null,
+      clue: q.explanation ?? "",
+      explanation: q.explanation,
+      selectedOptionId: selected ? (q.options.find((opt) => opt.label === selected)?.id ?? null) : null,
+    };
+  });
+
+  const negativeMarks = attempt.test.negativeMarks || 0;
+  const {
+    correctCount,
+    answeredCount,
+    incorrectCount,
+    unansweredCount,
+    positiveMarks,
+    penaltyMarks,
+    netScore,
+    maxMarks,
+    marksPerQuestion,
+    accuracyPercent,
+    scorePercent,
+    sectionBreakdown,
+  } = summarizeGradedReview(review, negativeMarks, attempt.test.totalMarks);
+
+  if (attempt.status !== "SUBMITTED") {
+    const answersChanged =
+      Object.keys(dbAnswers).length !== answeredCount ||
+      review.some((r) => (dbAnswers[r.id] ?? null) !== r.selected);
+
+    if (!answersChanged) {
+      await prisma.attempt.update({
         where: { id: attempt.id },
         data: {
           status: "SUBMITTED",
@@ -566,7 +651,29 @@ export async function gradeAndSubmitAttempt(params: {
           blankCount: unansweredCount,
         },
       });
-    });
+    } else {
+      await prisma.$transaction(async (tx) => {
+        const upsertRows = review
+          .filter((r) => r.selectedOptionId !== null)
+          .map((r) => ({ attemptId: attempt.id, questionId: r.id, optionId: r.selectedOptionId! }));
+
+        await tx.attemptAnswer.deleteMany({ where: { attemptId: attempt.id } });
+        if (upsertRows.length) {
+          await tx.attemptAnswer.createMany({ data: upsertRows });
+        }
+        await tx.attempt.update({
+          where: { id: attempt.id },
+          data: {
+            status: "SUBMITTED",
+            submittedAt: new Date(),
+            score: netScore,
+            correctCount,
+            wrongCount: incorrectCount,
+            blankCount: unansweredCount,
+          },
+        });
+      });
+    }
   }
 
   return {
