@@ -19,8 +19,9 @@ SUBSCRIPTS = str.maketrans("0123456789+-=", "₀₁₂₃₄₅₆₇₈₉₊�
 
 
 def clean_odia(text: str) -> str:
-    """Collapse HarfBuzz duplicate Oriya vowel signs and join line-split combining marks."""
+    """Collapse HarfBuzz duplicate Oriya vowel/anusvara signs and join line-split combining marks."""
     cleaned = re.sub(r"([\u0b3e-\u0b4c\u0b56\u0b57])\1+", r"\1", text)
+    cleaned = re.sub(r"([\u0b01-\u0b03])[\u0b3e-\u0b4c]\1", r"\1", cleaned)
     return re.sub(r"\s+([\u0b3e-\u0b57\u0b01-\u0b03\u0b4d])", r"\1", cleaned)
 
 DAY1_ODIA_OVERRIDE = {
@@ -832,6 +833,179 @@ DAYS.extend(
                 "overrides": {},
             },
         },
+        {
+            "day": 11,
+            "template": "v2",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day11_Mock_Test.pdf",
+            "keyPages": (18, 19),
+            "paper1": {
+                "slug": "paper-1-day-11-common-written-exam",
+                "title": "Day 11 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Avyaya / Indeclinable), English (Error Detection), Computer (Hardware, Ports & Peripherals), Reasoning (Figure Series & Patterns), GK (Ancient & Medieval History), Aptitude (Simplification).",
+                "pages": list(range(2, 10)),
+                "solutionPages": list(range(20, 25)),
+                "visualQuestions": {46, 47, 48, 49, 50, 54, 55, 57, 60},
+                "sections": [
+                    (1, 15, "Odia — Avyaya (ଅବ୍ୟୟ)"),
+                    (16, 30, "English — Error Detection"),
+                    (31, 45, "Computer — Hardware, Ports & Peripherals"),
+                    (46, 60, "Reasoning — Figure Series & Patterns"),
+                    (61, 80, "GK — Ancient & Medieval History"),
+                    (81, 100, "Aptitude — Simplification"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-11-communication-special",
+                "title": "Day 11 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Revision: Electrostatics, Current & Magnetism) & Computer Science Class 12 (Digital Communication Systems).",
+                "pages": list(range(10, 18)),
+                "solutionPages": list(range(25, 30)),
+                "sections": [
+                    (1, 50, "Physics — Revision: Electrostatics, Current & Magnetism"),
+                    (51, 100, "Computer Science — Digital Communication Systems"),
+                ],
+                "overrides": {},
+            },
+        },
+        {
+            "day": 12,
+            "template": "v2",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day12_Mock_Test.pdf",
+            "keyPages": (18, 19),
+            "paper1": {
+                "slug": "paper-1-day-12-common-written-exam",
+                "title": "Day 12 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Pratyaya / Suffix), English (Phrasal Verbs), Computer (MS Excel & PowerPoint), Reasoning (Alphabet Test), GK (Important Days & Organisations), Aptitude (Compound Interest).",
+                "pages": list(range(2, 10)),
+                "solutionPages": list(range(20, 25)),
+                "sections": [
+                    (1, 15, "Odia — Pratyaya (ପ୍ରତ୍ୟୟ)"),
+                    (16, 30, "English — Phrasal Verbs"),
+                    (31, 45, "Computer — MS Excel & PowerPoint"),
+                    (46, 60, "Reasoning — Alphabet Test"),
+                    (61, 80, "GK — Important Days & Organisations"),
+                    (81, 100, "Aptitude — Compound Interest"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-12-communication-special",
+                "title": "Day 12 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Revision: Optics, EMI & AC) & Computer Science Class 12 (Hardware & Software).",
+                "pages": list(range(10, 18)),
+                "solutionPages": list(range(25, 30)),
+                "sections": [
+                    (1, 50, "Physics — Revision: Optics, EMI & AC"),
+                    (51, 100, "Computer Science — Hardware & Software"),
+                ],
+                "overrides": {},
+            },
+        },
+        {
+            "day": 13,
+            "template": "v3",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day13_Mock_Test.pdf",
+            "keyPages": (12, 12),
+            "paper1": {
+                "slug": "paper-1-day-13-common-written-exam",
+                "title": "Day 13 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Synonyms & Antonyms), English (Sentence Rearrangement), Computer (MS Word & Shortcuts), Reasoning (Venn Diagrams & Set Logic), GK (Local Self-Government & Panchayati Raj), Aptitude (Basic Data Interpretation).",
+                "pages": list(range(2, 8)),
+                "solutionPages": list(range(13, 16)),
+                "diGroups": [
+                    {
+                        "qStart": 81,
+                        "qEnd": 85,
+                        "page": 6,
+                        "clip": (5.0, 35.0, 591.0, 156.0),
+                        "assetQ": 81,
+                        "alt": "District-wise constable recruitment applicants table (2024 vs 2025) for Q81–Q85",
+                    },
+                    {
+                        "qStart": 86,
+                        "qEnd": 90,
+                        "page": 6,
+                        "clip": (5.0, 342.0, 591.0, 504.5),
+                        "assetQ": 86,
+                        "alt": "Monthly factory production bar chart (Jan–Jun) for Q86–Q90",
+                    },
+                    {
+                        "qStart": 91,
+                        "qEnd": 95,
+                        "page": 6,
+                        "clip": (5.0, 662.0, 591.0, 796.0),
+                        "assetQ": 91,
+                        "alt": "Family monthly expenditure pie chart (₹40,000 income) for Q91–Q95",
+                    },
+                    {
+                        "qStart": 96,
+                        "qEnd": 100,
+                        "page": 7,
+                        "clip": (5.0, 120.0, 591.0, 240.0),
+                        "assetQ": 96,
+                        "alt": "Number of boys and girls in Classes VI–X table for Q96–Q100",
+                    },
+                ],
+                "sections": [
+                    (1, 15, "Odia — Synonyms & Antonyms (ସମାର୍ଥକ ଓ ବିପରୀତାର୍ଥକ)"),
+                    (16, 30, "English — Sentence Rearrangement"),
+                    (31, 45, "Computer — MS Word & Keyboard Shortcuts"),
+                    (46, 60, "Reasoning — Venn Diagrams & Set Logic"),
+                    (61, 80, "GK — Local Self-Government & Panchayati Raj"),
+                    (81, 100, "Aptitude — Basic Data Interpretation"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-13-communication-special",
+                "title": "Day 13 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Modern Physics Revision: Dual Nature, Atoms & Nuclei, Semiconductor Electronics) & Computer Science Class 12 (Computer Fundamentals & Boolean Algebra).",
+                "pages": list(range(8, 12)),
+                "solutionPages": list(range(16, 19)),
+                "sections": [
+                    (1, 50, "Physics — Modern Physics Revision (Dual Nature, Atoms & Semiconductors)"),
+                    (51, 100, "Computer Science — Fundamentals & Boolean Logic"),
+                ],
+                "overrides": {},
+            },
+        },
+        {
+            "day": 14,
+            "template": "v3",
+            "pdf": ROOT / "private-data" / "pdfs" / "full-mocks" / "Day14_Mock_Test.pdf",
+            "keyPages": (11, 11),
+            "paper1": {
+                "slug": "paper-1-day-14-common-written-exam",
+                "title": "Day 14 — Common Written Exam",
+                "description": "100 Qs · 100 Marks · +1 / -0.25 · 120 min · Odia (Direct & Indirect Speech), English (Sentence Correction), Computer (Abbreviations & Full Forms), Reasoning (Figure Analogy & Classification), GK (Indian Agriculture & Natural Resources), Aptitude (Decimals & Fractions).",
+                "pages": list(range(2, 7)),
+                "solutionPages": list(range(12, 15)),
+                "visualQuestions": set(range(46, 61)),
+                "markBoldRange": (16, 30),
+                "sections": [
+                    (1, 15, "Odia — Direct & Indirect Speech (ପ୍ରତ୍ୟକ୍ଷ ଓ ପରୋକ୍ଷ ଉକ୍ତି)"),
+                    (16, 30, "English — Sentence Correction"),
+                    (31, 45, "Computer — Abbreviations & Full Forms"),
+                    (46, 60, "Reasoning — Figure Analogy & Classification"),
+                    (61, 80, "GK — Indian Agriculture & Natural Resources"),
+                    (81, 100, "Aptitude — Decimals & Fractions"),
+                ],
+                "overrides": {},
+            },
+            "paper2": {
+                "slug": "paper-2-day-14-communication-special",
+                "title": "Day 14 — Communication Special (Physics + CS)",
+                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Mixed Revision: Electrostatics to EM Waves) & Computer Science Class 12 (Searching & Sorting Algorithms).",
+                "pages": list(range(7, 11)),
+                "solutionPages": list(range(15, 18)),
+                "sections": [
+                    (1, 50, "Physics — Mixed Revision (Electrostatics to EM Waves)"),
+                    (51, 100, "Computer Science — Searching & Sorting Algorithms"),
+                ],
+                "overrides": {},
+            },
+        },
     ]
 )
 
@@ -1014,6 +1188,457 @@ def parse_questions_from_pages(pdf, page_numbers: list[int], expected_count: int
             cur_prompt_parts.append(line)
 
     flush()
+    return parsed
+
+
+def _v3_spans_to_text(spans: list[dict], mark_bold: bool = False) -> str:
+    """Convert horizontally sorted PyMuPDF spans on one visual row into clean text."""
+    if not spans:
+        return ""
+    base_ys = [
+        (s["bbox"][1] + s["bbox"][3]) / 2.0
+        for s in spans
+        if s["size"] >= 8.6 and s["text"].strip()
+    ]
+    base_mid_y = (
+        sum(base_ys) / len(base_ys)
+        if base_ys
+        else sum((s["bbox"][1] + s["bbox"][3]) / 2.0 for s in spans) / len(spans)
+    )
+
+    parts: list[str] = []
+    i = 0
+    prev_x1: float | None = None
+    while i < len(spans):
+        s = spans[i]
+        txt = s["text"]
+        if not txt:
+            i += 1
+            continue
+        # Skip Type3 bullet/emoji icons that only appear inside page banners
+        if s["font"].startswith("Type3"):
+            i += 1
+            continue
+
+        gap = (s["bbox"][0] - prev_x1) if prev_x1 is not None else 0.0
+        if prev_x1 is not None and gap > 1.2 and (not parts or not parts[-1].endswith(" ")):
+            parts.append(" ")
+
+        mid_y = (s["bbox"][1] + s["bbox"][3]) / 2.0
+        if s["size"] <= 8.2 and txt.strip():
+            mode = "sup" if mid_y < base_mid_y - 0.9 else ("sub" if mid_y > base_mid_y + 0.9 else "")
+            if mode:
+                buf = [txt]
+                j = i + 1
+                last_x1 = s["bbox"][2]
+                while j < len(spans) and spans[j]["size"] <= 8.2 and spans[j]["text"].strip():
+                    if spans[j]["bbox"][0] - last_x1 > 2.5:
+                        break
+                    m2 = (spans[j]["bbox"][1] + spans[j]["bbox"][3]) / 2.0
+                    mode2 = "sup" if m2 < base_mid_y - 0.9 else ("sub" if m2 > base_mid_y + 0.9 else "")
+                    if mode2 != mode:
+                        break
+                    buf.append(spans[j]["text"])
+                    last_x1 = spans[j]["bbox"][2]
+                    j += 1
+                parts.append(_format_script("".join(buf), mode))
+                prev_x1 = last_x1
+                i = j
+                continue
+
+        if mark_bold and "Bold" in s["font"] and txt.strip():
+            raw_stripped = txt.strip()
+            # Keep structural tokens (Q numbers, option labels, PQRS labels, prompt word "bold") unbracketed
+            is_structural = (
+                re.fullmatch(r"\d{1,3}\.?", raw_stripped)
+                or re.fullmatch(r"\([A-D]\)", raw_stripped)
+                or re.fullmatch(r"[PQRS]\.?", raw_stripped)
+                or raw_stripped.lower() == "bold"
+            )
+            if is_structural:
+                parts.append(txt)
+            else:
+                lead = " " if txt[0].isspace() and (not parts or not parts[-1].endswith(" ")) else ""
+                trail = " " if txt[-1].isspace() else ""
+                parts.append(f"{lead}[{raw_stripped}]{trail}")
+        else:
+            parts.append(txt)
+
+        prev_x1 = s["bbox"][2]
+        i += 1
+
+    text = "".join(parts)
+    if mark_bold:
+        text = re.sub(r"\]\s+\[", " ", text)
+    return clean_odia(re.sub(r"\s+", " ", text).strip())
+
+
+def _v3_merge_rows(lines: list[dict], mark_bold: bool = False) -> list[tuple[float, float, float, str]]:
+    """Group PyMuPDF lines sharing the same visual baseline and emit (x0, y0, y1, text)."""
+    rows: list[dict] = []
+    for l in sorted(lines, key=lambda ln: ((ln["bbox"][1] + ln["bbox"][3]) / 2.0, ln["bbox"][0])):
+        spans = [s for s in l.get("spans", []) if s["text"] and not s["font"].startswith("Type3")]
+        if not spans:
+            continue
+        mid_y = (l["bbox"][1] + l["bbox"][3]) / 2.0
+        placed = False
+        for row in reversed(rows[-4:]):
+            if abs(mid_y - row["mid_y"]) <= 2.6:
+                row["spans"].extend(spans)
+                row["y0"] = min(row["y0"], l["bbox"][1])
+                row["y1"] = max(row["y1"], l["bbox"][3])
+                n = row["count"] + 1
+                row["mid_y"] = ((row["mid_y"] * row["count"]) + mid_y) / n
+                row["count"] = n
+                placed = True
+                break
+        if not placed:
+            rows.append({
+                "mid_y": mid_y,
+                "y0": l["bbox"][1],
+                "y1": l["bbox"][3],
+                "count": 1,
+                "spans": list(spans),
+            })
+
+    out: list[tuple[float, float, float, str]] = []
+    for row in rows:
+        spans = sorted(row["spans"], key=lambda s: (s["bbox"][0], s["bbox"][1]))
+        txt = _v3_spans_to_text(spans, mark_bold=mark_bold)
+        if txt:
+            out.append((spans[0]["bbox"][0], row["y0"], row["y1"], txt))
+    return out
+
+
+def _v3_page_lines_in_reading_order(page: pymupdf.Page) -> list[dict]:
+    """Filter footers/page banners and return line dicts separated into strip+column order."""
+    raw_lines: list[dict] = []
+    for b in page.get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            txt = "".join(s["text"] for s in l.get("spans", [])).strip()
+            if not txt:
+                continue
+            bx = l["bbox"]
+            if "Odisha Police Constable" in txt and bx[1] > 805.0:
+                continue
+            raw_lines.append(l)
+
+    drawings = page.get_drawings()
+    vlines = [
+        dr["rect"]
+        for dr in drawings
+        if dr.get("rect")
+        and 120.0 < dr["rect"].x0 < 480.0
+        and dr["rect"].width < 3.0
+        and dr["rect"].height > 20.0
+    ]
+
+    # Full-width banners partition page into horizontal strips
+    full_breaks: list[tuple[float, float]] = []
+    for l in raw_lines:
+        bx = l["bbox"]
+        txt = "".join(s["text"] for s in l.get("spans", [])).strip()
+        if (bx[0] < 35.0 and bx[2] > 298.5) or txt.startswith("Directions (Q"):
+            full_breaks.append((bx[1], bx[3]))
+    full_breaks.sort()
+
+    strips: list[tuple[float, float]] = []
+    cur_top = -10.0
+    for by0, by1 in full_breaks:
+        if by0 - cur_top > 6.0:
+            strips.append((cur_top, by0 - 0.5))
+        cur_top = max(cur_top, by1 + 0.5)
+    strips.append((cur_top, 850.0))
+
+    return [{"raw_lines": raw_lines, "vlines": vlines, "strips": strips}]
+
+
+def parse_v3_answer_keys(doc: pymupdf.Document, page_no: int) -> tuple[dict[int, str], dict[int, str]]:
+    page = doc[page_no - 1]
+    paper2_y = 9999.0
+    entries: list[tuple[float, int, str]] = []
+    key_re = re.compile(r"^(\d{1,3})\s+([A-D])$")
+
+    for b in page.get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            txt = re.sub(r"\s+", " ", "".join(s["text"] for s in l.get("spans", []))).strip()
+            if txt == "Paper 2":
+                paper2_y = min(paper2_y, l["bbox"][1])
+                continue
+            m = key_re.fullmatch(txt)
+            if m:
+                entries.append((l["bbox"][1], int(m.group(1)), m.group(2)))
+
+    p1_keys: dict[int, str] = {}
+    p2_keys: dict[int, str] = {}
+    for y, qno, ans in entries:
+        if y < paper2_y:
+            p1_keys[qno] = ans
+        else:
+            p2_keys[qno] = ans
+    return p1_keys, p2_keys
+
+
+def parse_v3_solutions(doc: pymupdf.Document, page_numbers: list[int], expected_count: int) -> tuple[dict[int, str], dict[int, str]]:
+    sol_answers: dict[int, str] = {}
+    sol_clues: dict[int, str] = {}
+    sol_head = re.compile(r"^Q(\d{1,3})\.\s*\(([A-D])\)\s*(.*)$")
+
+    cur_no: int | None = None
+    cur_header = ""
+    cur_body: list[str] = []
+
+    def flush():
+        nonlocal cur_no, cur_header, cur_body
+        if cur_no is not None and 1 <= cur_no <= expected_count:
+            text = clean_odia(re.sub(r"\s+", " ", " ".join(cur_body)).strip())
+            head = clean_odia(cur_header)
+            sol_clues[cur_no] = f"{head} — {text}" if text and head else (text or head)
+        cur_no = None
+        cur_header = ""
+        cur_body = []
+
+    for pno in page_numbers:
+        page = doc[pno - 1]
+        info = _v3_page_lines_in_reading_order(page)[0]
+        raw_lines = info["raw_lines"]
+        strips = info["strips"]
+
+        for s_top, s_bot in strips:
+            strip_lines = [l for l in raw_lines if s_top <= (l["bbox"][1] + l["bbox"][3]) / 2.0 <= s_bot]
+            if not strip_lines:
+                continue
+            for col_pred in (lambda l: (l["bbox"][0] + l["bbox"][2]) / 2.0 < 298.0 and l["bbox"][0] < 295.0,
+                             lambda l: l["bbox"][0] >= 295.0):
+                col_lines = [l for l in strip_lines if col_pred(l)]
+                for _, _, _, line in _v3_merge_rows(col_lines):
+                    if (
+                        "Step-by-Step Solutions" in line
+                        or " — " in line and line.split(" — ")[0].strip() in (
+                            "Odia",
+                            "English",
+                            "Computer",
+                            "Reasoning",
+                            "General Knowledge",
+                            "Aptitude",
+                            "Physics",
+                            "Computer Science",
+                        )
+                    ):
+                        flush()
+                        continue
+                    m = sol_head.match(line)
+                    if m:
+                        flush()
+                        cur_no = int(m.group(1))
+                        sol_answers[cur_no] = m.group(2)
+                        cur_header = m.group(3).strip()
+                        continue
+                    if cur_no is not None:
+                        cur_body.append(line)
+
+    flush()
+    return sol_answers, sol_clues
+
+
+def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: dict) -> dict[int, dict]:
+    visual_qs: set[int] = set(cfg.get("visualQuestions", ()))
+    mark_bold_range: tuple[int, int] | None = cfg.get("markBoldRange")
+    di_groups: list[dict] = cfg.get("diGroups", [])
+
+    # Export any full-width DI chart/table PNGs first
+    di_media_by_q: dict[int, list[dict]] = {}
+    for dg in di_groups:
+        page = doc[dg["page"] - 1]
+        rel_key = f"question-images/full-mocks/day-{day_no:02d}/paper-{paper_no}-q{dg['assetQ']:03d}.png"
+        img_path = ASSET_ROOT / rel_key
+        img_path.parent.mkdir(parents=True, exist_ok=True)
+        x0, y0, x1, y1 = dg["clip"]
+        page.get_pixmap(clip=pymupdf.Rect(x0, y0, x1, y1), dpi=250).save(str(img_path))
+        media_item = {
+            "storageKey": rel_key,
+            "mimeType": "image/png",
+            "altText": dg["alt"],
+            "position": 0,
+        }
+        for q_idx in range(dg["qStart"], dg["qEnd"] + 1):
+            di_media_by_q[q_idx] = [dict(media_item)]
+
+    # Build exclusion boxes for DI artwork regions so chart tick labels aren't read as stems/options
+    di_excludes: list[tuple[int, pymupdf.Rect]] = [
+        (dg["page"], pymupdf.Rect(*dg["clip"])) for dg in di_groups
+    ]
+
+    parsed: dict[int, dict] = {}
+    q_start_re = re.compile(r"^(\d{1,3})\.\s+(.+)$")
+    opt_start_re = re.compile(r"^\(([A-D])\)\s*(.*)$")
+
+    for pno in cfg["pages"]:
+        page = doc[pno - 1]
+        info = _v3_page_lines_in_reading_order(page)[0]
+        raw_lines = info["raw_lines"]
+        vlines = info["vlines"]
+        strips = info["strips"]
+
+        # Filter lines inside DI artwork regions on this page
+        page_di_rects = [rect for pg, rect in di_excludes if pg == pno]
+        if page_di_rects:
+            raw_lines = [
+                l for l in raw_lines
+                if not any(r.contains(pymupdf.Point((l["bbox"][0] + l["bbox"][2]) / 2.0, (l["bbox"][1] + l["bbox"][3]) / 2.0)) for r in page_di_rects)
+            ]
+
+        for s_top, s_bot in strips:
+            strip_lines = [l for l in raw_lines if s_top <= (l["bbox"][1] + l["bbox"][3]) / 2.0 <= s_bot]
+            if not strip_lines:
+                continue
+
+            # Pick active vertical column divider with maximum vertical overlap in this strip
+            best_v: tuple[float, float] | None = None
+            for vr in vlines:
+                overlap = min(vr.y1, s_bot) - max(vr.y0, s_top)
+                if overlap >= 15.0 and (best_v is None or overlap > best_v[0]):
+                    best_v = (overlap, vr.x0)
+            split_x = best_v[1] if best_v else 298.0
+
+            cols = [
+                (0.0, split_x - 1.0, [l for l in strip_lines if l["bbox"][0] < split_x]),
+                (split_x + 1.0, 596.0, [l for l in strip_lines if l["bbox"][0] >= split_x]),
+            ]
+
+            for col_x0, col_x1, col_lines in cols:
+                if not col_lines:
+                    continue
+
+                # Locate question start anchors in this column
+                anchors: list[tuple[int, float]] = []
+                for l in sorted(col_lines, key=lambda ln: (ln["bbox"][1], ln["bbox"][0])):
+                    spans = l.get("spans", [])
+                    txt = "".join(s["text"] for s in spans).strip()
+                    m = q_start_re.match(txt)
+                    if (
+                        m
+                        and l["bbox"][0] < col_x0 + 15.0
+                        and spans
+                        and "Bold" in spans[0].get("font", "")
+                    ):
+                        qno = int(m.group(1))
+                        if 1 <= qno <= 100 and not any(aq == qno for aq, _ in anchors):
+                            anchors.append((qno, l["bbox"][1]))
+                anchors.sort(key=lambda it: it[1])
+
+                for idx, (qno, q_y0) in enumerate(anchors):
+                    q_y1 = anchors[idx + 1][1] - 2.0 if idx + 1 < len(anchors) else min(s_bot, 842.0)
+                    q_lines = [l for l in col_lines if (q_y0 - 2.0) <= l["bbox"][1] <= q_y1]
+
+                    if qno in visual_qs:
+                        rel_key = f"question-images/full-mocks/day-{day_no:02d}/paper-{paper_no}-q{qno:03d}.png"
+                        img_path = ASSET_ROOT / rel_key
+                        img_path.parent.mkdir(parents=True, exist_ok=True)
+                        # Crop up to just below option (C)/(D) figure boxes, avoiding any lower section divider border
+                        opt_cd_y = max(
+                            (l["bbox"][3] for l in q_lines if opt_start_re.match("".join(s["text"] for s in l["spans"]).strip())),
+                            default=q_y1 - 24.0,
+                        )
+                        crop_y1 = min(q_y1 - 6.0, opt_cd_y + 18.0)
+                        clip = pymupdf.Rect(max(0.0, col_x0), max(0.0, q_y0 - 3.0), min(596.0, col_x1), crop_y1)
+                        page.get_pixmap(clip=clip, dpi=250).save(str(img_path))
+
+                        first_line_txt = _v3_merge_rows([l for l in q_lines if abs(l["bbox"][1] - q_y0) <= 18.0 and not l["bbox"][0] > col_x0 + 20.0])
+                        stem_parts = []
+                        for _, _, _, rtxt in first_line_txt:
+                            if opt_start_re.match(rtxt) or rtxt in (":", "::", ": ?"):
+                                break
+                            stem_parts.append(q_start_re.sub(r"\2", rtxt))
+                        prompt_text = re.sub(r"\s+", " ", " ".join(stem_parts)).strip() or f"Solve Question {qno} shown in the figure:"
+                        parsed[qno] = {
+                            "prompt": prompt_text,
+                            "options": [f"Option {lbl} (see figure above)" for lbl in ("A", "B", "C", "D")],
+                            "media": [
+                                {
+                                    "storageKey": rel_key,
+                                    "mimeType": "image/png",
+                                    "altText": f"Question {qno} visual figure choices",
+                                    "position": 0,
+                                }
+                            ],
+                        }
+                        continue
+
+                    # Identify first option y in this question
+                    opt_ys = [
+                        l["bbox"][1]
+                        for l in q_lines
+                        if opt_start_re.match("".join(s["text"] for s in l["spans"]).strip())
+                    ]
+                    assert opt_ys, f"Day {day_no} Paper {paper_no} Q{qno}: no options found"
+                    first_opt_y = min(opt_ys)
+
+                    use_bold = bool(mark_bold_range and mark_bold_range[0] <= qno <= mark_bold_range[1])
+                    stem_lines = [l for l in q_lines if l["bbox"][1] < first_opt_y - 1.5]
+                    stem_rows = _v3_merge_rows(stem_lines, mark_bold=use_bold)
+                    stem_texts = []
+                    for ri, (_, _, _, rtxt) in enumerate(stem_rows):
+                        if ri == 0:
+                            m0 = q_start_re.match(rtxt)
+                            rtxt = m0.group(2) if m0 else rtxt
+                        if "·" in rtxt and ("Qs" in rtxt or "Questions" in rtxt):
+                            continue
+                        stem_texts.append(rtxt)
+                    prompt_text = clean_odia(re.sub(r"\s+", " ", " ".join(stem_texts)).strip())
+                    if use_bold:
+                        prompt_text = re.sub(r"\]\s+\[", " ", prompt_text)
+
+                    # Extract options: detect 2x2 grid vs 1-col stack inside this question
+                    opt_lines = [l for l in q_lines if l["bbox"][1] >= first_opt_y - 1.5]
+                    ac_ys = [
+                        round(l["bbox"][1], 1)
+                        for l in opt_lines
+                        if re.match(r"^\([AC]\)", "".join(s["text"] for s in l["spans"]).strip())
+                    ]
+                    bd_xs = [
+                        l["bbox"][0]
+                        for l in opt_lines
+                        if re.match(r"^\([BD]\)", "".join(s["text"] for s in l["spans"]).strip())
+                        and any(abs(l["bbox"][1] - ay) <= 3.0 for ay in ac_ys)
+                    ]
+
+                    opts: dict[str, list[str]] = {}
+                    if bd_xs:
+                        sub_mid = min(bd_xs) - 4.0
+                        sub_cols = [
+                            [l for l in opt_lines if l["bbox"][0] < sub_mid],
+                            [l for l in opt_lines if l["bbox"][0] >= sub_mid],
+                        ]
+                    else:
+                        sub_cols = [opt_lines]
+
+                    for sc in sub_cols:
+                        cur_lbl: str | None = None
+                        for _, _, _, rtxt in _v3_merge_rows(sc):
+                            if "·" in rtxt and ("Qs" in rtxt or "Questions" in rtxt):
+                                continue
+                            if re.match(r"^[A-Za-z]+ — ", rtxt) and len(rtxt) < 85:
+                                continue
+                            om = opt_start_re.match(rtxt)
+                            if om:
+                                cur_lbl = om.group(1)
+                                opts[cur_lbl] = [om.group(2).strip()]
+                            elif cur_lbl is not None:
+                                opts[cur_lbl].append(rtxt)
+
+                    assert len(opts) == 4, f"Day {day_no} Paper {paper_no} Q{qno}: parsed options {list(opts.keys())}"
+                    q_entry: dict = {
+                        "prompt": prompt_text,
+                        "options": [
+                            clean_odia(re.sub(r"\s+", " ", " ".join(opts[lbl])).strip())
+                            for lbl in ("A", "B", "C", "D")
+                        ],
+                    }
+                    if qno in di_media_by_q:
+                        q_entry["media"] = di_media_by_q[qno]
+                    parsed[qno] = q_entry
+
     return parsed
 
 
@@ -1403,6 +2028,457 @@ def parse_v2_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: d
     return parsed
 
 
+def _v3_spans_to_text(spans: list[dict], mark_bold: bool = False) -> str:
+    """Convert horizontally sorted PyMuPDF spans on one visual row into clean text."""
+    if not spans:
+        return ""
+    base_ys = [
+        (s["bbox"][1] + s["bbox"][3]) / 2.0
+        for s in spans
+        if s["size"] >= 8.6 and s["text"].strip()
+    ]
+    base_mid_y = (
+        sum(base_ys) / len(base_ys)
+        if base_ys
+        else sum((s["bbox"][1] + s["bbox"][3]) / 2.0 for s in spans) / len(spans)
+    )
+
+    parts: list[str] = []
+    i = 0
+    prev_x1: float | None = None
+    while i < len(spans):
+        s = spans[i]
+        txt = s["text"]
+        if not txt:
+            i += 1
+            continue
+        # Skip Type3 bullet/emoji icons that only appear inside page banners
+        if s["font"].startswith("Type3"):
+            i += 1
+            continue
+
+        gap = (s["bbox"][0] - prev_x1) if prev_x1 is not None else 0.0
+        if prev_x1 is not None and gap > 1.2 and (not parts or not parts[-1].endswith(" ")):
+            parts.append(" ")
+
+        mid_y = (s["bbox"][1] + s["bbox"][3]) / 2.0
+        if s["size"] <= 8.2 and txt.strip():
+            mode = "sup" if mid_y < base_mid_y - 0.9 else ("sub" if mid_y > base_mid_y + 0.9 else "")
+            if mode:
+                buf = [txt]
+                j = i + 1
+                last_x1 = s["bbox"][2]
+                while j < len(spans) and spans[j]["size"] <= 8.2 and spans[j]["text"].strip():
+                    if spans[j]["bbox"][0] - last_x1 > 2.5:
+                        break
+                    m2 = (spans[j]["bbox"][1] + spans[j]["bbox"][3]) / 2.0
+                    mode2 = "sup" if m2 < base_mid_y - 0.9 else ("sub" if m2 > base_mid_y + 0.9 else "")
+                    if mode2 != mode:
+                        break
+                    buf.append(spans[j]["text"])
+                    last_x1 = spans[j]["bbox"][2]
+                    j += 1
+                parts.append(_format_script("".join(buf), mode))
+                prev_x1 = last_x1
+                i = j
+                continue
+
+        if mark_bold and "Bold" in s["font"] and txt.strip():
+            raw_stripped = txt.strip()
+            # Keep structural tokens (Q numbers, option labels, PQRS labels, prompt word "bold") unbracketed
+            is_structural = (
+                re.fullmatch(r"\d{1,3}\.?", raw_stripped)
+                or re.fullmatch(r"\([A-D]\)", raw_stripped)
+                or re.fullmatch(r"[PQRS]\.?", raw_stripped)
+                or raw_stripped.lower() == "bold"
+            )
+            if is_structural:
+                parts.append(txt)
+            else:
+                lead = " " if txt[0].isspace() and (not parts or not parts[-1].endswith(" ")) else ""
+                trail = " " if txt[-1].isspace() else ""
+                parts.append(f"{lead}[{raw_stripped}]{trail}")
+        else:
+            parts.append(txt)
+
+        prev_x1 = s["bbox"][2]
+        i += 1
+
+    text = "".join(parts)
+    if mark_bold:
+        text = re.sub(r"\]\s+\[", " ", text)
+    return clean_odia(re.sub(r"\s+", " ", text).strip())
+
+
+def _v3_merge_rows(lines: list[dict], mark_bold: bool = False) -> list[tuple[float, float, float, str]]:
+    """Group PyMuPDF lines sharing the same visual baseline and emit (x0, y0, y1, text)."""
+    rows: list[dict] = []
+    for l in sorted(lines, key=lambda ln: ((ln["bbox"][1] + ln["bbox"][3]) / 2.0, ln["bbox"][0])):
+        spans = [s for s in l.get("spans", []) if s["text"] and not s["font"].startswith("Type3")]
+        if not spans:
+            continue
+        mid_y = (l["bbox"][1] + l["bbox"][3]) / 2.0
+        placed = False
+        for row in reversed(rows[-4:]):
+            if abs(mid_y - row["mid_y"]) <= 2.6:
+                row["spans"].extend(spans)
+                row["y0"] = min(row["y0"], l["bbox"][1])
+                row["y1"] = max(row["y1"], l["bbox"][3])
+                n = row["count"] + 1
+                row["mid_y"] = ((row["mid_y"] * row["count"]) + mid_y) / n
+                row["count"] = n
+                placed = True
+                break
+        if not placed:
+            rows.append({
+                "mid_y": mid_y,
+                "y0": l["bbox"][1],
+                "y1": l["bbox"][3],
+                "count": 1,
+                "spans": list(spans),
+            })
+
+    out: list[tuple[float, float, float, str]] = []
+    for row in rows:
+        spans = sorted(row["spans"], key=lambda s: (s["bbox"][0], s["bbox"][1]))
+        txt = _v3_spans_to_text(spans, mark_bold=mark_bold)
+        if txt:
+            out.append((spans[0]["bbox"][0], row["y0"], row["y1"], txt))
+    return out
+
+
+def _v3_page_lines_in_reading_order(page: pymupdf.Page) -> list[dict]:
+    """Filter footers/page banners and return line dicts separated into strip+column order."""
+    raw_lines: list[dict] = []
+    for b in page.get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            txt = "".join(s["text"] for s in l.get("spans", [])).strip()
+            if not txt:
+                continue
+            bx = l["bbox"]
+            if "Odisha Police Constable" in txt and bx[1] > 805.0:
+                continue
+            raw_lines.append(l)
+
+    drawings = page.get_drawings()
+    vlines = [
+        dr["rect"]
+        for dr in drawings
+        if dr.get("rect")
+        and 120.0 < dr["rect"].x0 < 480.0
+        and dr["rect"].width < 3.0
+        and dr["rect"].height > 20.0
+    ]
+
+    # Full-width banners partition page into horizontal strips
+    full_breaks: list[tuple[float, float]] = []
+    for l in raw_lines:
+        bx = l["bbox"]
+        txt = "".join(s["text"] for s in l.get("spans", [])).strip()
+        if (bx[0] < 35.0 and bx[2] > 298.5) or txt.startswith("Directions (Q"):
+            full_breaks.append((bx[1], bx[3]))
+    full_breaks.sort()
+
+    strips: list[tuple[float, float]] = []
+    cur_top = -10.0
+    for by0, by1 in full_breaks:
+        if by0 - cur_top > 6.0:
+            strips.append((cur_top, by0 - 0.5))
+        cur_top = max(cur_top, by1 + 0.5)
+    strips.append((cur_top, 850.0))
+
+    return [{"raw_lines": raw_lines, "vlines": vlines, "strips": strips}]
+
+
+def parse_v3_answer_keys(doc: pymupdf.Document, page_no: int) -> tuple[dict[int, str], dict[int, str]]:
+    page = doc[page_no - 1]
+    paper2_y = 9999.0
+    entries: list[tuple[float, int, str]] = []
+    key_re = re.compile(r"^(\d{1,3})\s+([A-D])$")
+
+    for b in page.get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            txt = re.sub(r"\s+", " ", "".join(s["text"] for s in l.get("spans", []))).strip()
+            if txt == "Paper 2":
+                paper2_y = min(paper2_y, l["bbox"][1])
+                continue
+            m = key_re.fullmatch(txt)
+            if m:
+                entries.append((l["bbox"][1], int(m.group(1)), m.group(2)))
+
+    p1_keys: dict[int, str] = {}
+    p2_keys: dict[int, str] = {}
+    for y, qno, ans in entries:
+        if y < paper2_y:
+            p1_keys[qno] = ans
+        else:
+            p2_keys[qno] = ans
+    return p1_keys, p2_keys
+
+
+def parse_v3_solutions(doc: pymupdf.Document, page_numbers: list[int], expected_count: int) -> tuple[dict[int, str], dict[int, str]]:
+    sol_answers: dict[int, str] = {}
+    sol_clues: dict[int, str] = {}
+    sol_head = re.compile(r"^Q(\d{1,3})\.\s*\(([A-D])\)\s*(.*)$")
+
+    cur_no: int | None = None
+    cur_header = ""
+    cur_body: list[str] = []
+
+    def flush():
+        nonlocal cur_no, cur_header, cur_body
+        if cur_no is not None and 1 <= cur_no <= expected_count:
+            text = clean_odia(re.sub(r"\s+", " ", " ".join(cur_body)).strip())
+            head = clean_odia(cur_header)
+            sol_clues[cur_no] = f"{head} — {text}" if text and head else (text or head)
+        cur_no = None
+        cur_header = ""
+        cur_body = []
+
+    for pno in page_numbers:
+        page = doc[pno - 1]
+        info = _v3_page_lines_in_reading_order(page)[0]
+        raw_lines = info["raw_lines"]
+        strips = info["strips"]
+
+        for s_top, s_bot in strips:
+            strip_lines = [l for l in raw_lines if s_top <= (l["bbox"][1] + l["bbox"][3]) / 2.0 <= s_bot]
+            if not strip_lines:
+                continue
+            for col_pred in (lambda l: (l["bbox"][0] + l["bbox"][2]) / 2.0 < 298.0 and l["bbox"][0] < 295.0,
+                             lambda l: l["bbox"][0] >= 295.0):
+                col_lines = [l for l in strip_lines if col_pred(l)]
+                for _, _, _, line in _v3_merge_rows(col_lines):
+                    if (
+                        "Step-by-Step Solutions" in line
+                        or " — " in line and line.split(" — ")[0].strip() in (
+                            "Odia",
+                            "English",
+                            "Computer",
+                            "Reasoning",
+                            "General Knowledge",
+                            "Aptitude",
+                            "Physics",
+                            "Computer Science",
+                        )
+                    ):
+                        flush()
+                        continue
+                    m = sol_head.match(line)
+                    if m:
+                        flush()
+                        cur_no = int(m.group(1))
+                        sol_answers[cur_no] = m.group(2)
+                        cur_header = m.group(3).strip()
+                        continue
+                    if cur_no is not None:
+                        cur_body.append(line)
+
+    flush()
+    return sol_answers, sol_clues
+
+
+def parse_v3_questions(doc: pymupdf.Document, day_no: int, paper_no: int, cfg: dict) -> dict[int, dict]:
+    visual_qs: set[int] = set(cfg.get("visualQuestions", ()))
+    mark_bold_range: tuple[int, int] | None = cfg.get("markBoldRange")
+    di_groups: list[dict] = cfg.get("diGroups", [])
+
+    # Export any full-width DI chart/table PNGs first
+    di_media_by_q: dict[int, list[dict]] = {}
+    for dg in di_groups:
+        page = doc[dg["page"] - 1]
+        rel_key = f"question-images/full-mocks/day-{day_no:02d}/paper-{paper_no}-q{dg['assetQ']:03d}.png"
+        img_path = ASSET_ROOT / rel_key
+        img_path.parent.mkdir(parents=True, exist_ok=True)
+        x0, y0, x1, y1 = dg["clip"]
+        page.get_pixmap(clip=pymupdf.Rect(x0, y0, x1, y1), dpi=250).save(str(img_path))
+        media_item = {
+            "storageKey": rel_key,
+            "mimeType": "image/png",
+            "altText": dg["alt"],
+            "position": 0,
+        }
+        for q_idx in range(dg["qStart"], dg["qEnd"] + 1):
+            di_media_by_q[q_idx] = [dict(media_item)]
+
+    # Build exclusion boxes for DI artwork regions so chart tick labels aren't read as stems/options
+    di_excludes: list[tuple[int, pymupdf.Rect]] = [
+        (dg["page"], pymupdf.Rect(*dg["clip"])) for dg in di_groups
+    ]
+
+    parsed: dict[int, dict] = {}
+    q_start_re = re.compile(r"^(\d{1,3})\.\s+(.+)$")
+    opt_start_re = re.compile(r"^\(([A-D])\)\s*(.*)$")
+
+    for pno in cfg["pages"]:
+        page = doc[pno - 1]
+        info = _v3_page_lines_in_reading_order(page)[0]
+        raw_lines = info["raw_lines"]
+        vlines = info["vlines"]
+        strips = info["strips"]
+
+        # Filter lines inside DI artwork regions on this page
+        page_di_rects = [rect for pg, rect in di_excludes if pg == pno]
+        if page_di_rects:
+            raw_lines = [
+                l for l in raw_lines
+                if not any(r.contains(pymupdf.Point((l["bbox"][0] + l["bbox"][2]) / 2.0, (l["bbox"][1] + l["bbox"][3]) / 2.0)) for r in page_di_rects)
+            ]
+
+        for s_top, s_bot in strips:
+            strip_lines = [l for l in raw_lines if s_top <= (l["bbox"][1] + l["bbox"][3]) / 2.0 <= s_bot]
+            if not strip_lines:
+                continue
+
+            # Pick active vertical column divider with maximum vertical overlap in this strip
+            best_v: tuple[float, float] | None = None
+            for vr in vlines:
+                overlap = min(vr.y1, s_bot) - max(vr.y0, s_top)
+                if overlap >= 15.0 and (best_v is None or overlap > best_v[0]):
+                    best_v = (overlap, vr.x0)
+            split_x = best_v[1] if best_v else 298.0
+
+            cols = [
+                (0.0, split_x - 1.0, [l for l in strip_lines if l["bbox"][0] < split_x]),
+                (split_x + 1.0, 596.0, [l for l in strip_lines if l["bbox"][0] >= split_x]),
+            ]
+
+            for col_x0, col_x1, col_lines in cols:
+                if not col_lines:
+                    continue
+
+                # Locate question start anchors in this column
+                anchors: list[tuple[int, float]] = []
+                for l in sorted(col_lines, key=lambda ln: (ln["bbox"][1], ln["bbox"][0])):
+                    spans = l.get("spans", [])
+                    txt = "".join(s["text"] for s in spans).strip()
+                    m = q_start_re.match(txt)
+                    if (
+                        m
+                        and l["bbox"][0] < col_x0 + 15.0
+                        and spans
+                        and "Bold" in spans[0].get("font", "")
+                    ):
+                        qno = int(m.group(1))
+                        if 1 <= qno <= 100 and not any(aq == qno for aq, _ in anchors):
+                            anchors.append((qno, l["bbox"][1]))
+                anchors.sort(key=lambda it: it[1])
+
+                for idx, (qno, q_y0) in enumerate(anchors):
+                    q_y1 = anchors[idx + 1][1] - 2.0 if idx + 1 < len(anchors) else min(s_bot, 842.0)
+                    q_lines = [l for l in col_lines if (q_y0 - 2.0) <= l["bbox"][1] <= q_y1]
+
+                    if qno in visual_qs:
+                        rel_key = f"question-images/full-mocks/day-{day_no:02d}/paper-{paper_no}-q{qno:03d}.png"
+                        img_path = ASSET_ROOT / rel_key
+                        img_path.parent.mkdir(parents=True, exist_ok=True)
+                        # Crop up to just below option (C)/(D) figure boxes, avoiding any lower section divider border
+                        opt_cd_y = max(
+                            (l["bbox"][3] for l in q_lines if opt_start_re.match("".join(s["text"] for s in l["spans"]).strip())),
+                            default=q_y1 - 24.0,
+                        )
+                        crop_y1 = min(q_y1 - 6.0, opt_cd_y + 18.0)
+                        clip = pymupdf.Rect(max(0.0, col_x0), max(0.0, q_y0 - 3.0), min(596.0, col_x1), crop_y1)
+                        page.get_pixmap(clip=clip, dpi=250).save(str(img_path))
+
+                        first_line_txt = _v3_merge_rows([l for l in q_lines if abs(l["bbox"][1] - q_y0) <= 18.0 and not l["bbox"][0] > col_x0 + 20.0])
+                        stem_parts = []
+                        for _, _, _, rtxt in first_line_txt:
+                            if opt_start_re.match(rtxt) or rtxt in (":", "::", ": ?"):
+                                break
+                            stem_parts.append(q_start_re.sub(r"\2", rtxt))
+                        prompt_text = re.sub(r"\s+", " ", " ".join(stem_parts)).strip() or f"Solve Question {qno} shown in the figure:"
+                        parsed[qno] = {
+                            "prompt": prompt_text,
+                            "options": [f"Option {lbl} (see figure above)" for lbl in ("A", "B", "C", "D")],
+                            "media": [
+                                {
+                                    "storageKey": rel_key,
+                                    "mimeType": "image/png",
+                                    "altText": f"Question {qno} visual figure choices",
+                                    "position": 0,
+                                }
+                            ],
+                        }
+                        continue
+
+                    # Identify first option y in this question
+                    opt_ys = [
+                        l["bbox"][1]
+                        for l in q_lines
+                        if opt_start_re.match("".join(s["text"] for s in l["spans"]).strip())
+                    ]
+                    assert opt_ys, f"Day {day_no} Paper {paper_no} Q{qno}: no options found"
+                    first_opt_y = min(opt_ys)
+
+                    use_bold = bool(mark_bold_range and mark_bold_range[0] <= qno <= mark_bold_range[1])
+                    stem_lines = [l for l in q_lines if l["bbox"][1] < first_opt_y - 1.5]
+                    stem_rows = _v3_merge_rows(stem_lines, mark_bold=use_bold)
+                    stem_texts = []
+                    for ri, (_, _, _, rtxt) in enumerate(stem_rows):
+                        if ri == 0:
+                            m0 = q_start_re.match(rtxt)
+                            rtxt = m0.group(2) if m0 else rtxt
+                        if "·" in rtxt and ("Qs" in rtxt or "Questions" in rtxt):
+                            continue
+                        stem_texts.append(rtxt)
+                    prompt_text = clean_odia(re.sub(r"\s+", " ", " ".join(stem_texts)).strip())
+                    if use_bold:
+                        prompt_text = re.sub(r"\]\s+\[", " ", prompt_text)
+
+                    # Extract options: detect 2x2 grid vs 1-col stack inside this question
+                    opt_lines = [l for l in q_lines if l["bbox"][1] >= first_opt_y - 1.5]
+                    ac_ys = [
+                        round(l["bbox"][1], 1)
+                        for l in opt_lines
+                        if re.match(r"^\([AC]\)", "".join(s["text"] for s in l["spans"]).strip())
+                    ]
+                    bd_xs = [
+                        l["bbox"][0]
+                        for l in opt_lines
+                        if re.match(r"^\([BD]\)", "".join(s["text"] for s in l["spans"]).strip())
+                        and any(abs(l["bbox"][1] - ay) <= 3.0 for ay in ac_ys)
+                    ]
+
+                    opts: dict[str, list[str]] = {}
+                    if bd_xs:
+                        sub_mid = min(bd_xs) - 4.0
+                        sub_cols = [
+                            [l for l in opt_lines if l["bbox"][0] < sub_mid],
+                            [l for l in opt_lines if l["bbox"][0] >= sub_mid],
+                        ]
+                    else:
+                        sub_cols = [opt_lines]
+
+                    for sc in sub_cols:
+                        cur_lbl: str | None = None
+                        for _, _, _, rtxt in _v3_merge_rows(sc):
+                            if "·" in rtxt and ("Qs" in rtxt or "Questions" in rtxt):
+                                continue
+                            if re.match(r"^[A-Za-z]+ — ", rtxt) and len(rtxt) < 85:
+                                continue
+                            om = opt_start_re.match(rtxt)
+                            if om:
+                                cur_lbl = om.group(1)
+                                opts[cur_lbl] = [om.group(2).strip()]
+                            elif cur_lbl is not None:
+                                opts[cur_lbl].append(rtxt)
+
+                    assert len(opts) == 4, f"Day {day_no} Paper {paper_no} Q{qno}: parsed options {list(opts.keys())}"
+                    q_entry: dict = {
+                        "prompt": prompt_text,
+                        "options": [
+                            clean_odia(re.sub(r"\s+", " ", " ".join(opts[lbl])).strip())
+                            for lbl in ("A", "B", "C", "D")
+                        ],
+                    }
+                    if qno in di_media_by_q:
+                        q_entry["media"] = di_media_by_q[qno]
+                    parsed[qno] = q_entry
+
+    return parsed
+
+
 def extract_paper(
     v1_pdf,
     v2_doc: pymupdf.Document | None,
@@ -1413,7 +2489,11 @@ def extract_paper(
     answer_keys: dict[int, str],
 ) -> dict:
     total_q = 100
-    if template == "v2":
+    if template == "v3":
+        assert v2_doc is not None
+        questions_raw = parse_v3_questions(v2_doc, day_no, paper_no, cfg)
+        sol_answers, sol_clues = parse_v3_solutions(v2_doc, cfg["solutionPages"], total_q)
+    elif template == "v2":
         assert v2_doc is not None
         questions_raw = parse_v2_questions(v2_doc, day_no, paper_no, cfg)
         sol_answers, sol_clues = parse_v2_solutions(v2_doc, cfg["solutionPages"], total_q)
@@ -1449,7 +2529,11 @@ def extract_paper(
 
         norm_prompt = re.sub(r"\s+", " ", prompt.lower()).strip()
         norm_opts = tuple(re.sub(r"\s+", " ", o.lower()).strip() for o in options)
-        dup_key = (norm_prompt, norm_opts) if not media and not override else norm_prompt
+        dup_key = (
+            (norm_prompt, tuple(m["storageKey"] for m in media))
+            if media
+            else ((norm_prompt, norm_opts) if not override else norm_prompt)
+        )
         assert dup_key not in seen_prompts, f"Duplicate question in Day {day_no} Paper {paper_no}: Q{pos} {prompt}"
         seen_prompts.add(dup_key)
 
@@ -1490,7 +2574,14 @@ def main():
     for day_cfg in DAYS:
         template = day_cfg.get("template", "v1")
         k1, k2 = day_cfg["keyPages"]
-        if template == "v2":
+        if template == "v3":
+            doc = pymupdf.open(day_cfg["pdf"])
+            p1_keys, p2_keys = parse_v3_answer_keys(doc, k1)
+            assert len(p1_keys) == 100, f"Day {day_cfg['day']} Paper 1 keys={len(p1_keys)}"
+            assert len(p2_keys) == 100, f"Day {day_cfg['day']} Paper 2 keys={len(p2_keys)}"
+            p1 = extract_paper(None, doc, "v3", day_cfg["day"], 1, day_cfg["paper1"], p1_keys)
+            p2 = extract_paper(None, doc, "v3", day_cfg["day"], 2, day_cfg["paper2"], p2_keys)
+        elif template == "v2":
             doc = pymupdf.open(day_cfg["pdf"])
             p1_keys = parse_v2_answer_keys(doc, k1)
             p2_keys = parse_v2_answer_keys(doc, k2)
