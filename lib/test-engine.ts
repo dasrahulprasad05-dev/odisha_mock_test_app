@@ -90,12 +90,16 @@ const GK_SLUG_CHAPTER: Record<string, number> = {
 };
 
 const PHYSICS_SLUG_CHAPTER: Record<string, number> = {
+  "physics-ch01-electrostatics": 1,
+  "physics-ch02-current-electricity": 2,
   "physics-ch03-magnetic-effects-of-current-and-magnetism": 3,
   "physics-ch04-electromagnetic-induction-and-alternating-current": 4,
+  "physics-ch05-ray-optics-and-wave-optics": 5,
   "physics-ch06-dual-nature-of-radiation-and-matter": 6,
   "physics-ch07-atoms-and-nuclei": 7,
   "physics-ch08-semiconductor-electronics": 8,
   "physics-ch09-em-waves-and-communication-systems": 9,
+  "physics-ch10-oscillations-and-waves": 10,
 };
 
 export function chapterNoFromSlug(subject: SubjectName, slug: string): number | null {

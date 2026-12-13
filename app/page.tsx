@@ -30,7 +30,7 @@ const SUBJECTS = [
   { href: "/odia", badge: "ଓ", name: "Odia", count: "3,000 Qs · 10 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ପ୍ରତିଶବ୍ଦ, ବିପରୀତାର୍ଥକ, ସମୋଚ୍ଚାରିତ ଭିନ୍ନାର୍ଥକ, ଅନେକାର୍ଥବୋଧକ ଓ କାରକ-ବିଭକ୍ତି।" },
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
   { href: "/gk", badge: "◈", name: "GK", count: "2,500 Qs · 5 chapters", desc: "Economy, General Science, Geography, History, and Indian Polity — 500 MCQs per chapter with full PDF explanations." },
-  { href: "/physics", badge: "⚛", name: "Physics", count: "1,800 Qs · 6 chapters", desc: "Magnetic Effects, EMI & AC, Dual Nature, Atoms & Nuclei, Semiconductor Electronics, and EM Waves & Communication Systems." },
+  { href: "/physics", badge: "⚛", name: "Physics", count: "3,000 Qs · 10 chapters", desc: "Electrostatics, Current Electricity, Magnetism, EMI & AC, Optics, Dual Nature, Atoms & Nuclei, Semiconductor Electronics, EM Waves, and Oscillations & Waves." },
 ];
 
 let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -86,7 +86,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            21,600+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, and Physics plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            22,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, and Physics plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -116,7 +116,7 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>21.6k+</b>
+            <b>22.8k+</b>
             <span>7 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>

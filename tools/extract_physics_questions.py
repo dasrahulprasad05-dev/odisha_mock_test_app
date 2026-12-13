@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract supplied Odisha Police Communication Constable Physics PDFs into a validated private question bank."""
+"""Extract supplied Odisha Police Communication Constable Physics PDFs (Ch 1-10) into a validated private question bank."""
 
 from __future__ import annotations
 
@@ -23,6 +23,18 @@ OUT_DIR = ROOT / "private-data" / "imports" / "physics-comm"
 
 CHAPTER_SPECS = [
     {
+        "chapterNo": 1,
+        "chapter": "Electrostatics",
+        "layout": "v3",
+        "pdf": PDF_DIR / "Physics_Ch1_Electrostatics_300_MCQ.pdf",
+    },
+    {
+        "chapterNo": 2,
+        "chapter": "Current Electricity",
+        "layout": "v2",
+        "pdf": PDF_DIR / "Physics_Ch2_Current_Electricity_300_MCQ.pdf",
+    },
+    {
         "chapterNo": 3,
         "chapter": "Magnetic Effects of Current and Magnetism",
         "layout": "v1",
@@ -33,6 +45,12 @@ CHAPTER_SPECS = [
         "chapter": "Electromagnetic Induction and Alternating Current",
         "layout": "v1",
         "pdf": PDF_DIR / "Physics_Ch4_EMI_AC_300_MCQ.pdf",
+    },
+    {
+        "chapterNo": 5,
+        "chapter": "Ray Optics and Wave Optics",
+        "layout": "v1",
+        "pdf": PDF_DIR / "Physics_Ch5_Ray_Wave_Optics_300_MCQ.pdf",
     },
     {
         "chapterNo": 6,
@@ -58,15 +76,21 @@ CHAPTER_SPECS = [
         "layout": "v2",
         "pdf": PDF_DIR / "Ch9_EM_Communication_300_MCQ_Colour.pdf",
     },
+    {
+        "chapterNo": 10,
+        "chapter": "Oscillations and Waves",
+        "layout": "v2",
+        "pdf": PDF_DIR / "Physics_Ch10_Oscillations_Waves_300_MCQ.pdf",
+    },
 ]
 
 EXPECTED_PER_CHAPTER = 300
 Q_MARKER_RE = re.compile(r"^Q(\d{1,3})\.?$")
 ANS_CELL_RE = re.compile(r"^([A-D])\)\s*(.+)$", re.DOTALL)
+V3_EXP_RE = re.compile(r"^Q(\d{1,3})\.\s*Ans:\s*\(([A-D])\)\s*(.+)$")
 
-
-SUPERSCRIPT_MAP = str.maketrans("0123456789+-=()ni", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ")
-SUBSCRIPT_MAP = str.maketrans("0123456789+-=()", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎")
+SUPERSCRIPT_MAP = str.maketrans("0123456789+\u2212-=()ni", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿⁱ")
+SUBSCRIPT_MAP = str.maketrans("0123456789+\u2212-=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
 
 
 def clean_text(text: str) -> str:
@@ -82,11 +106,32 @@ def normalize_compare(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", nfkc.lower())
 
 
-def find_answers_start(pdf: pdfplumber.PDF) -> int:
+def locate_sections(pdf: pdfplumber.PDF, layout: str) -> tuple[int, int, int | None]:
+    """Return (q_start_idx, q_end_idx_exclusive, extra_exp_idx)."""
+    if layout == "v3":
+        q_start = None
+        key_start = None
+        exp_start = None
+        for idx, page in enumerate(pdf.pages):
+            txt = page.extract_text() or ""
+            if q_start is None and "PART 1:" in txt:
+                q_start = idx
+                continue
+            if q_start is not None and key_start is None and txt.lstrip().splitlines() and "Answer Key" in txt and "Detailed Explanations" not in txt:
+                if any(ln.strip() == "Answer Key" for ln in txt.splitlines()):
+                    key_start = idx
+                    continue
+            if key_start is not None and exp_start is None and any(ln.strip() == "Detailed Explanations" for ln in txt.splitlines()):
+                exp_start = idx
+                break
+        if q_start is None or key_start is None or exp_start is None:
+            raise ValueError(f"v3 sections missing: q={q_start}, key={key_start}, exp={exp_start}")
+        return q_start, key_start, exp_start
+
     for idx, page in enumerate(pdf.pages):
         txt = page.extract_text() or ""
         if "Answers with Explanations" in txt:
-            return idx
+            return 0, idx, None
     raise ValueError("Could not locate 'Answers with Explanations' section.")
 
 
@@ -127,7 +172,6 @@ def cluster_lines(words: list[dict[str, Any]], y_tol: float = 4.0) -> list[list[
         else:
             lines.append([sw])
 
-    # Sort lines top-to-bottom and words inside each line strictly left-to-right.
     lines.sort(key=lambda ln: min(w["bottom"] for w in ln))
     for line in lines:
         line.sort(key=lambda w: w["x0"])
@@ -137,7 +181,6 @@ def cluster_lines(words: list[dict[str, Any]], y_tol: float = 4.0) -> list[list[
 def join_words(words: list[dict[str, Any]]) -> str:
     if not words:
         return ""
-    # Determine baseline bottom & size from regular tokens on this fragment
     sizes = [w.get("size", 9.0) for w in words]
     ref_size = max(sizes)
     base_words = [w for w in words if w.get("size", ref_size) >= ref_size - 0.8]
@@ -153,11 +196,10 @@ def join_words(words: list[dict[str, Any]]) -> str:
         sz = w.get("size", ref_size)
         is_small = sz <= ref_size - 1.2
         if is_small and out and w["x0"] <= words[idx - 1]["x1"] + 2.5:
-            # Raised superscript vs lowered subscript relative to baseline bottom
-            if w["bottom"] <= ref_bot - 1.5 and all(ch in "0123456789+-=()ni" for ch in txt):
+            if w["bottom"] <= ref_bot - 1.5 and all(ch in "0123456789+\u2212-=()ni" for ch in txt):
                 out[-1] = out[-1] + txt.translate(SUPERSCRIPT_MAP)
                 continue
-            if w["bottom"] >= ref_bot + 1.0 and all(ch in "0123456789+-=()" for ch in txt):
+            if w["bottom"] >= ref_bot + 1.0 and all(ch in "0123456789+\u2212-=()" for ch in txt):
                 out[-1] = out[-1] + txt.translate(SUBSCRIPT_MAP)
                 continue
         out.append(txt)
@@ -220,8 +262,7 @@ def extract_v1_answers(pdf: pdfplumber.PDF, ans_start: int) -> dict[int, dict[st
 
     for page in pdf.pages[ans_start:]:
         words = page.extract_words(extra_attrs=["fontname", "size"])
-        # Filter out page footers and headings ("Answers with Explanations" >=15, topic headers >=10.5)
-        body_words = [w for w in words if w["top"] < page.height - 38 and w["size"] < 10.5]
+        body_words = [w for w in words if 30 < w["top"] < page.height - 38 and w["size"] < 10.5]
         for line in cluster_lines(body_words, y_tol=3.0):
             first = line[0]
             is_bold = "Bold" in first["fontname"]
@@ -268,13 +309,69 @@ def extract_v1_answers(pdf: pdfplumber.PDF, ans_start: int) -> dict[int, dict[st
     return solutions
 
 
+def extract_v3_answers(
+    pdf: pdfplumber.PDF, key_start: int, exp_start: int
+) -> dict[int, dict[str, str]]:
+    answer_key: dict[int, str] = {}
+    for page in pdf.pages[key_start:exp_start]:
+        txt = page.extract_text() or ""
+        for m in re.finditer(r"\b(\d{1,3})\.\s*([A-D])\b", txt):
+            answer_key[int(m.group(1))] = m.group(2)
+
+    if set(answer_key) != set(range(1, EXPECTED_PER_CHAPTER + 1)):
+        missing = sorted(set(range(1, EXPECTED_PER_CHAPTER + 1)) - set(answer_key))
+        raise ValueError(f"v3 Answer Key missing entries: {missing[:20]}")
+
+    exp_lines: dict[int, list[str]] = {}
+    current_num: int | None = None
+    for page in pdf.pages[exp_start:]:
+        words = page.extract_words(extra_attrs=["fontname", "size"])
+        body_words = [w for w in words if 28 < w["top"] < page.height - 38 and w["size"] < 10.5]
+        for line in cluster_lines(body_words, y_tol=3.5):
+            if line[0]["x0"] < 65 and Q_MARKER_RE.match(line[0]["text"]):
+                num = int(Q_MARKER_RE.match(line[0]["text"]).group(1))
+                current_num = num
+                exp_lines[current_num] = [join_words(line)]
+            elif current_num is not None:
+                exp_lines[current_num].append(join_words(line))
+
+    if set(exp_lines) != set(range(1, EXPECTED_PER_CHAPTER + 1)):
+        missing = sorted(set(range(1, EXPECTED_PER_CHAPTER + 1)) - set(exp_lines))
+        raise ValueError(f"v3 Explanations missing entries: {missing[:20]}")
+
+    solutions: dict[int, dict[str, str]] = {}
+    for num in range(1, EXPECTED_PER_CHAPTER + 1):
+        full_entry = clean_text(" ".join(exp_lines[num]))
+        m = V3_EXP_RE.match(full_entry)
+        if not m or int(m.group(1)) != num:
+            raise ValueError(f"v3 unparseable explanation Q{num}: {full_entry!r}")
+        ans_letter = m.group(2)
+        if ans_letter != answer_key[num]:
+            raise ValueError(
+                f"v3 key vs explanation mismatch Q{num}: key={answer_key[num]} exp={ans_letter}"
+            )
+        rest = clean_text(m.group(3))
+        solutions[num] = {
+            "answer": ans_letter,
+            "answerText": rest,
+            "explanation": rest,
+        }
+    return solutions
+
+
 def extract_questions_from_pages(
     pdf: pdfplumber.PDF,
-    ans_start: int,
+    q_start: int,
+    q_end: int,
     layout: str,
 ) -> list[dict[str, Any]]:
     questions: list[dict[str, Any]] = []
-    header_size_cutoff = 10.8 if layout == "v1" else 9.7
+    if layout == "v1":
+        header_size_cutoff = 10.8
+    elif layout == "v3":
+        header_size_cutoff = 10.8
+    else:
+        header_size_cutoff = 9.7
 
     state = "STEM"  # STEM -> AB -> CD
     stem_lines: list[str] = []
@@ -285,13 +382,15 @@ def extract_questions_from_pages(
     q_page: int | None = None
     q_markers_seen: list[int] = []
 
-    def split_left_right_option_line(line: list[dict[str, Any]], left_lbl: str, right_lbl: str) -> tuple[str, str] | None:
+    def split_left_right_option_line(
+        line: list[dict[str, Any]], left_tokens: tuple[str, ...], right_tokens: tuple[str, ...]
+    ) -> tuple[str, str] | None:
         left_idx = None
         right_idx = None
         for idx, w in enumerate(line):
-            if left_idx is None and w["text"] == left_lbl and 40 <= w["x0"] <= 70:
+            if left_idx is None and w["text"] in left_tokens and 40 <= w["x0"] <= 72:
                 left_idx = idx
-            elif left_idx is not None and right_idx is None and w["text"] == right_lbl and 295 <= w["x0"] <= 320:
+            elif left_idx is not None and right_idx is None and w["text"] in right_tokens and 285 <= w["x0"] <= 330:
                 right_idx = idx
         if left_idx is None or right_idx is None:
             return None
@@ -328,33 +427,33 @@ def extract_questions_from_pages(
         opt_a, opt_b, opt_c, opt_d = [], [], [], []
         q_page = None
 
-    for page_idx, page in enumerate(pdf.pages[:ans_start]):
+    for page_idx in range(q_start, q_end):
+        page = pdf.pages[page_idx]
         page_no = page_idx + 1
         words = page.extract_words(extra_attrs=["fontname", "size"])
 
-        # Skip page footer & cover title/subtitle lines on page 1 before first topic/Q1
         filtered: list[dict[str, Any]] = []
         for w in words:
             if w["top"] > page.height - 38:
+                continue
+            if layout == "v3" and w["top"] < 28:
                 continue
             if w["size"] >= header_size_cutoff:
                 continue
             if page_no == 1 and layout == "v1" and w["top"] < 145:
                 continue
-            if page_no == 1 and layout == "v2" and w["top"] < 125:
+            if page_no == 1 and layout == "v2" and w["top"] < 140:
                 continue
             filtered.append(w)
 
         lines = cluster_lines(filtered, y_tol=3.0)
         for line in lines:
-            # Skip sublabels like "24 questions" next to topic headers
             line_text = join_words(line)
             if not line_text:
                 continue
             if layout == "v1" and re.fullmatch(r"\d+\s+questions?", line_text, re.IGNORECASE):
                 continue
 
-            # Pull out leading Q-number marker if present on this line
             body = line
             if line[0]["x0"] < 75:
                 m_q = Q_MARKER_RE.match(line[0]["text"])
@@ -362,7 +461,6 @@ def extract_questions_from_pages(
                     q_markers_seen.append(int(m_q.group(1)))
                     body = line[1:]
                     if state == "CD":
-                        # Safety: if previous question finished C/D, flush before starting new Q
                         flush_question()
                     if not body:
                         continue
@@ -370,8 +468,7 @@ def extract_questions_from_pages(
             if not body:
                 continue
 
-            # Check for option rows A)/B) or C)/D)
-            ab = split_left_right_option_line(body, "A)", "B)")
+            ab = split_left_right_option_line(body, ("A)", "(A)"), ("B)", "(B)"))
             if ab is not None:
                 if state == "CD":
                     flush_question()
@@ -380,7 +477,7 @@ def extract_questions_from_pages(
                 opt_b.append(ab[1])
                 continue
 
-            cd = split_left_right_option_line(body, "C)", "D)")
+            cd = split_left_right_option_line(body, ("C)", "(C)"), ("D)", "(D)"))
             if cd is not None:
                 if state != "AB":
                     raise ValueError(f"Page {page_no}: unexpected C)/D) in state {state}: {line_text!r}")
@@ -389,12 +486,9 @@ def extract_questions_from_pages(
                 opt_d.append(cd[1])
                 continue
 
-            # Check if this is wrapped continuation of options in AB or CD state
-            # Wait: in STEM after CD, the very first non-Q-marker line could be stem of NEXT question!
             if state == "AB":
-                # Could be wrapped continuation of A or B
-                left = [w for w in body if w["x0"] < 290]
-                right = [w for w in body if w["x0"] >= 290]
+                left = [w for w in body if w["x0"] < 285]
+                right = [w for w in body if w["x0"] >= 285]
                 if left:
                     opt_a.append(join_words(left))
                 if right:
@@ -402,26 +496,19 @@ def extract_questions_from_pages(
                 continue
 
             if state == "CD":
-                # Distinguish wrapped continuation of C)/D) from next question's STEM!
-                # Option continuations start around x0 ~ 68..70 (left col) or x0 >= 306 (right col), OR inside C/D block;
-                # Next question's STEM in v1 starts at x0 ~ 86.4, in v2 starts with Q\d+. (handled above)!
-                is_v2_new_q = layout == "v2" and any(w["x0"] < 75 and Q_MARKER_RE.match(w["text"]) for w in line)
-                if not is_v2_new_q:
+                is_new_q = layout in ("v2", "v3") and any(w["x0"] < 75 and Q_MARKER_RE.match(w["text"]) for w in line)
+                if not is_new_q:
                     first_x = body[0]["x0"]
-                    # In v1, stem lines start at x0 >= 83; option C/D wrapped lines start at x0 ~ 69 or x0 >= 305.
-                    # Wait: what if v2 has wrapped C/D line starting at x0 ~ 61.7 vs Q\d+. at 49.1? Q\d+. already triggers flush above!
-                    if layout == "v2" or first_x < 82 or first_x >= 290:
-                        left = [w for w in body if w["x0"] < 290]
-                        right = [w for w in body if w["x0"] >= 290]
+                    if layout in ("v2", "v3") or first_x < 82 or first_x >= 285:
+                        left = [w for w in body if w["x0"] < 285]
+                        right = [w for w in body if w["x0"] >= 285]
                         if left:
                             opt_c.append(join_words(left))
                         if right:
                             opt_d.append(join_words(right))
                         continue
-                # Otherwise we hit the next question's stem line (centered Q-badge sits on next line in v1)
                 flush_question()
 
-            # Now state == "STEM"
             if q_page is None:
                 q_page = page_no
             stem_lines.append(join_words(body))
@@ -436,19 +523,41 @@ def extract_questions_from_pages(
     return questions
 
 
+def split_v3_answer_and_explanation(chosen_text: str, raw_rest: str) -> str:
+    # raw_rest begins with repeated option text followed by '.' and the reasoning sentence.
+    # Strip leading exact/normalized option prefix when followed by explanation text.
+    norm_opt = normalize_compare(chosen_text)
+    for idx in range(len(raw_rest)):
+        if raw_rest[idx] == "." and idx + 1 < len(raw_rest):
+            candidate = raw_rest[:idx]
+            if normalize_compare(candidate) == norm_opt:
+                tail = clean_text(raw_rest[idx + 1 :])
+                if tail:
+                    return tail
+    # Fallback: check sentence-ending question mark or closing paren if no extra period
+    if raw_rest.startswith(chosen_text):
+        tail = clean_text(raw_rest[len(chosen_text) :].lstrip(".: "))
+        if tail:
+            return tail
+    return raw_rest
+
+
 def build_chapter(spec: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     pdf_path: Path = spec["pdf"]
     if not pdf_path.exists():
         raise FileNotFoundError(f"Missing PDF: {pdf_path}")
 
+    layout = spec["layout"]
     with pdfplumber.open(pdf_path) as pdf:
-        ans_start = find_answers_start(pdf)
-        raw_qs = extract_questions_from_pages(pdf, ans_start, spec["layout"])
-        solutions = (
-            extract_v1_answers(pdf, ans_start)
-            if spec["layout"] == "v1"
-            else extract_v2_answers(pdf, ans_start)
-        )
+        q_start, q_end, exp_start = locate_sections(pdf, layout)
+        raw_qs = extract_questions_from_pages(pdf, q_start, q_end, layout)
+        if layout == "v1":
+            solutions = extract_v1_answers(pdf, q_end)
+        elif layout == "v2":
+            solutions = extract_v2_answers(pdf, q_end)
+        else:
+            assert exp_start is not None
+            solutions = extract_v3_answers(pdf, q_end, exp_start)
 
     chapter_no: int = spec["chapterNo"]
     chapter_name: str = spec["chapter"]
@@ -464,9 +573,17 @@ def build_chapter(spec: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, 
             raise ValueError(f"Ch{chapter_no} Q{num}: invalid answer {ans_letter}")
 
         norm_opt = normalize_compare(chosen["text"])
-        norm_sol = normalize_compare(sol["answerText"])
-        if norm_opt != norm_sol and norm_opt not in norm_sol and norm_sol not in norm_opt:
-            mismatches.append(f"Q{num}: opt({ans_letter})={chosen['text']!r} vs key={sol['answerText']!r}")
+        if layout == "v3":
+            # In v3, sol['answerText'] starts with the option text followed by explanation
+            norm_sol = normalize_compare(sol["answerText"])
+            if not norm_sol.startswith(norm_opt):
+                mismatches.append(f"Q{num}: opt({ans_letter})={chosen['text']!r} vs exp={sol['answerText'][:60]!r}")
+            explanation = split_v3_answer_and_explanation(chosen["text"], sol["explanation"])
+        else:
+            norm_sol = normalize_compare(sol["answerText"])
+            if norm_opt != norm_sol and norm_opt not in norm_sol and norm_sol not in norm_opt:
+                mismatches.append(f"Q{num}: opt({ans_letter})={chosen['text']!r} vs key={sol['answerText']!r}")
+            explanation = sol["explanation"]
 
         qid = f"physics-ch{chapter_no:02d}-q{num:03d}"
         out_questions.append(
@@ -477,7 +594,7 @@ def build_chapter(spec: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, 
                 "position": num,
                 "prompt": q["prompt"],
                 "answer": ans_letter,
-                "explanation": sol["explanation"],
+                "explanation": explanation,
                 "sourcePage": q["sourcePage"],
                 "isOriginal": False,
                 "options": [
@@ -518,7 +635,7 @@ def main() -> None:
         print(f"Ch {spec['chapterNo']:02d} ({spec['chapter']}): {len(qs)} MCQs extracted OK")
 
     payload = {
-        "source": "Odisha Communication Constable Physics Practice PDFs (Chapters 3, 4, 6, 7, 8, 9)",
+        "source": "Odisha Communication Constable Physics Practice PDFs (Chapters 1-10)",
         "chapters": chapters,
         "questions": all_questions,
     }
