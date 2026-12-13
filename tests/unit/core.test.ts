@@ -53,6 +53,9 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Physics", "physics-ch09-em-waves-and-communication-systems"), 9);
     assert.equal(chapterNoFromSlug("Physics", "physics-ch10-oscillations-and-waves"), 10);
     assert.equal(chapterNoFromSlug("Odia", "odia-10-karaka-bibhakti"), 10);
+    assert.equal(chapterNoFromSlug("Odia", "odia-11-abyaya"), 11);
+    assert.equal(chapterNoFromSlug("Odia", "odia-15-sandhi"), 15);
+    assert.equal(chapterNoFromSlug("Odia", "odia-17-krudanta"), 17);
   });
 });
 

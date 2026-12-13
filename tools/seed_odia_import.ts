@@ -30,6 +30,12 @@ const CHAPTER_SLUGS: Record<number, string> = {
   8: "samochharita-shabda",
   9: "anekarthabodhaka-shabda",
   10: "karaka-o-bibhakti",
+  11: "abyaya",
+  12: "upasarga",
+  13: "kriya",
+  14: "natwa-o-shatwa-bidhi",
+  15: "sandhi",
+  17: "krudanta",
 };
 
 async function main() {
