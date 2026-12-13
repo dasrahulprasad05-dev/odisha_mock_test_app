@@ -2011,6 +2011,7 @@ dialog.app-dialog::backdrop {
 
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 20px;
@@ -3495,4 +3496,20 @@ body,
   .download-card {
     padding: 24px 18px;
   }
+  .preview-lock-strip {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.palette-btn.is-locked {
+  border-style: dashed;
+  color: var(--ink-soft);
+  background: var(--bg-subtle);
+  font-size: 11px;
+}
+
+.preview-lock-strip {
+  margin-top: 14px;
+  margin-bottom: 4px;
 }

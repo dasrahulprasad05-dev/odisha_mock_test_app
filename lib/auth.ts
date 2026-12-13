@@ -34,15 +34,16 @@ export async function requireRecentAdminMfa() {
 
 const actorActivePackMap = new WeakMap<Actor, boolean>();
 
+export async function actorHasActivePack(actor: Actor) {
+  if (actor.role !== "STUDENT") return true;
+  return actorActivePackMap.get(actor) ?? (await hasActivePack(actor.id));
+}
+
 export async function requireStudentPack() {
   const auth = await requireActor();
   if (auth.response) return auth;
-  if (auth.actor.role === "STUDENT") {
-    const known = actorActivePackMap.get(auth.actor);
-    const active = known ?? (await hasActivePack(auth.actor.id));
-    if (!active) {
-      return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Contact the administrator through Support." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
-    }
+  if (!(await actorHasActivePack(auth.actor))) {
+    return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Contact the administrator through Support." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
   }
   return auth;
 }

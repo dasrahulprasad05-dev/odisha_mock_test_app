@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { apiOriginIsSame, getActor, readJsonLimited, requireStudentPack } from "@/lib/auth";
+import { actorHasActivePack, apiOriginIsSame, getActor, readJsonLimited, requireStudentPack } from "@/lib/auth";
 import {
   getSubjectCatalog,
   gradeAndSubmitAttempt,
@@ -22,13 +22,14 @@ export async function handleChapterCatalog(subject: SubjectName) {
   );
 }
 
+const PREVIEW_QUESTION_LIMIT = 5;
+
 export async function handleChapterQuestions(
   request: NextRequest,
   subject: SubjectName,
   validChapters: number[],
 ) {
-  const auth = await requireStudentPack();
-  if (auth.response) return auth.response;
+  const actor = await getActor();
 
   const chapterNo = Number(request.nextUrl.searchParams.get("chapter"));
   if (!Number.isInteger(chapterNo) || !validChapters.includes(chapterNo)) {
@@ -45,7 +46,8 @@ export async function handleChapterQuestions(
   }
 
   const resume = request.nextUrl.searchParams.get("resume") === "1";
-  const isAdmin = auth.actor.role === "ADMIN";
+  const isAdmin = actor?.role === "ADMIN";
+  const hasPack = actor ? await actorHasActivePack(actor) : false;
   const loaded = await loadChapterTestQuestions(subject, chapterNo, isAdmin);
   if (!loaded) {
     return NextResponse.json(
@@ -54,8 +56,29 @@ export async function handleChapterQuestions(
     );
   }
 
+  if (!hasPack || !actor) {
+    const previewQuestions = loaded.questions.slice(0, PREVIEW_QUESTION_LIMIT);
+    return NextResponse.json(
+      {
+        preview: true,
+        previewLimit: previewQuestions.length,
+        totalQuestions: loaded.questions.length,
+        attemptId: `preview-${loaded.test.id}`,
+        testId: loaded.test.id,
+        chapterNo,
+        title: loaded.test.chapter ?? loaded.test.title,
+        durationMinutes: loaded.test.durationMins,
+        secondsLeft: loaded.test.durationMins * 60,
+        resumed: false,
+        savedAnswers: {},
+        questions: previewQuestions,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const attempt = await startOrResumeAttempt({
-    studentId: auth.actor.id,
+    studentId: actor.id,
     testId: loaded.test.id,
     defaultDurationSeconds: loaded.test.durationMins * 60,
     requestedDurationSeconds: parsedDuration,
@@ -64,6 +87,8 @@ export async function handleChapterQuestions(
 
   return NextResponse.json(
     {
+      preview: false,
+      totalQuestions: loaded.questions.length,
       attemptId: attempt.attemptId,
       testId: loaded.test.id,
       chapterNo,

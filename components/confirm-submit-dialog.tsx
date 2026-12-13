@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-function useLightDismissDialog(
+export function useLightDismissDialog(
   ref: React.RefObject<HTMLDialogElement | null>,
   open: boolean,
   onClose: () => void,

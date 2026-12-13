@@ -117,51 +117,90 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
       negativeMarks: 0.25,
       publishedAt: new Date("2026-12-01T00:00:00Z"),
     },
+    {
+      id: makeCuidLike("t3", 3),
+      title: "Math · Number System",
+      slug: "math-ch01-number-system",
+      description: "Number System",
+      exam: "Odisha Police / OSSC / OSSSC",
+      subject: "Math",
+      chapter: "Number System",
+      category: "CHAPTER_WISE",
+      status: "PUBLISHED",
+      durationMins: 225,
+      totalMarks: 10,
+      negativeMarks: 0,
+      publishedAt: new Date("2026-12-01T00:00:00Z"),
+    },
   ];
 
-  const memQuestions: MemQuestion[] = Array.from({ length: 100 }, (_, i) => {
-    const qnum = i + 1;
-    const qId = `paper-1-mixed-06-q${String(qnum).padStart(3, "0")}`;
-    const section =
-      qnum <= 20
-        ? "Section A — GK"
-        : qnum <= 40
-          ? "Section B — Arithmetic"
-          : qnum <= 60
-            ? "Section C — Reasoning"
-            : qnum <= 80
-              ? "Section D — Odia"
-              : "Section E — English";
-    return {
-      id: qId,
-      testId: memTests[0].id,
-      position: qnum,
-      section,
-      prompt: `Question ${qnum}\nପ୍ରଶ୍ନ ${qnum}`,
-      focusWord: null,
-      explanation: `Answer: (A) Opt A_${qnum}`,
-      isOriginal: false,
-      marks: 1,
-      options: ["A", "B", "C", "D"].map((lbl) => ({
-        id: `${qId}-opt-${lbl}`,
-        label: lbl,
-        text: `Opt ${lbl}_${qnum}`,
-        isCorrect: lbl === "A",
-      })),
-      media:
-        qnum === 81
-          ? [
-              {
-                storageKey: "question-images/full-mocks/mixed/mock-06-q081.png",
-                mimeType: "image/png",
-                altText: "Diagram Q81",
-                position: 0,
-                data: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-              },
-            ]
-          : [],
-    };
-  });
+  const memQuestions: MemQuestion[] = [
+    ...Array.from({ length: 100 }, (_, i) => {
+      const qnum = i + 1;
+      const qId = `paper-1-mixed-06-q${String(qnum).padStart(3, "0")}`;
+      const section =
+        qnum <= 20
+          ? "Section A — GK"
+          : qnum <= 40
+            ? "Section B — Arithmetic"
+            : qnum <= 60
+              ? "Section C — Reasoning"
+              : qnum <= 80
+                ? "Section D — Odia"
+                : "Section E — English";
+      return {
+        id: qId,
+        testId: memTests[0].id,
+        position: qnum,
+        section,
+        prompt: `Question ${qnum}\nପ୍ରଶ୍ନ ${qnum}`,
+        focusWord: null,
+        explanation: `Answer: (A) Opt A_${qnum}`,
+        isOriginal: false,
+        marks: 1,
+        options: ["A", "B", "C", "D"].map((lbl) => ({
+          id: `${qId}-opt-${lbl}`,
+          label: lbl,
+          text: `Opt ${lbl}_${qnum}`,
+          isCorrect: lbl === "A",
+        })),
+        media:
+          qnum === 81
+            ? [
+                {
+                  storageKey: "question-images/full-mocks/mixed/mock-06-q081.png",
+                  mimeType: "image/png",
+                  altText: "Diagram Q81",
+                  position: 0,
+                  data: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+                },
+              ]
+            : [],
+      };
+    }),
+    ...Array.from({ length: 10 }, (_, i) => {
+      const qnum = i + 1;
+      const qId = `math-ch01-q${String(qnum).padStart(3, "0")}`;
+      return {
+        id: qId,
+        testId: memTests[2].id,
+        position: qnum,
+        section: "Number System",
+        prompt: `Math Question ${qnum}`,
+        focusWord: null,
+        explanation: `Clue ${qnum}`,
+        isOriginal: false,
+        marks: 1,
+        options: ["A", "B", "C", "D"].map((lbl) => ({
+          id: `${qId}-opt-${lbl}`,
+          label: lbl,
+          text: `Math Opt ${lbl}_${qnum}`,
+          isCorrect: lbl === "B",
+        })),
+        media: [],
+      };
+    }),
+  ];
 
   const users = new Map<
     string,
@@ -268,10 +307,15 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
       },
     },
     test: {
-      findMany: async ({ where }: { where?: { status?: { in?: string[] }; subject?: string } }) => {
+      findMany: async ({ where }: { where?: { status?: { in?: string[] }; subject?: string; category?: string } }) => {
         stats.testFindMany += 1;
         return memTests
-          .filter((t) => (!where?.subject || t.subject === where.subject) && (!where?.status?.in || where.status.in.includes(t.status)))
+          .filter(
+            (t) =>
+              (!where?.subject || t.subject === where.subject) &&
+              (!where?.category || t.category === where.category) &&
+              (!where?.status?.in || where.status.in.includes(t.status)),
+          )
           .map((t) => ({
             ...t,
             _count: { questions: t.id === memTests[0].id ? 100 : 100, attempts: 0 },
@@ -611,5 +655,77 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     );
     assert.equal(cachedRes.status, 304);
     assert.equal(stats.assetFindFirst, 1);
+  });
+
+  it("allows 5-question chapter-wise preview without submit while keeping Paper 1 & 2 locked", async () => {
+    const { handleChapterQuestions, handleChapterSubmit } = await import("@/lib/chapter-api");
+    const { handleFullPaperQuestions } = await import("@/lib/full-mock-api");
+    const attemptsBefore = memAttempts.size;
+
+    // 1. Guest visitor gets 5-question preview of Math Ch 1 without creating DB attempts
+    const guestReq = new NextRequest("https://examodia.vercel.app/api/math/questions?chapter=1");
+    const guestRes = await handleChapterQuestions(guestReq, "Math", [1]);
+    assert.equal(guestRes.status, 200);
+    const guestBody = (await guestRes.json()) as {
+      preview: boolean;
+      previewLimit: number;
+      totalQuestions: number;
+      questions: Array<{ id: string }>;
+    };
+    assert.equal(guestBody.preview, true);
+    assert.equal(guestBody.previewLimit, 5);
+    assert.equal(guestBody.totalQuestions, 10);
+    assert.equal(guestBody.questions.length, 5);
+    assert.equal(memAttempts.size, attemptsBefore);
+
+    // 2. Unapproved student gets 5-question preview of chapter test, NOT submit
+    const unapprovedReq = new NextRequest("https://examodia.vercel.app/api/math/questions?chapter=1");
+    const unapprovedRes = await cookieContext.run("expired-pack-token", () =>
+      handleChapterQuestions(unapprovedReq, "Math", [1]),
+    );
+    assert.equal(unapprovedRes.status, 200);
+    const unapprovedBody = (await unapprovedRes.json()) as { preview: boolean; questions: Array<{ id: string }> };
+    assert.equal(unapprovedBody.preview, true);
+    assert.equal(unapprovedBody.questions.length, 5);
+    assert.equal(memAttempts.size, attemptsBefore);
+
+    const submitBlockedReq = new NextRequest("https://examodia.vercel.app/api/math/submit", {
+      method: "POST",
+      headers: { origin: "https://examodia.vercel.app" },
+      body: JSON.stringify({
+        attemptId: makeCuidLike("p", 99),
+        chapterNo: 1,
+        questionIds: unapprovedBody.questions.map((q) => q.id),
+        answers: { [unapprovedBody.questions[0].id]: "B" },
+      }),
+    });
+    const submitBlockedRes = await cookieContext.run("expired-pack-token", () =>
+      handleChapterSubmit(submitBlockedReq, "Math", [1]),
+    );
+    assert.equal(submitBlockedRes.status, 403);
+
+    // 3. Paper 1 & Paper 2 full-length mocks stay strictly locked for guests & unapproved students
+    const paper1GuestRes = await handleFullPaperQuestions(
+      new NextRequest("https://examodia.vercel.app/api/paper-1/questions?slug=paper-1-mixed-06"),
+      "Paper 1",
+    );
+    assert.equal(paper1GuestRes.status, 401);
+
+    const paper1UnapprovedRes = await cookieContext.run("expired-pack-token", () =>
+      handleFullPaperQuestions(
+        new NextRequest("https://examodia.vercel.app/api/paper-1/questions?slug=paper-1-mixed-06"),
+        "Paper 1",
+      ),
+    );
+    assert.equal(paper1UnapprovedRes.status, 403);
+
+    // 4. Approved student receives full 10 questions
+    const fullRes = await cookieContext.run("tok-001", () =>
+      handleChapterQuestions(new NextRequest("https://examodia.vercel.app/api/math/questions?chapter=1"), "Math", [1]),
+    );
+    assert.equal(fullRes.status, 200);
+    const fullBody = (await fullRes.json()) as { preview: boolean; questions: Array<{ id: string }> };
+    assert.equal(fullBody.preview, false);
+    assert.equal(fullBody.questions.length, 10);
   });
 });
