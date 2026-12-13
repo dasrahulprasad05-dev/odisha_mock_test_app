@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "Exam Odia",
   webDir: "mobile-www",
   server: {
-    url: "https://odishamocktestapp.vercel.app",
+    url: "https://www.examodia.online",
     androidScheme: "https",
     errorPath: "offline.html",
   },

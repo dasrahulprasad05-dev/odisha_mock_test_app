@@ -36,6 +36,29 @@ type FeedbackState =
   | { tone: "red"; text: string }
   | null;
 
+declare global {
+  interface Window {
+    ExamOdiaAndroid?: {
+      saveBase64Image?: (base64DataUrl: string, fileName: string) => boolean;
+    };
+  }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Could not encode QR image."));
+      }
+    };
+    reader.onerror = () => reject(new Error("Could not read QR image."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export default function PaymentCenter() {
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<PlanInfo>({
@@ -54,6 +77,8 @@ export default function PaymentCenter() {
   const [utr, setUtr] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloadingQr, setDownloadingQr] = useState(false);
+  const [qrNotice, setQrNotice] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
   const applyLoadedState = useCallback(
@@ -107,6 +132,48 @@ export default function PaymentCenter() {
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
       setFeedback({ tone: "red", text: `Copy failed — manually copy UPI ID: ${plan.upiId}` });
+    }
+  }
+
+  async function downloadQrScanner() {
+    if (downloadingQr) return;
+    setDownloadingQr(true);
+    setQrNotice(null);
+    try {
+      let response = await fetch("/api/payments/qr?download=1", { cache: "no-store" });
+      if (!response.ok) {
+        response = await fetch("/payment-qr.png", { cache: "no-store" });
+      }
+      if (!response.ok) {
+        throw new Error("QR download unavailable");
+      }
+      const blob = await response.blob();
+
+      if (typeof window.ExamOdiaAndroid?.saveBase64Image === "function") {
+        const dataUrl = await blobToDataUrl(blob);
+        const saved = window.ExamOdiaAndroid.saveBase64Image(dataUrl, "ExamOdia-UPI-QR.png");
+        if (saved) {
+          setQrNotice("QR saved to your Gallery / Pictures folder. Open PhonePe or GPay -> Scan from Gallery.");
+          return;
+        }
+      }
+
+      const blobUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = blobUrl;
+      anchor.download = "ExamOdia-UPI-QR.png";
+      anchor.rel = "noopener";
+      anchor.style.display = "none";
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+      setQrNotice("Scanner downloaded (ExamOdia-UPI-QR.png). Check Chrome Downloads or Gallery.");
+    } catch {
+      window.open("/api/payments/qr", "_blank", "noopener,noreferrer");
+      setQrNotice("Opened scanner image — long-press the QR image and tap Save / Download Image.");
+    } finally {
+      setDownloadingQr(false);
     }
   }
 
@@ -315,8 +382,23 @@ export default function PaymentCenter() {
           </ol>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
             {plan.hasQr && (
-              <a className="btn btn-secondary btn-sm" href="/api/payments/qr?download=1" download="ExamOdia-UPI-QR.png">
-                ⬇ Download Scanner (.png)
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={downloadingQr}
+                onClick={() => void downloadQrScanner()}
+              >
+                {downloadingQr ? "Saving QR..." : "⬇ Download Scanner (.png)"}
+              </button>
+            )}
+            {plan.hasQr && (
+              <a
+                className="btn btn-ghost btn-sm"
+                href="/api/payments/qr"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open QR Fullscreen
               </a>
             )}
             {!bypassTermsGate && (
@@ -325,6 +407,11 @@ export default function PaymentCenter() {
               </button>
             )}
           </div>
+          {qrNotice && (
+            <p className="field-hint" style={{ marginTop: 8, color: "var(--accent)", fontWeight: 600 }}>
+              {qrNotice}
+            </p>
+          )}
         </div>
       </section>
 
