@@ -133,6 +133,9 @@ export default function StudyShell({
           <Link className={`app-nav-link ${currentNav === "support" ? "active" : ""}`} href="/support" prefetch onClick={() => handleNavClick("support")}>
             <span className="app-nav-icon">✉</span>Support
           </Link>
+          <Link className="app-nav-link" href="/download" prefetch onClick={() => setDrawerOpen(false)}>
+            <span className="app-nav-icon">⬇</span>Android App &amp; QR
+          </Link>
           {user?.role === "ADMIN" && (
             <Link className={`app-nav-link ${currentNav === "admin" ? "active" : ""}`} href="/admin" prefetch onClick={() => handleNavClick("admin")}>
               <span className="app-nav-icon">♧</span>Admin
