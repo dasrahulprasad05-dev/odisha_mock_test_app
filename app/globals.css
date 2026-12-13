@@ -157,12 +157,15 @@ a {
 
 .app-sidebar {
   width: 264px;
+  height: 100dvh;
+  max-height: 100dvh;
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 30;
   display: flex;
   flex-direction: column;
-  padding: max(22px, calc(12px + env(safe-area-inset-top, 0px))) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  padding: max(20px, calc(12px + env(safe-area-inset-top, 0px))) 14px max(16px, env(safe-area-inset-bottom, 0px)) 16px;
   background: var(--bg-surface);
   border-right: 1px solid var(--border);
   transition: transform 0.24s var(--ease);
@@ -173,8 +176,9 @@ a {
   align-items: center;
   gap: 11px;
   padding: 4px 6px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   text-decoration: none;
+  flex: none;
 }
 
 .app-brand-icon {
@@ -227,15 +231,48 @@ a {
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--ink-soft);
+  flex: none;
 }
 
 .app-nav {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
-  gap: 4px;
+  align-content: start;
+  gap: 3px;
+  padding: 2px 4px 10px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  background:
+    linear-gradient(var(--bg-surface) 30%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--bg-surface) 70%) bottom / 100% 24px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(23, 22, 37, 0.1), transparent) top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(23, 22, 37, 0.1), transparent) bottom / 100% 10px no-repeat scroll,
+    var(--bg-surface);
+}
+
+@supports not (scrollbar-color: auto) {
+  .app-nav {
+    scrollbar-width: auto;
+  }
+  .app-nav::-webkit-scrollbar {
+    width: 6px;
+  }
+  .app-nav::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .app-nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 .app-nav-link {
-  height: 42px;
+  height: 40px;
   width: 100%;
   display: flex;
   align-items: center;
@@ -249,6 +286,7 @@ a {
   font-size: 14px;
   font-weight: 500;
   text-align: left;
+  flex-shrink: 0;
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
@@ -300,12 +338,24 @@ a {
 }
 
 .app-profile {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 14px;
-  padding-top: 14px;
+  margin-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
+}
+
+@media (max-height: 430px) {
+  .app-sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-nav {
+    overflow-y: visible;
+    flex: none;
+  }
 }
 
 .app-avatar {
@@ -3340,6 +3390,9 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-nav {
+    scroll-behavior: auto;
+  }
   .planner-checkbox::before,
   .planner-progress::-webkit-progress-value,
   .planner-progress::-moz-progress-bar {
