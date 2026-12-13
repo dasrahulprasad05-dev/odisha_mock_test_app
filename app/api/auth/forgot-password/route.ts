@@ -10,7 +10,7 @@ import {
   readJsonLimited,
   recordThrottleFailure,
 } from "@/lib/auth";
-import { getAppBaseUrl, isMailerConfigured, sendPasswordResetEmail } from "@/lib/mailer";
+import { getRequestBaseUrl, isMailerConfigured, sendPasswordResetEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
         }),
       ]);
 
-      const resetUrl = `${getAppBaseUrl()}/reset-password?token=${encodeURIComponent(token)}`;
+      const resetUrl = `${getRequestBaseUrl(request)}/reset-password?token=${encodeURIComponent(token)}`;
       const sendResult = await sendPasswordResetEmail({
         to: user.email,
         displayName: user.displayName,

@@ -192,6 +192,7 @@ export async function getActor(): Promise<Actor | null> {
           displayName: true,
           role: true,
           disabledAt: true,
+          emailVerifiedAt: true,
           accessGrants: {
             where: { status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
             take: 1,
@@ -205,7 +206,7 @@ export async function getActor(): Promise<Actor | null> {
     if (session) await prisma.session.delete({ where: { id: session.id } });
     return null;
   }
-  if (session.user.disabledAt) {
+  if (session.user.disabledAt || (session.user.role === "STUDENT" && session.user.emailVerifiedAt === null)) {
     await prisma.session.delete({ where: { id: session.id } });
     return null;
   }

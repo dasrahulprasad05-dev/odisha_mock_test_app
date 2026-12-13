@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
           role: true,
           passwordHash: true,
           disabledAt: true,
+          emailVerifiedAt: true,
           totpSecretEncrypted: true,
           accessGrants: {
             orderBy: { createdAt: "desc" },
@@ -88,6 +89,16 @@ export async function POST(request: NextRequest) {
         ]);
         return NextResponse.json({ error: "That verification code has already been used. Wait for a new code." }, { status: 401 });
       }
+    } else if (!user.emailVerifiedAt) {
+      return NextResponse.json(
+        {
+          error:
+            "Please verify your email address before accessing Exam Odia. Check your inbox and Spam / Junk folder for the verification link.",
+          code: "EMAIL_NOT_VERIFIED",
+          email: user.email,
+        },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
     }
 
     const session = await createSession(user.id, user.role === "ADMIN");

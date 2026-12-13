@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth";
 import { addDaysPlain, buildStarterSchedule, dayDiffPlain, isValidPlainDate } from "@/lib/planner-dates";
 import { buildUpiUri, getPaymentConfig, isValidUtr, normalizeUtr } from "@/lib/payments";
+import { getRequestBaseUrl } from "@/lib/mailer";
 import { getOrSetCached, invalidateTestCache } from "@/lib/server-cache";
 import { chapterNoFromSlug, fullPaperDefaults, summarizeGradedReview } from "@/lib/test-engine";
 
@@ -328,5 +329,17 @@ describe("payment UTR validation & UPI URI", () => {
     assert.equal(cfg.priceInr, 99);
     assert.equal(cfg.planDays, 180);
     assert.equal(cfg.hasCustomQrImage, true);
+  });
+});
+
+describe("mailer request base URL", () => {
+  it("resolves forwarded custom domain origin cleanly", () => {
+    const req = new Request("https://internal.vercel.app/api/auth/register", {
+      headers: {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "www.examodia.online",
+      },
+    });
+    assert.equal(getRequestBaseUrl(req), "https://www.examodia.online");
   });
 });

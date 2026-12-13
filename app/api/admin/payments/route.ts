@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { grantStudentAccessTx } from "@/lib/access-grants";
 import { apiOriginIsSame, readJsonLimited, requireAdmin, requireRecentAdminMfa } from "@/lib/auth";
-import { getAppBaseUrl, sendPackApprovedEmail } from "@/lib/mailer";
+import { getRequestBaseUrl, sendPackApprovedEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -143,7 +143,7 @@ export async function POST(request: NextRequest) {
     days: grantDays,
     expiresAt: grant.expiresAt,
     extended,
-    appUrl: getAppBaseUrl(),
+    appUrl: getRequestBaseUrl(request),
   });
   if (!emailResult.sent && emailResult.reason === "PROVIDER_ERROR") {
     console.error("Pack approval email failed:", emailResult.error);

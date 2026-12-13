@@ -6,11 +6,11 @@ import {
   clientAddress,
   findBlockedThrottles,
   hashPassword,
-  prepareSessionData,
   readJsonLimited,
   recordThrottleFailure,
-  SESSION_COOKIE,
 } from "@/lib/auth";
+import { issueStudentVerificationEmail } from "@/lib/email-verification";
+import { getRequestBaseUrl, isMailerConfigured } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,12 @@ const Form = z.object({ displayName: z.string().trim().min(2).max(80), email: z.
 
 export async function POST(request: NextRequest) {
   if (!apiOriginIsSame(request)) return NextResponse.json({ error: "Request could not be verified." }, { status: 403 });
+  if (!isMailerConfigured()) {
+    return NextResponse.json(
+      { error: "Email verification service is temporarily unavailable. Check server email configuration." },
+      { status: 503 },
+    );
+  }
   if (Number(request.headers.get("content-length") ?? 0) > 10_000) return NextResponse.json({ error: "Request is too large." }, { status: 413 });
   let raw: unknown;
   try { raw = await readJsonLimited(request, 10_000); } catch (error) { return NextResponse.json({ error: "Check the form and try again." }, { status: error instanceof RangeError ? 413 : 400 }); }
@@ -41,10 +47,7 @@ export async function POST(request: NextRequest) {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const [passwordHash, sessionData] = await Promise.all([
-      hashPassword(parsed.data.password),
-      Promise.resolve(prepareSessionData(false)),
-    ]);
+    const passwordHash = await hashPassword(parsed.data.password);
 
     const user = await prisma.user.create({
       data: {
@@ -52,16 +55,26 @@ export async function POST(request: NextRequest) {
         email,
         passwordHash,
         role: "STUDENT",
-        sessions: {
-          create: {
-            tokenHash: sessionData.tokenHash,
-            expiresAt: sessionData.expiresAt,
-            mfaVerifiedAt: null,
-          },
-        },
+        emailVerifiedAt: null,
       },
       select: { id: true, email: true, displayName: true, role: true },
     });
+
+    const mailResult = await issueStudentVerificationEmail({
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      baseUrl: getRequestBaseUrl(request),
+    });
+
+    if (!mailResult.sent) {
+      await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
+      console.error("Registration verification email failed:", mailResult.error ?? mailResult.reason);
+      return NextResponse.json(
+        { error: "We could not send a verification email to that address. Please check the email address and try again." },
+        { status: 502 },
+      );
+    }
 
     after(async () => {
       try {
@@ -71,22 +84,16 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    const response = NextResponse.json(
+    return NextResponse.json(
       {
         ok: true,
-        redirectTo: "/dashboard",
-        user: {
-          id: user.id,
-          email: user.email,
-          displayName: user.displayName,
-          role: user.role,
-          pack: { active: false, status: null, expiresAt: null },
-        },
+        verificationRequired: true,
+        email: user.email,
+        message:
+          "Verification link sent! Please check your email inbox and your Spam / Junk folder, then click Verify email to sign in automatically.",
       },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
-    response.cookies.set(SESSION_COOKIE, sessionData.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: sessionData.expiresAt });
-    return response;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
       try {

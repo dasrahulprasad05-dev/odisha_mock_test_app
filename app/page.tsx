@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
 
@@ -39,6 +39,11 @@ export default function OverviewPage() {
   const { user, loaded, signOut } = useSession();
   const [attempts, setAttempts] = useState<AttemptRow[]>(() => cachedOverview?.attempts ?? []);
   const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>(() => cachedOverview?.inProgress ?? []);
+  const justVerified = useSyncExternalStore(
+    () => () => undefined,
+    () => new URLSearchParams(window.location.search).get("verified") === "1",
+    () => false
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -79,6 +84,14 @@ export default function OverviewPage() {
       noteHref="/math"
       noteLabel="Start Math ↗"
     >
+      {justVerified && (
+        <div className="app-notice is-good" role="status" style={{ marginBottom: 18 }}>
+          <span>
+            Email verified! Your student account is active and you are now signed in to Exam Odia.
+          </span>
+        </div>
+      )}
+
       <section className="hero-card">
         <div>
           <div className="kicker">ODISHA POLICE · OSSC · OSSSC</div>

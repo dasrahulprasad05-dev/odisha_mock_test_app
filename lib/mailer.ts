@@ -66,6 +66,21 @@ export function getAppBaseUrl(): string {
   return "http://localhost:3000";
 }
 
+export function getRequestBaseUrl(request: Request): string {
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || request.headers.get("host")?.trim();
+  if (host) {
+    const scheme = proto === "http" || proto === "https" ? proto : host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https";
+    return `${scheme}://${host}`;
+  }
+  try {
+    return new URL(request.url).origin;
+  } catch {
+    return getAppBaseUrl();
+  }
+}
+
 function wrapEmailLayout(title: string, bodyHtml: string, footerNote: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -236,16 +251,17 @@ export async function sendVerificationEmail(params: {
   const safeName = escapeHtml(params.displayName);
   const safeUrl = escapeHtml(params.verifyUrl);
   const html = wrapEmailLayout(
-    "Verify your email address",
+    "Verify your email to get started",
     `<p style="margin:0 0 14px;">Hi ${safeName},</p>
-     <p style="margin:0 0 18px;">Please verify your email address for Exam Odia by clicking the button below:</p>
-     <p style="margin:0 0 18px;">
-       <a href="${safeUrl}" style="display:inline-block;padding:12px 22px;background:#5944c9;color:#ffffff;text-decoration:none;font-weight:700;border-radius:10px;">Verify email</a>
+     <p style="margin:0 0 18px;">Welcome to <strong>Exam Odia</strong>! Confirm your email address to activate your student account. Clicking the button below will verify your email, sign you in automatically, and take you straight to the home page:</p>
+     <p style="margin:0 0 22px;">
+       <a href="${safeUrl}" style="display:inline-block;padding:12px 22px;background:#5944c9;color:#ffffff;text-decoration:none;font-weight:700;border-radius:10px;">Verify email &amp; sign in</a>
      </p>
-     <p style="margin:0;font-size:12px;color:#6c6a80;word-break:break-all;">Or open: ${safeUrl}</p>`,
-    "This link expires in 24 hours.",
+     <p style="margin:0 0 10px;font-size:13px;color:#5a5870;">This verification link expires in 24 hours and can only be used once.</p>
+     <p style="margin:0;font-size:12px;color:#6c6a80;word-break:break-all;">If the button does not open, copy this link: ${safeUrl}</p>`,
+    "If you did not create an Exam Odia account, you can safely ignore this email.",
   );
-  const text = `Hi ${params.displayName},\n\nVerify your Exam Odia email address here:\n${params.verifyUrl}`;
+  const text = `Hi ${params.displayName},\n\nWelcome to Exam Odia! Verify your email address and sign in automatically here (link valid for 24 hours):\n${params.verifyUrl}\n\nIf you did not create this account, ignore this email.`;
   return sendEmail({
     to: params.to,
     subject: "Verify your Exam Odia email address",

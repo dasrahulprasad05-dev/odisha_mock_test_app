@@ -11,6 +11,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [working, setWorking] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [verificationMsg, setVerificationMsg] = useState("");
+  const [resending, setResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState("");
 
   useEffect(() => {
     router.prefetch("/dashboard");
@@ -22,6 +26,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     event.preventDefault();
     if (working) return;
     setNotice("");
+    setResendStatus("");
     setWorking(true);
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
     try {
@@ -32,13 +37,43 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         cache: "no-store",
       });
       const rawText = await response.text();
-      let data: { error?: string; redirectTo?: string; user?: SessionUser } = {};
+      let data: {
+        error?: string;
+        code?: string;
+        email?: string;
+        message?: string;
+        verificationRequired?: boolean;
+        redirectTo?: string;
+        user?: SessionUser;
+      } = {};
       try {
-        data = rawText ? (JSON.parse(rawText) as { error?: string; redirectTo?: string; user?: SessionUser }) : {};
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
       } catch {
         data = {};
       }
-      if (!response.ok) throw new Error(data.error ?? `Request failed (HTTP ${response.status}). Check server settings.`);
+      if (!response.ok) {
+        if (response.status === 403 && data.code === "EMAIL_NOT_VERIFIED" && data.email) {
+          clearSessionCache();
+          setPendingEmail(data.email);
+          setVerificationMsg(
+            data.error ??
+              "Please verify your email address before signing in. Check your inbox and Spam / Junk folder.",
+          );
+          setWorking(false);
+          return;
+        }
+        throw new Error(data.error ?? `Request failed (HTTP ${response.status}). Check server settings.`);
+      }
+      if (data.verificationRequired && data.email) {
+        clearSessionCache();
+        setPendingEmail(data.email);
+        setVerificationMsg(
+          data.message ??
+            "Verification link sent! Check your inbox and Spam / Junk folder, then click Verify email to sign in automatically.",
+        );
+        setWorking(false);
+        return;
+      }
       if (data.user) {
         primeSessionCache(data.user);
       } else {
@@ -49,6 +84,70 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       setNotice(error instanceof Error ? error.message : "This request could not be completed.");
       setWorking(false);
     }
+  }
+
+  async function resendVerification() {
+    if (!pendingEmail || resending) return;
+    setResending(true);
+    setResendStatus("");
+    try {
+      const response = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: pendingEmail }),
+        cache: "no-store",
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string; message?: string };
+      if (!response.ok) throw new Error(data.error ?? `Could not resend verification email (HTTP ${response.status}).`);
+      setResendStatus(data.message ?? "Fresh verification link sent! Check your inbox and Spam / Junk folder.");
+    } catch (error) {
+      setResendStatus(error instanceof Error ? error.message : "Could not resend verification email.");
+    } finally {
+      setResending(false);
+    }
+  }
+
+  if (pendingEmail) {
+    return (
+      <div className="account-form">
+        <div className="app-notice is-good" role="status" style={{ marginBottom: 0 }}>
+          <div>
+            <strong style={{ display: "block", marginBottom: 6 }}>Verify your email: {pendingEmail}</strong>
+            <span>{verificationMsg}</span>
+            <p style={{ margin: "10px 0 0", fontSize: 13 }}>
+              Didn&apos;t see it? <strong>Check your Spam / Junk folder</strong> before requesting another link. Once you click the verification button in the email, you&apos;ll be signed in automatically and sent to the home page.
+            </p>
+          </div>
+        </div>
+        {resendStatus && (
+          <div className="app-notice" role="status" style={{ marginBottom: 0 }}>
+            <span>{resendStatus}</span>
+          </div>
+        )}
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={resending}
+          onClick={() => void resendVerification()}
+          style={{ width: "100%", minHeight: 44 }}
+        >
+          {resending ? "Sending verification email…" : "Resend verification email ↻"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => {
+            setPendingEmail("");
+            setVerificationMsg("");
+            setResendStatus("");
+            setNotice("");
+          }}
+          style={{ width: "100%", minHeight: 40 }}
+        >
+          Use a different email
+        </button>
+      </div>
+    );
   }
 
   return (
