@@ -1,5 +1,5 @@
 param(
-  [string]$VersionLabel = "1.0.0"
+  [string]$VersionLabel = "1.0.1"
 )
 
 $ErrorActionPreference = "Stop"
@@ -40,6 +40,10 @@ try {
   New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
   $outApk = Join-Path $releaseDir "ExamOdia-v$VersionLabel.apk"
   Copy-Item -Force $builtApk $outApk
+
+  $publicDownloadsDir = Join-Path $repoRoot "public\downloads"
+  New-Item -ItemType Directory -Force -Path $publicDownloadsDir | Out-Null
+  Copy-Item -Force $builtApk (Join-Path $publicDownloadsDir "ExamOdia.apk")
 
   $apksigner = "D:\Tools\Android\Sdk\build-tools\35.0.0\apksigner.bat"
   if (Test-Path $apksigner) {

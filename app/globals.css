@@ -162,7 +162,7 @@ a {
   z-index: 30;
   display: flex;
   flex-direction: column;
-  padding: 22px 16px 16px;
+  padding: max(22px, calc(12px + env(safe-area-inset-top, 0px))) 16px max(16px, env(safe-area-inset-bottom, 0px));
   background: var(--bg-surface);
   border-right: 1px solid var(--border);
   transition: transform 0.24s var(--ease);
@@ -356,12 +356,12 @@ a {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: 64px;
+  min-height: calc(64px + env(safe-area-inset-top, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 28px;
+  padding: env(safe-area-inset-top, 0px) 28px 0;
   background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -372,6 +372,8 @@ a {
   align-items: center;
   gap: 12px;
   min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .app-menu-btn {
@@ -391,6 +393,7 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   font-size: 13px;
   color: var(--ink-muted);
   white-space: nowrap;
@@ -401,6 +404,8 @@ a {
 .app-breadcrumb b {
   color: var(--ink);
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .app-topbar-tools {
@@ -2595,15 +2600,33 @@ body,
 
 @media (max-width: 640px) {
   .app-topbar {
-    height: 58px;
-    padding: 0 12px;
+    min-height: calc(56px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 12px 0;
     gap: 8px;
+  }
+  .breadcrumb-root,
+  .breadcrumb-sep {
+    display: none;
   }
   .app-content {
     padding: 16px 12px max(36px, calc(24px + env(safe-area-inset-bottom, 0px)));
   }
   .app-topbar-tools {
     gap: 6px;
+    min-width: 0;
+  }
+  .site-preferences {
+    gap: 5px;
+  }
+  .site-preferences button {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+  .app-topbar-tools .btn-sm {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
   }
   .theme-toggle-label {
     display: none;
@@ -3391,6 +3414,28 @@ body,
   font-size: 13px;
   line-height: 1.55;
   color: var(--ink-secondary);
+}
+
+@media (max-width: 380px) {
+  .app-menu-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+  .app-topbar-left {
+    gap: 8px;
+  }
+  .app-breadcrumb {
+    font-size: 12.5px;
+  }
+  .lang-toggle {
+    padding: 0 7px !important;
+    font-size: 11px !important;
+  }
+  .app-topbar-tools .btn-sm {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
 }
 
 @media (max-width: 640px) {

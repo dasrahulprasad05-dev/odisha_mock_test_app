@@ -16,7 +16,7 @@ export default function DownloadAppPage() {
         <div className="kicker">ANDROID APP (.APK)</div>
         <h1 id="download-app-heading">Get Exam Odia on Android</h1>
         <p>
-          Install the official Exam Odia Android app (4.5 MB, v1.0.0) to practice all mock tests with full-screen focus
+          Install the official Exam Odia Android app (4.5 MB, v1.0.1) to practice all mock tests with full-screen focus
           and automatic live updates whenever new tests are published.
         </p>
 

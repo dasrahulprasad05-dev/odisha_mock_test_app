@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Oriya, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import { connection } from "next/server";
@@ -21,6 +21,12 @@ export const metadata: Metadata = {
   title: "Exam Odia | Mock Tests for Odisha Govt. Exams",
   description:
     "Your preparation partner for Odisha Police, OSSC, and OSSSC exams with chapter-wise mock tests, progress tracking, and answer review.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("odisha-prep-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
