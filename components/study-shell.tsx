@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import BrandMark from "@/components/brand-mark";
+import ApkUpdateBanner from "@/components/apk-update-banner";
 import SitePreferences from "@/components/site-preferences";
 import type { SessionUser } from "@/components/use-session";
 
@@ -208,7 +209,10 @@ export default function StudyShell({
           </div>
         </header>
 
-        <main className="app-content">{children}</main>
+        <main className="app-content">
+          <ApkUpdateBanner />
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth";
 import { addDaysPlain, buildStarterSchedule, dayDiffPlain, isValidPlainDate } from "@/lib/planner-dates";
 import { buildUpiUri, getPaymentConfig, isValidUtr, normalizeUtr } from "@/lib/payments";
+import { LATEST_APK_VERSION_CODE, LATEST_APK_VERSION_NAME, shouldPromptApkUpdate } from "@/lib/apk-release";
 import { getRequestBaseUrl } from "@/lib/mailer";
 import { getOrSetCached, invalidateTestCache } from "@/lib/server-cache";
 import { chapterNoFromSlug, fullPaperDefaults, summarizeGradedReview } from "@/lib/test-engine";
@@ -341,5 +342,18 @@ describe("mailer request base URL", () => {
       },
     });
     assert.equal(getRequestBaseUrl(req), "https://www.examodia.online");
+  });
+});
+
+describe("APK update version detection", () => {
+  it("prompts older Android APK versions and hides notice on browsers or current APK", () => {
+    assert.equal(LATEST_APK_VERSION_NAME, "1.0.2");
+    assert.equal(shouldPromptApkUpdate({ isNativeAndroid: false, installedVersionCode: 1 }), false);
+    assert.equal(shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: 0 }), true);
+    assert.equal(shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: 2 }), true);
+    assert.equal(
+      shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: LATEST_APK_VERSION_CODE }),
+      false,
+    );
   });
 });

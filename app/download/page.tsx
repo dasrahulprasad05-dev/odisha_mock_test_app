@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrandMark from "@/components/brand-mark";
+import { LATEST_APK_SIZE_LABEL, LATEST_APK_VERSION_NAME } from "@/lib/apk-release";
 
 export const metadata: Metadata = {
   title: "Download Exam Odia Android App (.apk)",
@@ -16,7 +17,7 @@ export default function DownloadAppPage() {
         <div className="kicker">ANDROID APP (.APK)</div>
         <h1 id="download-app-heading">Get Exam Odia on Android</h1>
         <p>
-          Install the official Exam Odia Android app (4.5 MB, v1.0.2) to practice all mock tests with full-screen focus
+          Install the official Exam Odia Android app ({LATEST_APK_SIZE_LABEL}, v{LATEST_APK_VERSION_NAME}) to practice all mock tests with full-screen focus
           and automatic live updates whenever new tests are published.
         </p>
 
@@ -35,7 +36,7 @@ export default function DownloadAppPage() {
 
         <div className="download-actions">
           <a className="btn btn-primary download-cta" href="/downloads/ExamOdia.apk" download="ExamOdia.apk">
-            Download Android App (.apk — 4.5 MB)
+            Download Android App (.apk — {LATEST_APK_SIZE_LABEL})
           </a>
           <a
             className="btn btn-secondary download-cta"
@@ -50,7 +51,9 @@ export default function DownloadAppPage() {
           <h2 id="install-steps-heading">How to install in 3 steps</h2>
           <ol>
             <li>
-              Tap <strong>Download Android App (.apk)</strong> above and wait a few seconds for the download to finish.
+              Tap <strong>Download Android App (.apk)</strong> above and wait a few seconds for the download to finish
+              (if you are updating from an older app and tapping download does not start, open{" "}
+              <code>examodia.online/download</code> in Chrome once).
             </li>
             <li>
               Open the downloaded <code>ExamOdia.apk</code> notification (or check Chrome → <strong>Downloads</strong>).
