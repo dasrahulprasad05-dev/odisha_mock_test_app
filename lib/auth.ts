@@ -203,11 +203,11 @@ export async function getActor(): Promise<Actor | null> {
     },
   });
   if (!session || session.expiresAt <= now) {
-    if (session) await prisma.session.delete({ where: { id: session.id } });
+    if (session) await prisma.session.deleteMany({ where: { id: session.id } });
     return null;
   }
   if (session.user.disabledAt || (session.user.role === "STUDENT" && session.user.emailVerifiedAt === null)) {
-    await prisma.session.delete({ where: { id: session.id } });
+    await prisma.session.deleteMany({ where: { id: session.id } });
     return null;
   }
   const actor: Actor = {

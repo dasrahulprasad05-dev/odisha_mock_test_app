@@ -160,15 +160,17 @@ const historyCache = new Map<string, { attempts: AttemptRow[]; inProgress: Activ
 
 export default function ChapterPracticeRoom({ config }: { config: ChapterSubjectConfig }) {
   const { user, loaded: sessionLoaded, signOut } = useSession();
-  const [chapters, setChapters] = useState<ChapterMeta[]>(() => catalogCache.get(config.subject) ?? []);
+  const [chapters, setChapters] = useState<ChapterMeta[]>([]);
+  const [catalogKeyLoaded, setCatalogKeyLoaded] = useState("");
   const [pack, setPack] = useState<TestPack | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [history, setHistory] = useState<AttemptRow[]>(() => historyCache.get(config.subject)?.attempts ?? []);
-  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>(() => historyCache.get(config.subject)?.inProgress ?? []);
+  const [history, setHistory] = useState<AttemptRow[]>([]);
+  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>([]);
+  const [historyOwnerId, setHistoryOwnerId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [questionIndex, setQuestionIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  const [loading, setLoading] = useState(() => !catalogCache.has(config.subject));
+  const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -180,8 +182,12 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   const [passageExpanded, setPassageExpanded] = useState(true);
 
   const autoSubmittedRef = useRef(false);
+  const deepLinkedChapterRef = useRef(false);
   const answersRef = useRef<Record<string, string>>({});
   const pendingSavesRef = useRef<Map<string, number>>(new Map());
+
+  const catalogCacheKey = `${config.subject}:${user?.role ?? "GUEST"}`;
+  const historyCacheKey = user ? `${config.subject}:${user.id}` : "";
 
   useEffect(() => {
     const timers = pendingSavesRef.current;
@@ -196,16 +202,28 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   }, [answers]);
 
   const refreshHistory = useCallback(async () => {
+    if (!user) {
+      setHistory([]);
+      setInProgress([]);
+      return;
+    }
     try {
       const response = await fetch(`/api/attempts/recent?subject=${encodeURIComponent(config.subject)}`, { cache: "no-store" });
       if (!response.ok) return;
       const data = (await response.json()) as { attempts?: AttemptRow[]; inProgress?: ActiveAttemptRow[] };
-      setHistory(data.attempts ?? []);
-      setInProgress(data.inProgress ?? []);
+      const nextHistory = data.attempts ?? [];
+      const nextInProgress = data.inProgress ?? [];
+      historyCache.set(`${config.subject}:${user.id}`, {
+        attempts: nextHistory,
+        inProgress: nextInProgress,
+      });
+      setHistory(nextHistory);
+      setInProgress(nextInProgress);
+      setHistoryOwnerId(user.id);
     } catch {
       /* Ignore transient errors */
     }
-  }, [config.subject]);
+  }, [config.subject, user]);
 
   useEffect(() => {
     let cancelled = false;
@@ -213,8 +231,11 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       .then(async (response) => {
         if (!response.ok) throw new Error(`The ${config.subject} question library could not be loaded.`);
         const data = (await response.json()) as { chapters: ChapterMeta[] };
-        catalogCache.set(config.subject, data.chapters);
-        if (!cancelled) setChapters(data.chapters);
+        catalogCache.set(catalogCacheKey, data.chapters);
+        if (!cancelled) {
+          setChapters(data.chapters);
+          setCatalogKeyLoaded(catalogCacheKey);
+        }
       })
       .catch(() => {
         if (!cancelled) setNotice(`The ${config.subject} question bank could not be loaded.`);
@@ -225,16 +246,17 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     return () => {
       cancelled = true;
     };
-  }, [config.apiBase, config.subject]);
+  }, [catalogCacheKey, config.apiBase, config.subject]);
 
   useEffect(() => {
     if (!user) return;
+    const targetUserId = user.id;
     let cancelled = false;
     fetch(`/api/attempts/recent?subject=${encodeURIComponent(config.subject)}`, { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { attempts?: AttemptRow[]; inProgress?: ActiveAttemptRow[] } | null) => {
         if (data) {
-          historyCache.set(config.subject, {
+          historyCache.set(historyCacheKey, {
             attempts: data.attempts ?? [],
             inProgress: data.inProgress ?? [],
           });
@@ -242,13 +264,27 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         if (!cancelled && data) {
           setHistory(data.attempts ?? []);
           setInProgress(data.inProgress ?? []);
+          setHistoryOwnerId(targetUserId);
         }
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [user, config.subject]);
+  }, [config.subject, historyCacheKey, user]);
+
+  const activeChapters = catalogKeyLoaded === catalogCacheKey ? chapters : (catalogCache.get(catalogCacheKey) ?? chapters);
+  const isCatalogLoading = loading && activeChapters.length === 0;
+  const activeHistory = user
+    ? historyOwnerId === user.id
+      ? history
+      : (historyCache.get(historyCacheKey)?.attempts ?? [])
+    : [];
+  const activeInProgress = user
+    ? historyOwnerId === user.id
+      ? inProgress
+      : (historyCache.get(historyCacheKey)?.inProgress ?? [])
+    : [];
 
   const startTest = useCallback(
     async (chapterNo: number, durationSeconds = 13500, resume = false) => {
@@ -292,6 +328,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     }
     pendingSavesRef.current.forEach((timerId) => window.clearTimeout(timerId));
     pendingSavesRef.current.clear();
+    setSavingAnswer(false);
     setWorking(true);
     setConfirmSubmit(false);
     try {
@@ -312,6 +349,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       void refreshHistory();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
+      autoSubmittedRef.current = false;
       setNotice(error instanceof Error ? error.message : "Answers could not be checked.");
     } finally {
       setWorking(false);
@@ -321,19 +359,25 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   useEffect(() => {
     if (!pack || pack.preview || result) return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((previous) => {
-        if (previous <= 1) {
-          if (!autoSubmittedRef.current) {
-            autoSubmittedRef.current = true;
-            void submitTest();
-          }
-          return 0;
-        }
-        return previous - 1;
-      });
+      setSecondsLeft((previous) => (previous <= 1 ? 0 : previous - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [pack, result, submitTest]);
+  }, [pack, result]);
+
+  useEffect(() => {
+    if (!pack || pack.preview || result || secondsLeft > 0 || autoSubmittedRef.current) return;
+    autoSubmittedRef.current = true;
+    void submitTest();
+  }, [pack, result, secondsLeft, submitTest]);
+
+  useEffect(() => {
+    if (deepLinkedChapterRef.current || !sessionLoaded || pack || result || !activeChapters.length) return;
+    const requested = Number(new URLSearchParams(window.location.search).get("chapter"));
+    if (Number.isInteger(requested) && activeChapters.some((ch) => ch.chapterNo === requested)) {
+      deepLinkedChapterRef.current = true;
+      void Promise.resolve().then(() => startTest(requested, 13500, false));
+    }
+  }, [activeChapters, pack, result, sessionLoaded, startTest]);
 
   const selectOption = useCallback(
     (questionId: string, label: string) => {
@@ -376,6 +420,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   useEffect(() => {
     if (!pack || result || confirmSubmit || paymentPromptOpen) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const tag = (event.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (event.key === "ArrowLeft") {
@@ -410,8 +455,8 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   }
 
   const visibleChapters = useMemo(
-    () => chapters.filter((chapter) => !search || chapter.chapter.toLowerCase().includes(search.toLowerCase())),
-    [chapters, search],
+    () => activeChapters.filter((chapter) => !search || chapter.chapter.toLowerCase().includes(search.toLowerCase())),
+    [activeChapters, search],
   );
   const visibleReview = useMemo(() => {
     if (!result) return [];
@@ -421,6 +466,9 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   }, [result, reviewFilter]);
 
   function exitTest() {
+    pendingSavesRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    pendingSavesRef.current.clear();
+    setSavingAnswer(false);
     setPack(null);
     setResult(null);
     setConfirmSubmit(false);
@@ -922,17 +970,17 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
             </div>
           </div>
 
-          {inProgress.length > 0 && inProgress[0].chapterNo !== null && (
+          {activeInProgress.length > 0 && activeInProgress[0].chapterNo !== null && (
             <div className="app-banner">
               <div className="app-banner-copy">
                 <b>In-progress test available</b>
                 <span>
-                  {inProgress[0].title} · {inProgress[0].answeredCount} answered · {Math.ceil(inProgress[0].secondsLeft / 60)} min left
+                  {activeInProgress[0].title} · {activeInProgress[0].answeredCount} answered · {Math.ceil(activeInProgress[0].secondsLeft / 60)} min left
                 </span>
               </div>
               <button
                 className="btn btn-primary btn-sm"
-                onClick={() => void startTest(inProgress[0].chapterNo!, inProgress[0].secondsLeft, true)}
+                onClick={() => void startTest(activeInProgress[0].chapterNo!, activeInProgress[0].secondsLeft, true)}
               >
                 Resume test ↗
               </button>
@@ -957,7 +1005,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
               </label>
             </div>
 
-            {loading ? (
+            {isCatalogLoading ? (
               <div className="panel-card empty-box">Loading {config.subject} chapters…</div>
             ) : visibleChapters.length ? (
               <div className="card-grid cols-2">
@@ -1015,8 +1063,8 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
               </div>
             </div>
             <div className="history-panel">
-              {history.length ? (
-                history.slice(0, 6).map((item) => (
+              {activeHistory.length ? (
+                activeHistory.slice(0, 6).map((item) => (
                   <article className="history-row" key={item.id}>
                     <span className="history-icon">✳</span>
                     <div className="history-info">

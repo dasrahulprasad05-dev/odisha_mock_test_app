@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
   if (!grant) return NextResponse.json({ error: "No active access grant was found." }, { status: 404 });
   const status = parsed.data.action === "suspend" ? "SUSPENDED" : "REVOKED";
   await prisma.$transaction([
-    prisma.accessGrant.update({ where: { id: grant.id }, data: { status, changedById: auth.actor.id } }),
+    prisma.accessGrant.updateMany({ where: { studentId: student.id, status: "ACTIVE" }, data: { status, changedById: auth.actor.id } }),
     prisma.auditEvent.create({ data: { actorId: auth.actor.id, action: status === "SUSPENDED" ? "ACCESS_SUSPENDED" : "ACCESS_REVOKED", entityType: "AccessGrant", entityId: grant.id, details: { studentId: student.id } } }),
   ]);
   return NextResponse.json({ ok: true, status });

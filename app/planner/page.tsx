@@ -255,7 +255,7 @@ export default function StudyPlannerPage() {
 
   async function deleteTask(taskId: string) {
     if (!plan) return;
-    const prevTasks = plan.tasks;
+    const deletedTask = plan.tasks.find((t) => t.id === taskId);
     setPlan((prev) => (prev ? { ...prev, tasks: prev.tasks.filter((t) => t.id !== taskId) } : prev));
     try {
       const response = await fetch(`/api/planner/tasks?id=${encodeURIComponent(taskId)}`, {
@@ -263,19 +263,28 @@ export default function StudyPlannerPage() {
       });
       if (!response.ok) throw new Error("Could not delete task.");
     } catch (error) {
-      setPlan((prev) => (prev ? { ...prev, tasks: prevTasks } : prev));
+      if (deletedTask) {
+        setPlan((prev) =>
+          prev && !prev.tasks.some((t) => t.id === deletedTask.id)
+            ? { ...prev, tasks: [...prev.tasks, deletedTask] }
+            : prev,
+        );
+      }
       setNotice(error instanceof Error ? error.message : "Could not delete task.");
     }
   }
 
   async function markAllDay(completed: boolean) {
     if (!plan || saving) return;
-    const prevTasks = plan.tasks;
+    const targetDay = selectedDay;
+    const prevDayStates = new Map(
+      plan.tasks.filter((t) => t.dayNumber === targetDay).map((t) => [t.id, t.completed]),
+    );
     setPlan((prev) =>
       prev
         ? {
             ...prev,
-            tasks: prev.tasks.map((t) => (t.dayNumber === selectedDay ? { ...t, completed } : t)),
+            tasks: prev.tasks.map((t) => (t.dayNumber === targetDay ? { ...t, completed } : t)),
           }
         : prev,
     );
@@ -285,13 +294,22 @@ export default function StudyPlannerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "mark_day",
-          dayNumber: selectedDay,
+          dayNumber: targetDay,
           completed,
         }),
       });
       if (!response.ok) throw new Error("Could not update Day tasks.");
     } catch (error) {
-      setPlan((prev) => (prev ? { ...prev, tasks: prevTasks } : prev));
+      setPlan((prev) =>
+        prev
+          ? {
+              ...prev,
+              tasks: prev.tasks.map((t) =>
+                prevDayStates.has(t.id) ? { ...t, completed: prevDayStates.get(t.id)! } : t,
+              ),
+            }
+          : prev,
+      );
       setNotice(error instanceof Error ? error.message : "Could not update Day tasks.");
     }
   }
@@ -409,7 +427,7 @@ export default function StudyPlannerPage() {
             Plan your days, track <em>daily goals.</em>
           </h1>
           <p>
-            Pick your start date, choose how many days you want to prepare (e.g., 30 days from today), set your daily study hours, build your timeline, and check off completed goals to see Day 1 progress (`0%` → `100%`).
+            Pick your start date, choose how many days you want to prepare (e.g., 30 days from today), set your daily study hours, build your timeline, and check off completed goals to see Day 1 progress (0% → 100%).
           </p>
           <div className="hero-actions">
             <Link className="btn btn-secondary" href="/dashboard">
@@ -446,7 +464,7 @@ export default function StudyPlannerPage() {
         <div className="panel-card empty-box">Loading your Study Timetable Planner…</div>
       ) : (
         <>
-          <section className="panel-card" style={{ marginBottom: 18 }}>
+          <section className="panel-card planner-panel" style={{ marginBottom: 18 }}>
             <div className="section-head" style={{ marginBottom: 14 }}>
               <div>
                 <div className="kicker">1 · SCHEDULE SETTINGS</div>
@@ -488,7 +506,12 @@ export default function StudyPlannerPage() {
                   min={1}
                   max={180}
                   value={totalDays}
-                  onChange={(e) => setTotalDays(Math.max(1, Math.min(180, Number(e.target.value) || 1)))}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === "") return;
+                    const parsed = Number(raw);
+                    if (Number.isFinite(parsed)) setTotalDays(Math.max(1, Math.min(180, Math.round(parsed))));
+                  }}
                 />
                 <div className="planner-preset-row">
                   {DAY_PRESETS.map((preset) => (
@@ -513,7 +536,12 @@ export default function StudyPlannerPage() {
                   max={16}
                   step={0.5}
                   value={dailyHours}
-                  onChange={(e) => setDailyHours(Math.max(0.5, Math.min(16, Number(e.target.value) || 1)))}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === "") return;
+                    const parsed = Number(raw);
+                    if (Number.isFinite(parsed)) setDailyHours(Math.max(0.5, Math.min(16, parsed)));
+                  }}
                 />
                 <div className="planner-preset-row">
                   {HOUR_PRESETS.map((hrs) => (
@@ -677,7 +705,7 @@ export default function StudyPlannerPage() {
                 </div>
               </section>
 
-              <section className="panel-card">
+              <section className="panel-card planner-panel">
                 <div className="planner-day-header">
                   <div>
                     <div className="kicker">DAY {selectedDay} OF {plan.totalDays}</div>

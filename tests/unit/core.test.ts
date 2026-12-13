@@ -197,6 +197,9 @@ describe("planner-dates calendar calculations", () => {
     const schedule = buildStarterSchedule(5, 14);
     assert.ok(schedule.some((t) => t.dayNumber === 7 && t.subject === "Paper 1"));
     assert.ok(schedule.some((t) => t.dayNumber === 14));
+
+    const compactSchedule = buildStarterSchedule(0.5, 3);
+    assert.equal(compactSchedule.length, 3);
   });
 });
 

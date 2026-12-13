@@ -148,7 +148,10 @@ export default function SupportCenter() {
                 key={item.id}
                 className={`support-conv ${studentId === item.id ? "active" : ""}`}
                 onClick={() => {
-                  setStudentId(item.id);
+                  if (studentId !== item.id) {
+                    setMessages([]);
+                    setStudentId(item.id);
+                  }
                   setNotice("");
                 }}
               >

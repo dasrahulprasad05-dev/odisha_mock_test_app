@@ -122,8 +122,11 @@ export default function StudentDashboardPage() {
     }
   }, []);
 
+  const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null);
+
   useEffect(() => {
     if (!sessionLoaded || !user) return;
+    const targetUserId = user.id;
     let cancelled = false;
     fetch("/api/dashboard", { cache: "no-store" })
       .then(async (response) => {
@@ -132,10 +135,17 @@ export default function StudentDashboardPage() {
         return (await response.json()) as DashboardResponse;
       })
       .then((json) => {
-        if (!cancelled) setData(json);
+        if (!cancelled) {
+          setData(json);
+          setLoadedForUserId(targetUserId);
+        }
       })
       .catch((error) => {
-        if (!cancelled) setNotice(error instanceof Error ? error.message : "Your dashboard could not be loaded.");
+        if (!cancelled) {
+          setData(null);
+          setLoadedForUserId(targetUserId);
+          setNotice(error instanceof Error ? error.message : "Your dashboard could not be loaded.");
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -199,7 +209,7 @@ export default function StudentDashboardPage() {
         </div>
       )}
 
-      {!sessionLoaded || (Boolean(user) && loading) ? (
+      {!sessionLoaded || (Boolean(user) && (loading || loadedForUserId !== user?.id)) ? (
         <div className="panel-card empty-box">Loading your personal dashboard…</div>
       ) : !user ? (
         <section className="hero-card">
@@ -426,7 +436,7 @@ export default function StudentDashboardPage() {
             <div className="section-head">
               <div>
                 <div className="kicker">SUBJECT COVERAGE</div>
-                <h2>Chapter-wise progress across all 5 subjects</h2>
+                <h2>Chapter-wise progress across all 7 subjects</h2>
                 <p>See how many chapters you completed and your accuracy in each subject.</p>
               </div>
             </div>

@@ -158,6 +158,7 @@ export async function handleChapterSubmit(
   const result = await gradeAndSubmitAttempt({
     attemptId: parsed.data.attemptId,
     studentId: auth.actor.id,
+    expectedTestId: loaded.test.id,
     questionIds: parsed.data.questionIds,
     clientAnswers: parsed.data.answers,
   });

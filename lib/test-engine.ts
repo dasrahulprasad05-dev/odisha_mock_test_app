@@ -546,10 +546,11 @@ export function summarizeGradedReview(
 export async function gradeAndSubmitAttempt(params: {
   attemptId: string;
   studentId: string;
+  expectedTestId?: string;
   questionIds: string[];
   clientAnswers: Record<string, "A" | "B" | "C" | "D">;
 }) {
-  const { attemptId, studentId, questionIds, clientAnswers } = params;
+  const { attemptId, studentId, expectedTestId, questionIds, clientAnswers } = params;
 
   const attempt = await prisma.attempt.findFirst({
     where: { id: attemptId, studentId },
@@ -564,6 +565,12 @@ export async function gradeAndSubmitAttempt(params: {
     },
   });
   if (!attempt) return { error: "This test attempt could not be found.", status: 404 as const };
+  if (expectedTestId && attempt.test.id !== expectedTestId) {
+    return { error: "This attempt does not match the selected test.", status: 400 as const };
+  }
+  if (attempt.status === "EXPIRED") {
+    return { error: "This test attempt has expired. Start a new attempt to continue.", status: 409 as const };
+  }
 
   const questions = await prisma.question.findMany({
     where: { id: { in: questionIds } },

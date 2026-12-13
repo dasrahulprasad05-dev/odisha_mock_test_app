@@ -132,6 +132,14 @@ export function buildStarterSchedule(dailyHours: number, totalDays: number): Sta
         subject: primary.subject,
         position: pos++,
       });
+    } else {
+      tasks.push({
+        dayNumber: day,
+        timeSlot: "07:00 AM – 07:30 AM",
+        title: `30-min focus: ${primary.chapterTask}`,
+        subject: primary.subject,
+        position: pos++,
+      });
     }
 
     if (includeSecondSubject) {

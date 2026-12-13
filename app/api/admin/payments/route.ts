@@ -89,53 +89,69 @@ export async function POST(request: NextRequest) {
   const now = new Date();
   if (parsed.data.action === "decline") {
     const declineReason = parsed.data.reason;
-    await prisma.$transaction(async (tx) => {
-      const updated = await tx.accessRequest.updateMany({
-        where: { id: existing.id, status: "PENDING" },
-        data: {
-          status: "DECLINED",
-          reviewedById: auth.actor.id,
-          reviewedAt: now,
-          ...(declineReason ? { note: declineReason } : {}),
-        },
-      });
-      if (updated.count === 0) throw new Error("ALREADY_REVIEWED");
-      await tx.auditEvent.create({
-        data: {
-          actorId: auth.actor.id,
-          action: "PAYMENT_DECLINED",
-          entityType: "AccessRequest",
-          entityId: existing.id,
-          details: {
-            studentId: existing.studentId,
-            transactionRef: existing.transactionRef,
-            reason: declineReason ?? null,
+    try {
+      await prisma.$transaction(async (tx) => {
+        const updated = await tx.accessRequest.updateMany({
+          where: { id: existing.id, status: "PENDING" },
+          data: {
+            status: "DECLINED",
+            reviewedById: auth.actor.id,
+            reviewedAt: now,
+            ...(declineReason ? { note: declineReason } : {}),
           },
-        },
+        });
+        if (updated.count === 0) throw new Error("ALREADY_REVIEWED");
+        await tx.auditEvent.create({
+          data: {
+            actorId: auth.actor.id,
+            action: "PAYMENT_DECLINED",
+            entityType: "AccessRequest",
+            entityId: existing.id,
+            details: {
+              studentId: existing.studentId,
+              transactionRef: existing.transactionRef,
+              reason: declineReason ?? null,
+            },
+          },
+        });
       });
-    });
+    } catch (error) {
+      if (error instanceof Error && error.message === "ALREADY_REVIEWED") {
+        return NextResponse.json({ error: "This payment request has already been reviewed." }, { status: 409 });
+      }
+      throw error;
+    }
     return NextResponse.json({ ok: true, status: "DECLINED" });
   }
 
   const grantDays = parsed.data.days ?? existing.planDays;
-  const { created: grant, extended } = await prisma.$transaction(async (tx) => {
-    const updated = await tx.accessRequest.updateMany({
-      where: { id: existing.id, status: "PENDING" },
-      data: {
-        status: "APPROVED",
-        reviewedById: auth.actor.id,
-        reviewedAt: now,
-      },
+  let grantResult: { created: Awaited<ReturnType<typeof grantStudentAccessTx>>["created"]; extended: boolean };
+  try {
+    grantResult = await prisma.$transaction(async (tx) => {
+      const updated = await tx.accessRequest.updateMany({
+        where: { id: existing.id, status: "PENDING" },
+        data: {
+          status: "APPROVED",
+          reviewedById: auth.actor.id,
+          reviewedAt: now,
+        },
+      });
+      if (updated.count === 0) throw new Error("ALREADY_REVIEWED");
+      return grantStudentAccessTx(tx, {
+        studentId: existing.studentId,
+        adminId: auth.actor.id,
+        days: grantDays,
+        requestId: existing.id,
+        now,
+      });
     });
-    if (updated.count === 0) throw new Error("ALREADY_REVIEWED");
-    return grantStudentAccessTx(tx, {
-      studentId: existing.studentId,
-      adminId: auth.actor.id,
-      days: grantDays,
-      requestId: existing.id,
-      now,
-    });
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message === "ALREADY_REVIEWED") {
+      return NextResponse.json({ error: "This payment request has already been reviewed." }, { status: 409 });
+    }
+    throw error;
+  }
+  const { created: grant, extended } = grantResult;
 
   const emailResult = await sendPackApprovedEmail({
     to: existing.student.email,

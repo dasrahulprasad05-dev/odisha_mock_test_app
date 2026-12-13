@@ -507,7 +507,7 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
       findFirst: async ({ where }: { where: { questionId: string; label: string } }) => {
         const q = memQuestions.find((item) => item.id === where.questionId);
         const opt = q?.options.find((o) => o.label === where.label);
-        return opt ? { id: opt.id } : null;
+        return opt && q ? { id: opt.id, question: { testId: q.testId } } : null;
       },
     },
     attempt: {
@@ -611,7 +611,8 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
       },
     },
     questionAsset: {
-      findFirst: async ({ where }: { where: { storageKey: string } }) => {
+      findFirst: async ({ where }: { where: { storageKey: string; question?: unknown } }) => {
+        if (where.question) return null;
         stats.assetFindFirst += 1;
         const asset = memQuestions[80]?.media[0];
         if (asset && asset.storageKey === where.storageKey) {
@@ -793,6 +794,10 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     );
     assert.equal(cachedRes.status, 304);
     assert.equal(stats.assetFindFirst, 1);
+
+    // 4. Guest requesting non-preview full-mock asset is rejected with 401
+    const guestAssetRes = await assetRoute.GET(okReq, { params: Promise.resolve({ path: validKey }) });
+    assert.equal(guestAssetRes.status, 401);
   });
 
   it("allows 5-question chapter-wise preview without submit while keeping Paper 1 & 2 locked", async () => {

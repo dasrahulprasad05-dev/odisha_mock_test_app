@@ -441,8 +441,10 @@ export default function AdminDashboard() {
                       max={365}
                       value={days[student.id] ?? 30}
                       onChange={(event) => {
-                        const val = Number(event.target.value);
-                        setDays((previous) => ({ ...previous, [student.id]: Number.isFinite(val) ? val : 30 }));
+                        const raw = event.target.value;
+                        const val = Number(raw);
+                        if (raw === "" || !Number.isFinite(val)) return;
+                        setDays((previous) => ({ ...previous, [student.id]: Math.max(1, Math.min(365, Math.round(val))) }));
                       }}
                     />
                   </label>
@@ -481,7 +483,9 @@ export default function AdminDashboard() {
                 onClick={() => {
                   const prev = page - 1;
                   setPage(prev);
-                  void loadStudents(search, prev);
+                  void loadStudents(search, prev).catch((err) =>
+                    setNotice(err instanceof Error ? err.message : "Students could not be loaded."),
+                  );
                 }}
               >
                 ← Previous
@@ -495,7 +499,9 @@ export default function AdminDashboard() {
                 onClick={() => {
                   const next = page + 1;
                   setPage(next);
-                  void loadStudents(search, next);
+                  void loadStudents(search, next).catch((err) =>
+                    setNotice(err instanceof Error ? err.message : "Students could not be loaded."),
+                  );
                 }}
               >
                 Next →
@@ -550,10 +556,12 @@ export default function AdminDashboard() {
                         max={730}
                         value={paymentDays[req.id] ?? req.planDays}
                         onChange={(event) => {
-                          const val = Number(event.target.value);
+                          const raw = event.target.value;
+                          const val = Number(raw);
+                          if (raw === "" || !Number.isFinite(val)) return;
                           setPaymentDays((prev) => ({
                             ...prev,
-                            [req.id]: Number.isFinite(val) ? val : req.planDays,
+                            [req.id]: Math.max(1, Math.min(730, Math.round(val))),
                           }));
                         }}
                       />

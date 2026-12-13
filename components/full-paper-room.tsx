@@ -326,6 +326,7 @@ export default function FullPaperRoom({
     if (!pack || result || working) return;
     pendingSavesRef.current.forEach((timerId) => window.clearTimeout(timerId));
     pendingSavesRef.current.clear();
+    setSavingAnswer(false);
     setWorking(true);
     setConfirmSubmit(false);
     try {
@@ -346,6 +347,7 @@ export default function FullPaperRoom({
       void loadCatalog();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
+      autoSubmittedRef.current = false;
       setNotice(error instanceof Error ? error.message : "Answers could not be scored.");
     } finally {
       setWorking(false);
@@ -355,19 +357,16 @@ export default function FullPaperRoom({
   useEffect(() => {
     if (!pack || result) return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((previous) => {
-        if (previous <= 1) {
-          if (!autoSubmittedRef.current) {
-            autoSubmittedRef.current = true;
-            void submitTest();
-          }
-          return 0;
-        }
-        return previous - 1;
-      });
+      setSecondsLeft((previous) => (previous <= 1 ? 0 : previous - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [pack, result, submitTest]);
+  }, [pack, result]);
+
+  useEffect(() => {
+    if (!pack || result || secondsLeft > 0 || autoSubmittedRef.current) return;
+    autoSubmittedRef.current = true;
+    void submitTest();
+  }, [pack, result, secondsLeft, submitTest]);
 
   const selectOption = useCallback(
     (questionId: string, label: string | null) => {
@@ -416,6 +415,7 @@ export default function FullPaperRoom({
   useEffect(() => {
     if (!pack || result || confirmSubmit) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const tag = (event.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (event.key === "ArrowLeft") {
@@ -465,6 +465,9 @@ export default function FullPaperRoom({
   }, [result, reviewFilter]);
 
   function exitTest() {
+    pendingSavesRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    pendingSavesRef.current.clear();
+    setSavingAnswer(false);
     setPack(null);
     setResult(null);
     setMarked([]);

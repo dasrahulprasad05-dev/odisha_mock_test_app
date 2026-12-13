@@ -33,12 +33,12 @@ const SUBJECTS = [
   { href: "/physics", badge: "⚛", name: "Physics", count: "3,000 Qs · 10 chapters", desc: "Electrostatics, Current Electricity, Magnetism, EMI & AC, Optics, Dual Nature, Atoms & Nuclei, Semiconductor Electronics, EM Waves, and Oscillations & Waves." },
 ];
 
-let cachedOverview: { attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
+let cachedOverview: { userId: string; attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
 
 export default function OverviewPage() {
   const { user, loaded, signOut } = useSession();
-  const [attempts, setAttempts] = useState<AttemptRow[]>(() => cachedOverview?.attempts ?? []);
-  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>(() => cachedOverview?.inProgress ?? []);
+  const [attempts, setAttempts] = useState<AttemptRow[]>([]);
+  const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>([]);
   const justVerified = useSyncExternalStore(
     () => () => undefined,
     () => new URLSearchParams(window.location.search).get("verified") === "1",
@@ -46,13 +46,17 @@ export default function OverviewPage() {
   );
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      cachedOverview = null;
+      return;
+    }
     let cancelled = false;
     fetch("/api/attempts/recent?limit=8", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { attempts?: AttemptRow[]; inProgress?: ActiveAttemptRow[] } | null) => {
         if (data) {
           cachedOverview = {
+            userId: user.id,
             attempts: data.attempts ?? [],
             inProgress: data.inProgress ?? [],
           };
@@ -68,8 +72,11 @@ export default function OverviewPage() {
     };
   }, [user]);
 
-  const average = attempts.length
-    ? Math.round(attempts.reduce((sum, item) => sum + item.scorePercent, 0) / attempts.length)
+  const activeAttempts = user && cachedOverview?.userId === user.id && !attempts.length ? cachedOverview.attempts : user ? attempts : [];
+  const activeInProgress = user && cachedOverview?.userId === user.id && !inProgress.length ? cachedOverview.inProgress : user ? inProgress : [];
+
+  const average = activeAttempts.length
+    ? Math.round(activeAttempts.reduce((sum, item) => sum + item.scorePercent, 0) / activeAttempts.length)
     : 0;
 
   return (
@@ -99,7 +106,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            22,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, and Physics plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            27,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, and Physics plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -129,32 +136,32 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>22.8k+</b>
+            <b>27.8k+</b>
             <span>7 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>
         </div>
       </section>
 
-      {inProgress.length > 0 && (
+      {user && activeInProgress.length > 0 && (
         <div className="app-banner">
           <div className="app-banner-copy">
             <b>Resume active test</b>
             <span>
-              {inProgress[0].subject} · {inProgress[0].title} ({inProgress[0].answeredCount} answered · {Math.ceil(inProgress[0].secondsLeft / 60)} min left)
+              {activeInProgress[0].subject} · {activeInProgress[0].title} ({activeInProgress[0].answeredCount} answered · {Math.ceil(activeInProgress[0].secondsLeft / 60)} min left)
             </span>
           </div>
           <Link
             className="btn btn-primary btn-sm"
             href={
-              inProgress[0].subject === "Paper 1"
+              activeInProgress[0].subject === "Paper 1"
                 ? "/paper-1"
-                : inProgress[0].subject === "Paper 2"
+                : activeInProgress[0].subject === "Paper 2"
                   ? "/paper-2"
-                  : `/${inProgress[0].subject.toLowerCase()}`
+                  : `/${activeInProgress[0].subject.toLowerCase()}`
             }
           >
-            Open {inProgress[0].subject} ↗
+            Open {activeInProgress[0].subject} ↗
           </Link>
         </div>
       )}
@@ -167,11 +174,11 @@ export default function OverviewPage() {
           </article>
           <article className="stat-card">
             <small>Tests completed</small>
-            <b>{attempts.length}</b>
+            <b>{activeAttempts.length}</b>
           </article>
           <article className="stat-card">
             <small>Recent average</small>
-            <b>{attempts.length ? `${average}%` : "—"}</b>
+            <b>{activeAttempts.length ? `${average}%` : "—"}</b>
           </article>
           <article className="stat-card">
             <small>Pack expiry</small>
@@ -248,53 +255,14 @@ export default function OverviewPage() {
       <section>
         <div className="section-head">
           <div>
-            <div className="kicker">FULL-LENGTH EXAM MOCKS</div>
-            <h2>Paper 1 &amp; Paper 2 Simulator</h2>
-            <p>100 questions each in 120 minutes with real exam negative marking and Dashboard accuracy analytics.</p>
-          </div>
-          <Link className="btn btn-secondary btn-sm" href="/dashboard">
-            Student Dashboard ↗
-          </Link>
-        </div>
-        <div className="card-grid cols-2">
-          <Link href="/paper-1" className="chapter-tile">
-            <div className="chapter-tile-top">
-              <span className="chapter-badge">P1</span>
-              <span className="chapter-tag">100 Qs · 100 Marks · 120 min</span>
-            </div>
-            <h3>Paper 1 Full-Length Mock</h3>
-            <p>+1 mark per correct answer, -0.25 negative marking per wrong pick, and 0 for unattempted questions.</p>
-            <div className="chapter-tile-foot">
-              <span>+1 / -0.25 scheme</span>
-              <span className="chapter-tile-cta">Open Paper 1 ↗</span>
-            </div>
-          </Link>
-          <Link href="/paper-2" className="chapter-tile">
-            <div className="chapter-tile-top">
-              <span className="chapter-badge tone-1">P2</span>
-              <span className="chapter-tag">100 Qs · 300 Marks · 120 min</span>
-            </div>
-            <h3>Paper 2 Full-Length Mock</h3>
-            <p>+3 marks per correct answer, -0.75 negative marking per wrong pick, and 0 for unattempted questions.</p>
-            <div className="chapter-tile-foot">
-              <span>+3 / -0.75 scheme</span>
-              <span className="chapter-tile-cta">Open Paper 2 ↗</span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      <section>
-        <div className="section-head">
-          <div>
             <div className="kicker">RECENT ATTEMPTS</div>
             <h2>Your saved scores</h2>
             <p>{user ? "Latest submissions across all subjects." : "Sign in to view your saved attempt history."}</p>
           </div>
         </div>
         <div className="history-panel">
-          {attempts.length ? (
-            attempts.map((item) => (
+          {activeAttempts.length ? (
+            activeAttempts.map((item) => (
               <article className="history-row" key={item.id}>
                 <span className="history-icon">✳</span>
                 <div className="history-info">

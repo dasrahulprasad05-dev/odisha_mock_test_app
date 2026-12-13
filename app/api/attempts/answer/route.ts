@@ -50,17 +50,17 @@ export async function POST(request: NextRequest) {
   const [attempt, option] = await Promise.all([
     prisma.attempt.findFirst({
       where: { id: parsed.data.attemptId, studentId: auth.actor.id, status: "IN_PROGRESS" },
-      select: { id: true },
+      select: { id: true, testId: true },
     }),
     prisma.option.findFirst({
       where: { questionId: parsed.data.questionId, label: parsed.data.label },
-      select: { id: true },
+      select: { id: true, question: { select: { testId: true } } },
     }),
   ]);
   if (!attempt) {
     return NextResponse.json({ error: "Active attempt not found." }, { status: 404 });
   }
-  if (!option) {
+  if (!option || option.question.testId !== attempt.testId) {
     return NextResponse.json({ error: "Selected option was not found." }, { status: 400 });
   }
 
