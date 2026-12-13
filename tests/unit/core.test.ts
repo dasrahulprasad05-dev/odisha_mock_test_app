@@ -216,7 +216,7 @@ describe("staged Paper 1 Mixed JSON data integrity", () => {
       }>;
     };
 
-    assert.equal(parsed.tests.length, 25);
+    assert.equal(parsed.tests.length, 27);
     for (const test of parsed.tests) {
       assert.ok(test.slug.startsWith("paper-1-mixed-"));
       assert.equal(test.durationMins, 120);
