@@ -133,16 +133,23 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         >
           {resending ? "Sending verification email…" : "Resend verification email ↻"}
         </button>
+        <Link
+          className="btn btn-secondary"
+          href="/login"
+          style={{ width: "100%", minHeight: 40, justifyContent: "center" }}
+        >
+          Already verified in browser? Sign in →
+        </Link>
         <button
           type="button"
-          className="btn btn-secondary"
+          className="btn btn-ghost"
           onClick={() => {
             setPendingEmail("");
             setVerificationMsg("");
             setResendStatus("");
             setNotice("");
           }}
-          style={{ width: "100%", minHeight: 40 }}
+          style={{ width: "100%", minHeight: 38 }}
         >
           Use a different email
         </button>

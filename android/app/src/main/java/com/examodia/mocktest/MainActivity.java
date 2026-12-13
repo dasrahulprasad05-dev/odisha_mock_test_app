@@ -3,6 +3,7 @@ package com.examodia.mocktest;
 import android.app.DownloadManager;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
@@ -96,6 +97,10 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
+        if (savedInstanceState == null) {
+            handleAppDeepLink(getIntent());
+        }
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -109,6 +114,31 @@ public class MainActivity extends BridgeActivity {
                 setEnabled(true);
             }
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleAppDeepLink(intent);
+    }
+
+    private void handleAppDeepLink(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) {
+            return;
+        }
+        Uri data = intent.getData();
+        if (data == null || !"https".equalsIgnoreCase(data.getScheme())) {
+            return;
+        }
+        String host = data.getHost();
+        if (host == null || (!"www.examodia.online".equalsIgnoreCase(host) && !"examodia.online".equalsIgnoreCase(host))) {
+            return;
+        }
+        String safeUrl = data.buildUpon().scheme("https").authority("www.examodia.online").build().toString();
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView != null) {
+            webView.post(() -> webView.loadUrl(safeUrl));
+        }
     }
 
     private static String sanitizeFileName(String rawName, String fallback) {

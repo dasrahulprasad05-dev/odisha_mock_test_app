@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.examodia.mocktest",
+      "sha256_cert_fingerprints": [
+        "FC:02:55:0D:2F:F4:83:FD:C6:DA:CC:2F:ED:12:6D:11:75:96:5F:30:46:7A:88:71:8C:3F:5C:93:B3:3B:54:D8"
+      ]
+    }
+  }
+]

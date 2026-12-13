@@ -1,8 +1,8 @@
-export const LATEST_APK_VERSION_CODE = 3;
-export const LATEST_APK_VERSION_NAME = "1.0.2";
+export const LATEST_APK_VERSION_CODE = 4;
+export const LATEST_APK_VERSION_NAME = "1.0.3";
 export const LATEST_APK_SIZE_LABEL = "4.5 MB";
 export const LATEST_APK_HIGHLIGHTS =
-  "Direct examodia.online launch and 1-tap PhonePe QR save to Gallery.";
+  "Opens email verification links directly in the app & saves PhonePe QR to Gallery.";
 
 export function shouldPromptApkUpdate(params: {
   isNativeAndroid: boolean;
