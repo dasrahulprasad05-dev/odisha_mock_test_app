@@ -1,4 +1,4 @@
-"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-20) into staged JSON + PNG crops."""
+"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-25) into staged JSON + PNG crops."""
 
 from __future__ import annotations
 
@@ -13,6 +13,9 @@ sys.path.insert(0, str(ROOT / ".deps"))
 
 import pdfplumber  # noqa: E402
 import pypdfium2 as pdfium  # noqa: E402
+from pdfminer.converter import PDFPageAggregator  # noqa: E402
+from pdfminer.pdfinterp import PDFPageInterpreter, PDFResourceManager  # noqa: E402
+from pdfminer.pdfpage import PDFPage  # noqa: E402
 from PIL import Image  # noqa: E402
 
 PDF_DIR = ROOT / "private-data" / "pdfs" / "paper1-mixed"
@@ -242,9 +245,134 @@ def match_plumber_row(
     return best_idx + 1, p_rows[best_idx]
 
 
-def extract_aligned_pages(pdf_path: Path) -> tuple[list[list[dict]], pdfium.PdfDocument, pdfplumber.PDF]:
+class ActualTextDevice(PDFPageAggregator):
+    """Extract PDF text in stream order while honoring UTF-16BE /ActualText spans."""
+
+    def __init__(self, rsrcmgr: PDFResourceManager) -> None:
+        super().__init__(rsrcmgr, laparams=None)
+        self._stack: list[int] = []
+        self._suppress = 0
+        self._cur_box: list | None = None
+        self.items: list[tuple[float, float, float, float, str]] = []
+
+    def begin_tag(self, tag, props=None) -> None:
+        at: str | None = None
+        if isinstance(props, dict) and "ActualText" in props:
+            raw = props["ActualText"]
+            if isinstance(raw, bytes):
+                if raw.startswith(b"\xfe\xff"):
+                    at = raw[2:].decode("utf-16-be", errors="replace")
+                else:
+                    at = raw.decode("latin1", errors="replace")
+            else:
+                at = str(raw)
+            at = at.lstrip("\ufeff")
+        self._stack.append(self._suppress)
+        if at is not None and self._suppress == 0:
+            self._suppress += 1
+            self._cur_box = [None, None, None, None, at]
+        elif self._suppress > 0:
+            self._suppress += 1
+
+    def end_tag(self) -> None:
+        self._stack.pop()
+        if self._suppress > 0:
+            self._suppress -= 1
+            if self._suppress == 0 and self._cur_box and self._cur_box[0] is not None:
+                x0, x1, y0, eff_sz, txt = self._cur_box
+                self.items.append((x0, x1, y0, eff_sz, txt))
+                self._cur_box = None
+
+    def render_char(self, matrix, font, fontsize, scaling, rise, cid, ncs, graphicstate):
+        adv = super().render_char(matrix, font, fontsize, scaling, rise, cid, ncs, graphicstate)
+        ch = font.to_unichr(cid)
+        x0, y0 = float(matrix[4]), float(matrix[5])
+        x1 = x0 + float(adv)
+        eff_sz = float(fontsize) * max(abs(float(matrix[0])), abs(float(matrix[3])), 1.0)
+        if self._suppress > 0 and self._cur_box is not None:
+            if self._cur_box[0] is None:
+                self._cur_box[0], self._cur_box[1], self._cur_box[2], self._cur_box[3] = x0, x1, y0, eff_sz
+            else:
+                self._cur_box[0] = min(self._cur_box[0], x0)
+                self._cur_box[1] = max(self._cur_box[1], x1)
+        else:
+            self.items.append((x0, x1, y0, eff_sz, ch))
+        return adv
+
+
+def extract_actualtext_pages(pdf_path: Path) -> tuple[list[list[dict]], pdfium.PdfDocument, pdfplumber.PDF]:
+    """Extract clean logical rows from LibreOffice/FreeSerif PDFs via /ActualText."""
     doc = pdfium.PdfDocument(str(pdf_path))
     pdf = pdfplumber.open(str(pdf_path))
+    if len(pdf.pages) != len(doc):
+        raise RuntimeError(f"Page count mismatch in {pdf_path.name}")
+
+    pages_out: list[list[dict]] = []
+    rsrc = PDFResourceManager()
+    with pdf_path.open("rb") as fp:
+        for pno, miner_page in enumerate(PDFPage.get_pages(fp)):
+            page_h = float(pdf.pages[pno].height)
+            dev = ActualTextDevice(rsrc)
+            PDFPageInterpreter(rsrc, dev).process_page(miner_page)
+
+            rows: list[list[tuple[float, float, float, float, str]]] = []
+            cur: list[tuple[float, float, float, float, str]] = []
+            prev_top: float | None = None
+            for x0, x1, y0, eff_sz, txt in dev.items:
+                top = page_h - y0
+                if prev_top is not None and abs(top - prev_top) > 5.0 and cur:
+                    rows.append(cur)
+                    cur = []
+                    prev_top = None
+                cur.append((x0, x1, top, eff_sz, txt))
+                prev_top = top
+            if cur:
+                rows.append(cur)
+
+            aligned: list[dict] = []
+            for r in rows:
+                non_ws = [it for it in r if it[4].strip()]
+                if not non_ws:
+                    continue
+                max_size = max(it[3] for it in non_ws)
+                base_top = max(it[2] for it in non_ws if it[3] >= max_size - 0.8)
+                parts: list[str] = []
+                prev_item: tuple[float, float, float, float, str] | None = None
+                for it in r:
+                    x0, x1, top, eff_sz, txt = it
+                    if txt == " ":
+                        if parts and parts[-1] != " ":
+                            parts.append(" ")
+                        continue
+                    if prev_item is not None and x0 - prev_item[1] > 10.0 and parts and parts[-1] != " ":
+                        parts.append(" ")
+                    if txt.isdigit() and eff_sz <= max_size - 1.2 and top <= base_top - 1.5:
+                        parts.append(txt.translate(SUPERSCRIPT_DIGITS))
+                    else:
+                        parts.append(txt)
+                    prev_item = it
+
+                clean = normalize_odia("".join(parts))
+                if clean:
+                    aligned.append(
+                        {
+                            "text": clean,
+                            "min_x": min(it[0] for it in non_ws),
+                            "top": min(it[2] for it in non_ws),
+                            "bottom": max(it[2] + it[3] for it in non_ws),
+                        }
+                    )
+            pages_out.append(aligned)
+    return pages_out, doc, pdf
+
+
+def extract_aligned_pages(pdf_path: Path) -> tuple[list[list[dict]], pdfium.PdfDocument, pdfplumber.PDF]:
+    pdf = pdfplumber.open(str(pdf_path))
+    if pdf.pages and not any("NotoSansOriya" in c.get("fontname", "") for c in pdf.pages[0].chars):
+        pdf.close()
+        return extract_actualtext_pages(pdf_path)
+
+    doc = pdfium.PdfDocument(str(pdf_path))
     if len(pdf.pages) != len(doc):
         raise RuntimeError(f"Page count mismatch in {pdf_path.name}")
 
@@ -276,6 +404,8 @@ def is_skip_line(text: str) -> bool:
         if text.startswith(pref):
             return True
     if re.match(r"^MOCK TEST\s*[–-]\s*\d+\s+Page\s+\d+", text):
+        return True
+    if re.match(r"^Page\s+\d+\s+of\s+\d+", text):
         return True
     if re.match(r"^\(Q\.\d+\s*[–-]\s*Q\.\d+\)$", text):
         return True
@@ -694,6 +824,7 @@ def main() -> None:
         + [(11, 2), (12, 2)]
         + [(13, 1), (14, 1), (15, 1), (16, 1), (17, 1), (18, 1)]
         + [(19, 2), (20, 2)]
+        + [(21, 1), (22, 1), (23, 1), (24, 1), (25, 1)]
     )
     tests = [parse_mock(mock_num, series) for mock_num, series in specs]
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
