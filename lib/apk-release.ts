@@ -1,8 +1,8 @@
-export const LATEST_APK_VERSION_CODE = 4;
-export const LATEST_APK_VERSION_NAME = "1.0.3";
+export const LATEST_APK_VERSION_CODE = 5;
+export const LATEST_APK_VERSION_NAME = "1.0.4";
 export const LATEST_APK_SIZE_LABEL = "4.5 MB";
 export const LATEST_APK_HIGHLIGHTS =
-  "Opens email verification links directly in the app & saves PhonePe QR to Gallery.";
+  "Direct 1-tap in-app updates, email verification deep links, & Gallery QR save.";
 
 export function shouldPromptApkUpdate(params: {
   isNativeAndroid: boolean;

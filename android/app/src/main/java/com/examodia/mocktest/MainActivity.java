@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -21,8 +22,12 @@ import android.webkit.WebView;
 import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.FileProvider;
 import androidx.core.content.pm.PackageInfoCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -32,6 +37,13 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private static final int REQ_INSTALL_UNKNOWN_APPS = 4091;
+    private volatile boolean isUpdatingApk = false;
+    private volatile String updateState = "idle";
+    private volatile int updateProgress = 0;
+    private volatile String updateMessage = "";
+    private File pendingInstallApk = null;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -122,6 +134,62 @@ public class MainActivity extends BridgeActivity {
         handleAppDeepLink(intent);
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_INSTALL_UNKNOWN_APPS && pendingInstallApk != null) {
+            File apkFile = pendingInstallApk;
+            pendingInstallApk = null;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                launchApkInstaller(apkFile);
+            } else {
+                isUpdatingApk = false;
+                updateState = "error";
+                updateMessage = "Allow 'Install unknown apps' for Exam Odia in Settings, then tap Update again.";
+            }
+        }
+    }
+
+    private void launchApkInstallerOrRequestPermission(File apkFile) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            pendingInstallApk = apkFile;
+            updateState = "permission";
+            updateProgress = 100;
+            updateMessage = "Enable 'Allow from this source' once, then return to install.";
+            try {
+                Intent permIntent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                );
+                startActivityForResult(permIntent, REQ_INSTALL_UNKNOWN_APPS);
+            } catch (Exception ignored) {
+                isUpdatingApk = false;
+                updateState = "error";
+                updateMessage = "Open Android Settings -> Install unknown apps -> Allow Exam Odia.";
+            }
+            return;
+        }
+        launchApkInstaller(apkFile);
+    }
+
+    private void launchApkInstaller(File apkFile) {
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(installIntent);
+            isUpdatingApk = false;
+            updateState = "installing";
+            updateProgress = 100;
+            updateMessage = "Installer opened. Tap Install to finish updating.";
+        } catch (Exception ignored) {
+            isUpdatingApk = false;
+            updateState = "error";
+            updateMessage = "Could not open Android package installer.";
+        }
+    }
+
     private void handleAppDeepLink(Intent intent) {
         if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) {
             return;
@@ -168,6 +236,106 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {
                 return "";
             }
+        }
+
+        @JavascriptInterface
+        public String getUpdateStatus() {
+            String safeMsg = updateMessage
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\"");
+            return "{\"state\":\"" + updateState + "\",\"progress\":" + updateProgress + ",\"message\":\"" + safeMsg + "\"}";
+        }
+
+        @JavascriptInterface
+        public boolean installApkUpdate(String rawUrl) {
+            String targetUrl = (rawUrl != null && !rawUrl.trim().isEmpty())
+                    ? rawUrl.trim()
+                    : "https://www.examodia.online/downloads/ExamOdia.apk";
+            Uri parsed = Uri.parse(targetUrl);
+            String scheme = parsed.getScheme();
+            String host = parsed.getHost();
+            if (!"https".equalsIgnoreCase(scheme) || host == null
+                    || (!"www.examodia.online".equalsIgnoreCase(host) && !"examodia.online".equalsIgnoreCase(host))) {
+                updateState = "error";
+                updateMessage = "Invalid update download URL.";
+                return false;
+            }
+            if (isUpdatingApk) {
+                return true;
+            }
+            isUpdatingApk = true;
+            updateState = "downloading";
+            updateProgress = 0;
+            updateMessage = "Starting download...";
+
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                File tmpFile = new File(getCacheDir(), "ExamOdia-update.apk.tmp");
+                File outFile = new File(getCacheDir(), "ExamOdia-update.apk");
+                try {
+                    String currentUrl = targetUrl;
+                    for (int hops = 0; hops < 5; hops++) {
+                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        int code = conn.getResponseCode();
+                        if (code >= 300 && code < 400) {
+                            String location = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (location == null || location.isEmpty()) {
+                                throw new IllegalStateException("Empty redirect location");
+                            }
+                            Uri redir = Uri.parse(location);
+                            if (redir.getHost() == null) {
+                                location = new URL(new URL(currentUrl), location).toString();
+                                redir = Uri.parse(location);
+                            }
+                            if (!"https".equalsIgnoreCase(redir.getScheme())) {
+                                throw new SecurityException("Insecure redirect blocked");
+                            }
+                            currentUrl = location;
+                            continue;
+                        }
+                        break;
+                    }
+                    if (conn == null || conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                        throw new IllegalStateException("Download failed");
+                    }
+                    long total = conn.getContentLengthLong();
+                    try (InputStream in = conn.getInputStream();
+                         FileOutputStream out = new FileOutputStream(tmpFile)) {
+                        byte[] buf = new byte[16384];
+                        long readTotal = 0;
+                        int n;
+                        while ((n = in.read(buf)) != -1) {
+                            out.write(buf, 0, n);
+                            readTotal += n;
+                            if (total > 0) {
+                                updateProgress = (int) Math.min(99, (readTotal * 100L) / total);
+                            }
+                        }
+                        out.flush();
+                    }
+                    if (outFile.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        outFile.delete();
+                    }
+                    if (!tmpFile.renameTo(outFile)) {
+                        throw new IllegalStateException("Could not save APK file");
+                    }
+                    runOnUiThread(() -> launchApkInstallerOrRequestPermission(outFile));
+                } catch (Exception ignored) {
+                    isUpdatingApk = false;
+                    updateState = "error";
+                    updateMessage = "Download failed. Check your internet and try again.";
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
+                }
+            }).start();
+            return true;
         }
 
         @JavascriptInterface

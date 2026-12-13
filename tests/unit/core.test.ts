@@ -347,10 +347,10 @@ describe("mailer request base URL", () => {
 
 describe("APK update version detection", () => {
   it("prompts older Android APK versions and hides notice on browsers or current APK", () => {
-    assert.equal(LATEST_APK_VERSION_NAME, "1.0.3");
+    assert.equal(LATEST_APK_VERSION_NAME, "1.0.4");
     assert.equal(shouldPromptApkUpdate({ isNativeAndroid: false, installedVersionCode: 1 }), false);
     assert.equal(shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: 0 }), true);
-    assert.equal(shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: 3 }), true);
+    assert.equal(shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: 4 }), true);
     assert.equal(
       shouldPromptApkUpdate({ isNativeAndroid: true, installedVersionCode: LATEST_APK_VERSION_CODE }),
       false,
