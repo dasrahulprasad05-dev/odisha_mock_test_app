@@ -41,7 +41,7 @@ export default function PaymentCenter() {
   const [plan, setPlan] = useState<PlanInfo>({
     priceInr: 99,
     planDays: 180,
-    merchantName: "Rahul Prasad Das",
+    merchantName: "Exam Odia",
     upiId: "9040786464@axl",
     hasQr: true,
   });
@@ -276,7 +276,7 @@ export default function PaymentCenter() {
                 src="/api/payments/qr"
                 alt={`PhonePe UPI QR scanner to pay ₹${plan.priceInr} to ${plan.merchantName}`}
                 width={260}
-                height={429}
+                height={368}
                 fetchPriority="high"
                 className="payment-qr-card-img"
               />

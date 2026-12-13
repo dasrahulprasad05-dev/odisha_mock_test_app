@@ -13,7 +13,7 @@ export type PaymentConfig = {
 
 export function getPaymentConfig(): PaymentConfig {
   const upiId = (process.env.PAYMENT_UPI_ID ?? "").trim() || "9040786464@axl";
-  const merchantName = (process.env.PAYMENT_MERCHANT_NAME ?? "Rahul Prasad Das").trim() || "Rahul Prasad Das";
+  const merchantName = (process.env.PAYMENT_MERCHANT_NAME ?? "Exam Odia").trim() || "Exam Odia";
   const rawPrice = Number(process.env.PAYMENT_PACK_PRICE_INR ?? "99");
   const priceInr = Number.isInteger(rawPrice) && rawPrice > 0 && rawPrice <= 100_000 ? rawPrice : 99;
   const rawDays = Number(process.env.PAYMENT_PACK_DAYS ?? "180");

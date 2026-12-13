@@ -259,13 +259,16 @@ a {
   .app-nav {
     scrollbar-width: auto;
   }
+
   .app-nav::-webkit-scrollbar {
     width: 6px;
   }
+
   .app-nav::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 999px;
   }
+
   .app-nav::-webkit-scrollbar-track {
     background: transparent;
   }
@@ -316,7 +319,7 @@ a {
   border: 1px solid var(--border);
 }
 
-.app-sidebar-note > span {
+.app-sidebar-note>span {
   display: inline-block;
   margin-bottom: 6px;
   color: var(--accent);
@@ -352,6 +355,7 @@ a {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+
   .app-nav {
     overflow-y: visible;
     flex: none;
@@ -504,7 +508,7 @@ a {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .app-content > * {
+  .app-content>* {
     animation: fadeSlideUp 0.28s var(--ease) both;
   }
 }
@@ -514,6 +518,7 @@ a {
     opacity: 0;
     translate: 0 8px;
   }
+
   to {
     opacity: 1;
     translate: 0 0;
@@ -1671,7 +1676,7 @@ a {
   background: var(--bg-surface);
 }
 
-.score-ring > div {
+.score-ring>div {
   position: relative;
   z-index: 1;
   text-align: center;
@@ -1815,7 +1820,7 @@ a {
   font-size: 13px;
 }
 
-.review-opt > b {
+.review-opt>b {
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -1826,7 +1831,7 @@ a {
   flex: none;
 }
 
-.review-opt > i {
+.review-opt>i {
   margin-left: auto;
   font-style: normal;
   font-size: 11px;
@@ -1840,7 +1845,7 @@ a {
   color: var(--success);
 }
 
-.review-opt.is-right > b {
+.review-opt.is-right>b {
   background: var(--success);
   border-color: var(--success);
   color: #fff;
@@ -1852,7 +1857,7 @@ a {
   color: var(--danger);
 }
 
-.review-opt.is-picked-wrong > b {
+.review-opt.is-picked-wrong>b {
   background: var(--danger);
   border-color: var(--danger);
   color: #fff;
@@ -1911,10 +1916,12 @@ dialog.app-dialog::backdrop {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
   }
+
   dialog.app-dialog[open] {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
   @starting-style {
     dialog.app-dialog[open] {
       opacity: 0;
@@ -1961,7 +1968,7 @@ dialog.app-dialog::backdrop {
   font-weight: 800;
 }
 
-.app-dialog > p {
+.app-dialog>p {
   margin: 0;
   font-size: 14px;
   color: var(--ink-muted);
@@ -2046,7 +2053,7 @@ dialog.app-dialog::backdrop {
   letter-spacing: -0.025em;
 }
 
-.account-card > p {
+.account-card>p {
   margin: 0 0 20px;
   font-size: 14px;
   color: var(--ink-muted);
@@ -2361,7 +2368,7 @@ dialog.app-dialog::backdrop {
   min-width: 0;
 }
 
-.admin-person > div {
+.admin-person>div {
   min-width: 0;
   display: grid;
   gap: 1px;
@@ -2420,24 +2427,30 @@ dialog.app-dialog::backdrop {
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .test-grid {
     grid-template-columns: 1fr;
   }
+
   .palette-card {
     position: static;
     order: -1;
   }
+
   .palette-card.is-collapsible-mobile .palette-mobile-toggle {
     display: inline-flex;
   }
+
   .palette-card.is-collapsible-mobile:not(.is-mobile-open) .palette-legend,
   .palette-card.is-collapsible-mobile:not(.is-mobile-open) .palette-grid {
     display: none;
   }
+
   .palette-grid {
     grid-template-columns: repeat(10, minmax(0, 1fr));
     max-height: 170px;
   }
+
   .question-split.with-figure {
     grid-template-columns: 1fr;
   }
@@ -2448,9 +2461,11 @@ dialog.app-dialog::backdrop {
     transform: translateX(-100%);
     box-shadow: var(--shadow-lg);
   }
+
   .app-shell.drawer-open .app-sidebar {
     transform: translateX(0);
   }
+
   .app-shell.drawer-open .app-drawer-backdrop {
     display: block;
     position: fixed;
@@ -2459,21 +2474,26 @@ dialog.app-dialog::backdrop {
     background: rgba(12, 11, 22, 0.45);
     backdrop-filter: blur(2px);
   }
+
   .app-main {
     margin-left: 0;
   }
+
   .app-menu-btn {
     display: grid;
   }
+
   .hero-card,
   .featured-mock-card,
   .support-layout.is-admin {
     grid-template-columns: 1fr;
   }
+
   .featured-mock-art {
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
+
   .admin-row {
     grid-template-columns: 1fr;
   }
@@ -2483,15 +2503,19 @@ dialog.app-dialog::backdrop {
   .app-topbar {
     padding: 0 14px;
   }
+
   .app-content {
     padding: 18px 14px 36px;
   }
+
   .hero-card {
     padding: 22px 18px;
   }
+
   .hero-visual {
     display: none;
   }
+
   .stats-grid,
   .stats-grid.cols-3,
   .mode-grid,
@@ -2500,15 +2524,19 @@ dialog.app-dialog::backdrop {
   .review-options {
     grid-template-columns: 1fr;
   }
+
   .status-pill {
     display: none;
   }
+
   .search-input-wrap {
     width: 100%;
   }
+
   .palette-grid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
+
   .kbd-hint {
     display: none;
   }
@@ -2594,6 +2622,7 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   body,
   .app-sidebar,
   .app-topbar,
@@ -2636,6 +2665,7 @@ body,
   from {
     transform: translateX(-100%);
   }
+
   to {
     transform: translateX(300%);
   }
@@ -2655,122 +2685,154 @@ body,
     padding: env(safe-area-inset-top, 0px) 12px 0;
     gap: 8px;
   }
+
   .breadcrumb-root,
   .breadcrumb-sep {
     display: none;
   }
+
   .app-content {
     padding: 16px 12px max(36px, calc(24px + env(safe-area-inset-bottom, 0px)));
   }
+
   .app-topbar-tools {
     gap: 6px;
     min-width: 0;
   }
+
   .site-preferences {
     gap: 5px;
   }
+
   .site-preferences button {
     min-height: 36px;
     padding: 0 8px;
   }
+
   .app-topbar-tools .btn-sm {
     min-height: 36px;
     padding: 6px 10px;
     font-size: 12px;
     white-space: nowrap;
   }
+
   .theme-toggle-label {
     display: none;
   }
+
   .theme-toggle {
     padding: 4px !important;
   }
+
   .test-header {
     gap: 10px;
     align-items: flex-start;
   }
+
   .test-header h1 {
     font-size: 19px;
   }
+
   .timer-box {
     min-width: 96px;
     padding: 8px 10px;
   }
+
   .timer-box b {
     font-size: 17px;
   }
+
   .question-card {
     padding: 15px;
   }
+
   .question-prompt {
     font-size: 15.5px;
     line-height: 1.55;
   }
+
   .choice-btn {
     min-height: 50px;
     padding: 10px 12px;
     gap: 10px;
   }
+
   .choice-text {
     font-size: 14px;
   }
+
   .question-footer {
     flex-direction: column;
     align-items: stretch;
   }
+
   .question-footer-tools {
     width: 100%;
   }
+
   .question-footer-tools .btn {
     width: 100%;
     min-height: 44px;
     justify-content: center;
   }
+
   .question-footer-nav {
     width: 100%;
   }
+
   .question-footer-nav .btn {
     flex: 1;
     min-height: 44px;
   }
+
   .palette-card {
     padding: 12px 14px;
     gap: 10px;
   }
+
   .palette-btn {
     min-height: 38px;
   }
+
   .filter-pills.is-scrollable button {
     min-height: 40px;
   }
+
   .result-hero {
     padding: 22px 18px;
     justify-content: center;
     text-align: center;
   }
+
   .review-card {
     padding: 15px;
   }
+
   .review-card h3 {
     font-size: 15px;
     overflow-wrap: break-word;
   }
+
   .review-opt {
     flex-wrap: wrap;
   }
+
   .support-chat {
     min-height: 440px;
     padding: 14px;
   }
+
   .support-messages {
     max-height: 45dvh;
   }
+
   .admin-row {
     padding: 14px;
   }
 }
 
 @media (pointer: coarse) {
+
   .btn,
   .choice-btn,
   .palette-btn {
@@ -2779,19 +2841,24 @@ body,
 }
 
 @media (max-width: 440px) {
+
   .breadcrumb-root,
   .breadcrumb-sep {
     display: none;
   }
+
   .hero-actions .btn {
     width: 100%;
   }
+
   .palette-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+
   .palette-stats.is-four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .account-card {
     padding: 24px 18px;
   }
@@ -3166,6 +3233,7 @@ body,
   .planner-setup-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .planner-add-fields,
   .planner-edit-inline {
     grid-template-columns: 1fr;
@@ -3176,16 +3244,19 @@ body,
   .planner-setup-grid {
     grid-template-columns: 1fr;
   }
+
   .planner-setup-actions .btn,
   .planner-day-actions .btn,
   .planner-bottom-tools .btn {
     flex: 1;
     min-height: 44px;
   }
+
   .planner-task-row {
     flex-direction: column;
     align-items: stretch;
   }
+
   .planner-task-controls {
     justify-content: flex-end;
   }
@@ -3251,6 +3322,7 @@ body,
 }
 
 @container (max-width: 520px) {
+
   .passage-figure,
   .question-figure {
     padding: 6px;
@@ -3383,6 +3455,7 @@ body,
   .passage-card {
     padding: 14px 15px;
   }
+
   .passage-body {
     max-block-size: 32dvh;
     font-size: 14.5px;
@@ -3394,6 +3467,7 @@ body,
   .app-nav {
     scroll-behavior: auto;
   }
+
   .planner-checkbox::before,
   .planner-progress::-webkit-progress-value,
   .planner-progress::-moz-progress-bar {
@@ -3476,16 +3550,20 @@ body,
     height: 34px;
     font-size: 16px;
   }
+
   .app-topbar-left {
     gap: 8px;
   }
+
   .app-breadcrumb {
     font-size: 12.5px;
   }
+
   .lang-toggle {
     padding: 0 7px !important;
     font-size: 11px !important;
   }
+
   .app-topbar-tools .btn-sm {
     padding: 5px 8px;
     font-size: 11.5px;
@@ -3496,6 +3574,7 @@ body,
   .download-card {
     padding: 24px 18px;
   }
+
   .preview-lock-strip {
     flex-direction: column;
     align-items: stretch;
@@ -3536,7 +3615,7 @@ body,
 }
 
 .payment-plan-strip p,
-.payment-verify-card > p {
+.payment-verify-card>p {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
