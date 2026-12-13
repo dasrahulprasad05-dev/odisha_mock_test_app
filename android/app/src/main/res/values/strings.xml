@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Exam Odia</string>
+    <string name="title_activity_main">Exam Odia</string>
+    <string name="package_name">com.examodia.mocktest</string>
+    <string name="custom_url_scheme">com.examodia.mocktest</string>
+</resources>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Exam Odia — Offline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #111827;
+        --muted: #4b5563;
+        --accent: #5b47d6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f19;
+          --card: #131a29;
+          --text: #f3f4f6;
+          --muted: #9ca3af;
+          --accent: #7c6bf0;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, sans-serif;
+        text-align: center;
+      }
+      .card {
+        width: 100%;
+        max-width: 360px;
+        padding: 28px 24px;
+        border-radius: 20px;
+        background: var(--card);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      }
+      h1 { margin: 0 0 8px; font-size: 20px; }
+      p { margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+      button {
+        width: 100%;
+        padding: 13px 18px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:active { opacity: 0.9; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>No Internet Connection</h1>
+      <p>Exam Odia needs an internet connection to load live mock tests and sync your score. Turn on mobile data or Wi-Fi and try again.</p>
+      <button type="button" onclick="window.location.replace('https://odishamocktestapp.vercel.app')">Retry Connection</button>
+    </main>
+  </body>
+</html>

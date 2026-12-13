@@ -25,9 +25,14 @@
     "db:seed:paper1:mixed": "tsx tools/seed_paper1_mixed.ts",
     "db:seed:all": "tsx tools/seed_reasoning_import.ts && tsx tools/seed_english_import.ts && tsx tools/seed_math_import.ts && tsx tools/seed_odia_import.ts && tsx tools/seed_computer_import.ts && tsx tools/seed_gk_import.ts && tsx tools/seed_physics_import.ts",
     "db:create-admin": "tsx tools/create_admin.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "mobile:sync": "cap sync android",
+    "mobile:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_apk.ps1"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.0",
