@@ -1,4 +1,4 @@
-"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-12) into staged JSON + PNG crops."""
+"""Extract Odisha Police Constable Paper 1 Mixed Mock Tests (01-18) into staged JSON + PNG crops."""
 
 from __future__ import annotations
 
@@ -692,7 +692,7 @@ def main() -> None:
         + [(6, 2), (7, 2)]
         + [(8, 1), (9, 1), (10, 1)]
         + [(11, 2), (12, 2)]
-        + [(13, 1), (14, 1), (15, 1)]
+        + [(13, 1), (14, 1), (15, 1), (16, 1), (17, 1), (18, 1)]
     )
     tests = [parse_mock(mock_num, series) for mock_num, series in specs]
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
