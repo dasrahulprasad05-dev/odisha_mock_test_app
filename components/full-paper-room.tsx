@@ -529,11 +529,11 @@ export default function FullPaperRoom({
           <div className="app-banner-copy">
             <b>Pack activation needed</b>
             <span>
-              Message the administrator in <Link href="/support">Support</Link> with your payer name and transaction reference to unlock tests.
+              Pay ₹99 for 6 months on the <Link href="/payment">Payment page</Link> and submit your 12-digit UTR to unlock Paper 1 &amp; Paper 2 mocks.
             </span>
           </div>
-          <Link className="btn btn-secondary btn-sm" href="/support">
-            Open Support ↗
+          <Link className="btn btn-primary btn-sm" href="/payment">
+            Proceed to Payment ↗
           </Link>
         </div>
       )}

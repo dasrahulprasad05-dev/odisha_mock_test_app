@@ -8,6 +8,19 @@ import { useSession } from "@/components/use-session";
 
 type Grant = { id: string; startsAt: string; expiresAt: string; status: "ACTIVE" | "SUSPENDED" | "REVOKED" };
 type Student = { id: string; displayName: string; email: string; disabledAt: string | null; createdAt: string; accessGrants: Grant[] };
+type AdminPayment = {
+  id: string;
+  payerName: string;
+  transactionRef: string;
+  amountInr: number;
+  planDays: number;
+  note: string | null;
+  status: "PENDING" | "APPROVED" | "DECLINED";
+  createdAt: string;
+  reviewedAt: string | null;
+  student: { id: string; displayName: string; email: string };
+};
+
 type AdminTest = {
   id: string;
   title: string;
@@ -34,7 +47,9 @@ export default function AdminDashboard() {
   >("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
   const [testSearch, setTestSearch] = useState("");
-  const [tab, setTab] = useState<"students" | "tests">("students");
+  const [tab, setTab] = useState<"students" | "payments" | "tests">("students");
+  const [payments, setPayments] = useState<AdminPayment[]>([]);
+  const [paymentDays, setPaymentDays] = useState<Record<string, number>>({});
   const [days, setDays] = useState<Record<string, number>>({});
   const [notice, setNotice] = useState("");
   const [workingId, setWorkingId] = useState("");
@@ -56,6 +71,13 @@ export default function AdminDashboard() {
     setTests(data.tests ?? []);
   }, []);
 
+  const loadPayments = useCallback(async () => {
+    const response = await fetch("/api/admin/payments", { cache: "no-store" });
+    const data = (await response.json()) as { error?: string; requests?: AdminPayment[] };
+    if (!response.ok) throw new Error(data.error ?? "Payment requests could not be loaded.");
+    setPayments(data.requests ?? []);
+  }, []);
+
   useEffect(() => {
     if (!loaded) return;
     if (!user) {
@@ -70,15 +92,24 @@ export default function AdminDashboard() {
     Promise.all([
       fetch("/api/admin/students?page=1", { cache: "no-store" }).then((r) => r.json()),
       fetch("/api/admin/tests", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/admin/payments", { cache: "no-store" }).then((r) => r.json()),
     ])
-      .then(([sData, tData]: [{ error?: string; students?: Student[]; total?: number }, { error?: string; tests?: AdminTest[] }]) => {
-        if (cancelled) return;
-        if (sData.error) throw new Error(sData.error);
-        if (tData.error) throw new Error(tData.error);
-        setStudents(sData.students ?? []);
-        setTotalStudents(sData.total ?? 0);
-        setTests(tData.tests ?? []);
-      })
+      .then(
+        ([sData, tData, pData]: [
+          { error?: string; students?: Student[]; total?: number },
+          { error?: string; tests?: AdminTest[] },
+          { error?: string; requests?: AdminPayment[] },
+        ]) => {
+          if (cancelled) return;
+          if (sData.error) throw new Error(sData.error);
+          if (tData.error) throw new Error(tData.error);
+          if (pData.error) throw new Error(pData.error);
+          setStudents(sData.students ?? []);
+          setTotalStudents(sData.total ?? 0);
+          setTests(tData.tests ?? []);
+          setPayments(pData.requests ?? []);
+        },
+      )
       .catch((error) => {
         if (!cancelled) setNotice(error instanceof Error ? error.message : "Admin data could not be loaded.");
       });
@@ -86,6 +117,42 @@ export default function AdminDashboard() {
       cancelled = true;
     };
   }, [loaded, user, router]);
+
+  async function reviewPayment(requestId: string, action: "approve" | "decline", defaultDays: number) {
+    const rawDays = paymentDays[requestId] ?? defaultDays;
+    const validDays = Number.isInteger(rawDays) && rawDays >= 1 && rawDays <= 730 ? rawDays : defaultDays;
+    setWorkingId(requestId);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          action === "approve" ? { action: "approve", requestId, days: validDays } : { action: "decline", requestId },
+        ),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        emailSent?: boolean;
+        emailReason?: string | null;
+      };
+      if (!response.ok) throw new Error(data.error ?? "Payment action failed.");
+      if (action === "approve") {
+        setNotice(
+          data.emailSent
+            ? `Payment approved (${validDays} days) and confirmation email sent.`
+            : "Payment approved and pack access activated.",
+        );
+      } else {
+        setNotice("Payment request declined (UTR remains blocked from reuse).");
+      }
+      await Promise.all([loadPayments(), loadStudents(search, page)]);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Payment action failed.");
+    } finally {
+      setWorkingId("");
+    }
+  }
 
   async function changeAccess(studentId: string, action: "grant" | "suspend" | "revoke" | "disable" | "enable") {
     const rawDays = days[studentId] ?? 30;
@@ -194,6 +261,7 @@ export default function AdminDashboard() {
 
   const draftCount = tests.filter((t) => t.status === "DRAFT").length;
   const publishedCount = tests.filter((t) => t.status === "PUBLISHED").length;
+  const pendingPaymentsCount = payments.filter((p) => p.status === "PENDING").length;
 
   const subjectCounts = useMemo(() => {
     const counts = {
@@ -252,7 +320,7 @@ export default function AdminDashboard() {
   return (
     <StudyShell
       active="admin"
-      breadcrumb={tab === "students" ? "Admin · Students" : "Admin · Tests"}
+      breadcrumb={tab === "students" ? "Admin · Students" : tab === "payments" ? "Admin · Payments" : "Admin · Tests"}
       user={user}
       loaded={loaded}
       onSignOut={() => void signOut()}
@@ -260,6 +328,9 @@ export default function AdminDashboard() {
         <>
           <button type="button" className={`app-nav-link ${tab === "students" ? "active" : ""}`} onClick={() => setTab("students")}>
             <span className="app-nav-icon">👥</span>Students ({totalStudents})
+          </button>
+          <button type="button" className={`app-nav-link ${tab === "payments" ? "active" : ""}`} onClick={() => setTab("payments")}>
+            <span className="app-nav-icon">₹</span>Payments ({pendingPaymentsCount} pending)
           </button>
           <button type="button" className={`app-nav-link ${tab === "tests" ? "active" : ""}`} onClick={() => setTab("tests")}>
             <span className="app-nav-icon">▤</span>Tests ({draftCount} pending)
@@ -270,16 +341,27 @@ export default function AdminDashboard() {
       <div className="section-head">
         <div>
           <div className="kicker">ADMINISTRATOR WORKSPACE</div>
-          <h2>{tab === "students" ? "Student accounts & access" : "Test library & publishing"}</h2>
+          <h2>
+            {tab === "students"
+              ? "Student accounts & access"
+              : tab === "payments"
+                ? "UPI payment & UTR verification"
+                : "Test library & publishing"}
+          </h2>
           <p>
             {tab === "students"
               ? "Grant, extend, suspend, or revoke test-pack access and manage student accounts."
-              : `${publishedCount} published, ${draftCount} pending (draft) tests in PostgreSQL.`}
+              : tab === "payments"
+                ? `${pendingPaymentsCount} pending UPI/UTR submissions awaiting verification.`
+                : `${publishedCount} published, ${draftCount} pending (draft) tests in PostgreSQL.`}
           </p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <button className={`btn ${tab === "students" ? "btn-primary" : "btn-secondary"} btn-sm`} onClick={() => setTab("students")}>
             Students ({totalStudents})
+          </button>
+          <button className={`btn ${tab === "payments" ? "btn-primary" : "btn-secondary"} btn-sm`} onClick={() => setTab("payments")}>
+            Payments ({pendingPaymentsCount})
           </button>
           <button className={`btn ${tab === "tests" ? "btn-primary" : "btn-secondary"} btn-sm`} onClick={() => setTab("tests")}>
             Tests &amp; publishing ({tests.length})
@@ -420,6 +502,88 @@ export default function AdminDashboard() {
               </button>
             </div>
           )}
+        </section>
+      ) : tab === "payments" ? (
+        <section className="panel-card">
+          <div className="admin-list-head">
+            <div>
+              <h2>UPI Payment &amp; UTR Queue ({payments.length})</h2>
+              <span>Verify 12-digit UTR numbers against your Merchant UPI app before approving</span>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void loadPayments()}>
+              Refresh ↻
+            </button>
+          </div>
+          {payments.map((req) => (
+            <article className="admin-row" key={req.id}>
+              <div className="admin-person">
+                <span className="app-avatar">₹</span>
+                <div>
+                  <b>
+                    UTR: {req.transactionRef} · ₹{req.amountInr}
+                  </b>
+                  <small>
+                    {req.student.displayName} ({req.student.email})
+                  </small>
+                  <small>
+                    Payer: {req.payerName} · {new Date(req.createdAt).toLocaleString()}
+                  </small>
+                </div>
+              </div>
+              <div>
+                <span
+                  className={`status-pill ${
+                    req.status === "APPROVED" ? "is-active" : req.status === "PENDING" ? "is-inactive" : ""
+                  }`}
+                >
+                  {req.status}
+                </span>
+              </div>
+              <div className="admin-actions">
+                {req.status === "PENDING" ? (
+                  <>
+                    <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--ink-muted)" }}>
+                      Days
+                      <input
+                        type="number"
+                        min={1}
+                        max={730}
+                        value={paymentDays[req.id] ?? req.planDays}
+                        onChange={(event) => {
+                          const val = Number(event.target.value);
+                          setPaymentDays((prev) => ({
+                            ...prev,
+                            [req.id]: Number.isFinite(val) ? val : req.planDays,
+                          }));
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={workingId === req.id}
+                      onClick={() => void reviewPayment(req.id, "approve", req.planDays)}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      disabled={workingId === req.id}
+                      onClick={() => void reviewPayment(req.id, "decline", req.planDays)}
+                    >
+                      Decline
+                    </button>
+                  </>
+                ) : (
+                  <small style={{ color: "var(--ink-muted)" }}>
+                    {req.reviewedAt ? `Reviewed ${new Date(req.reviewedAt).toLocaleDateString()}` : req.status}
+                  </small>
+                )}
+              </div>
+            </article>
+          ))}
+          {!payments.length && <div className="empty-box">No payment UTR submissions yet.</div>}
         </section>
       ) : (
         <section className="panel-card">

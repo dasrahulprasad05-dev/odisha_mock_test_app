@@ -19,6 +19,7 @@ export type NavSection =
   | "physics"
   | "paper-1"
   | "paper-2"
+  | "payment"
   | "support"
   | "admin";
 
@@ -129,6 +130,9 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "paper-2" ? "active" : ""}`} href="/paper-2" prefetch onClick={() => handleNavClick("paper-2")}>
             <span className="app-nav-icon">P2</span>Paper 2 (300M)
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "payment" ? "active" : ""}`} href="/payment" prefetch onClick={() => handleNavClick("payment")}>
+            <span className="app-nav-icon">₹</span>Unlock Pack
           </Link>
           <Link className={`app-nav-link ${currentNav === "support" ? "active" : ""}`} href="/support" prefetch onClick={() => handleNavClick("support")}>
             <span className="app-nav-icon">✉</span>Support

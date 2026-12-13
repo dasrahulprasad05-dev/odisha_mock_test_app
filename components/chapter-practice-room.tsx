@@ -473,11 +473,11 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           <div className="app-banner-copy">
             <b>Free 5-question preview enabled · Activate pack for full tests</b>
             <span>
-              Try the first 5 questions of any chapter right away. Proceed to payment and send your transaction reference in{" "}
-              <Link href="/support">Support</Link> to unlock full tests, submissions, and Paper 1 &amp; Paper 2 mocks.
+              Try the first 5 questions of any chapter right away. Proceed to payment and submit your 12-digit UTR on the{" "}
+              <Link href="/payment">Payment page</Link> to unlock full tests, submissions, and Paper 1 &amp; Paper 2 mocks.
             </span>
           </div>
-          <Link className="btn btn-primary btn-sm" href="/support">
+          <Link className="btn btn-primary btn-sm" href="/payment">
             Proceed to Payment ↗
           </Link>
         </div>

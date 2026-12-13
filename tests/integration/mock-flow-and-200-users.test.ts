@@ -229,6 +229,14 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     disabledAt: null,
     hasPack: false,
   });
+  users.set("student-expired-2", {
+    id: "student-expired-2",
+    email: "expired2@examodia.in",
+    displayName: "Expired 2",
+    role: "STUDENT",
+    disabledAt: null,
+    hasPack: false,
+  });
   for (let i = 1; i <= 200; i += 1) {
     const id = `student-${String(i).padStart(3, "0")}`;
     users.set(id, {
@@ -262,6 +270,20 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     expiresAt: futureDate,
     mfaVerifiedAt: null,
   });
+  sessions.set(hashOpaqueToken("expired-pack-token-2"), {
+    id: "sess-expired-2",
+    userId: "student-expired-2",
+    expiresAt: futureDate,
+    mfaVerifiedAt: null,
+  });
+  users.set("student-expired-2", {
+    id: "student-expired-2",
+    email: "expired2@examodia.in",
+    displayName: "Expired 2",
+    role: "STUDENT",
+    disabledAt: null,
+    hasPack: false,
+  });
   for (let i = 1; i <= 200; i += 1) {
     const token = `tok-${String(i).padStart(3, "0")}`;
     sessions.set(hashOpaqueToken(token), {
@@ -273,6 +295,22 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
   }
 
   const memAttempts = new Map<string, MemAttempt>();
+  const memThrottles = new Map<string, { key: string; failures: number; windowStartedAt: Date; blockedUntil: Date | null }>();
+  const memRequests: Array<{
+    id: string;
+    studentId: string;
+    payerName: string;
+    transactionRef: string;
+    amountInr: number;
+    planDays: number;
+    note: string | null;
+    status: "PENDING" | "APPROVED" | "DECLINED";
+    reviewedById: string | null;
+    reviewedAt: Date | null;
+    createdAt: Date;
+  }> = [];
+  const memGrants: Array<{ id: string; studentId: string; requestId?: string; status: "ACTIVE" | "SUSPENDED" | "REVOKED"; expiresAt: Date }> = [];
+  let reqCounter = 1;
   const auditLogs: Array<{ action: string; entityId: string; details: unknown }> = [];
   let attemptCounter = 1;
 
@@ -301,9 +339,109 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
       delete: async () => ({}),
     },
     accessGrant: {
-      findFirst: async () => {
+      findFirst: async ({ where }: { where?: { studentId?: string; status?: string; expiresAt?: { gt?: Date } } }) => {
         stats.accessGrantFindFirst += 1;
-        return null;
+        return (
+          memGrants.find(
+            (g) =>
+              (!where?.studentId || g.studentId === where.studentId) &&
+              (!where?.status || g.status === where.status) &&
+              (!where?.expiresAt?.gt || g.expiresAt > where.expiresAt.gt),
+          ) ?? null
+        );
+      },
+      updateMany: async ({ where, data }: { where: { studentId: string; status: string }; data: { status: "REVOKED" } }) => {
+        let count = 0;
+        for (const g of memGrants) {
+          if (g.studentId === where.studentId && g.status === where.status) {
+            g.status = data.status;
+            count += 1;
+          }
+        }
+        return { count };
+      },
+      create: async ({ data }: { data: { studentId: string; requestId?: string; expiresAt: Date } }) => {
+        const g = {
+          id: makeCuidLike("grant", memGrants.length + 1),
+          studentId: data.studentId,
+          requestId: data.requestId,
+          status: "ACTIVE" as const,
+          expiresAt: data.expiresAt,
+        };
+        memGrants.push(g);
+        const u = users.get(data.studentId);
+        if (u) u.hasPack = true;
+        return g;
+      },
+    },
+    accessRequest: {
+      findMany: async () =>
+        memRequests.map((r) => {
+          const st = users.get(r.studentId)!;
+          return { ...r, student: { id: st.id, displayName: st.displayName, email: st.email } };
+        }),
+      findFirst: async ({ where }: { where: { studentId?: string; status?: string } }) =>
+        memRequests.find((r) => (!where.studentId || r.studentId === where.studentId) && (!where.status || r.status === where.status)) ??
+        null,
+      findUnique: async ({ where }: { where: { id?: string; transactionRef?: string } }) => {
+        const found = memRequests.find(
+          (r) => (where.id && r.id === where.id) || (where.transactionRef && r.transactionRef === where.transactionRef),
+        );
+        if (!found) return null;
+        const st = users.get(found.studentId)!;
+        return { ...found, student: { id: st.id, email: st.displayName, displayName: st.displayName } };
+      },
+      create: async ({ data }: { data: { studentId: string; payerName: string; transactionRef: string; amountInr: number; planDays: number; note: string | null; status: "PENDING" } }) => {
+        if (memRequests.some((r) => r.transactionRef === data.transactionRef)) {
+          const err = new Error("Unique constraint failed") as Error & { code: string };
+          err.code = "P2002";
+          throw err;
+        }
+        const rec = {
+          id: makeCuidLike("payreq", reqCounter++),
+          ...data,
+          reviewedById: null,
+          reviewedAt: null,
+          createdAt: new Date(),
+        };
+        memRequests.push(rec);
+        return rec;
+      },
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { id: string; status: string };
+        data: { status: "APPROVED" | "DECLINED"; reviewedById: string; reviewedAt: Date; note?: string };
+      }) => {
+        let count = 0;
+        for (const r of memRequests) {
+          if (r.id === where.id && r.status === where.status) {
+            r.status = data.status;
+            r.reviewedById = data.reviewedById;
+            r.reviewedAt = data.reviewedAt;
+            if (data.note) r.note = data.note;
+            count += 1;
+          }
+        }
+        return { count };
+      },
+    },
+    authThrottle: {
+      findUnique: async ({ where }: { where: { key: string } }) => memThrottles.get(where.key) ?? null,
+      upsert: async ({ where, create, update }: { where: { key: string }; create: { key: string; failures: number; windowStartedAt: Date }; update: { failures: number; windowStartedAt: Date; blockedUntil: Date | null } }) => {
+        const existing = memThrottles.get(where.key);
+        const rec = existing
+          ? { ...existing, ...update }
+          : { key: create.key, failures: create.failures, windowStartedAt: create.windowStartedAt, blockedUntil: null };
+        memThrottles.set(where.key, rec);
+        return rec;
+      },
+      update: async ({ where, data }: { where: { key: string }; data: { failures?: { increment: number }; blockedUntil?: Date } }) => {
+        const existing = memThrottles.get(where.key)!;
+        if (data.failures?.increment) existing.failures += data.failures.increment;
+        if (data.blockedUntil) existing.blockedUntil = data.blockedUntil;
+        return existing;
       },
     },
     test: {
@@ -727,5 +865,97 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     const fullBody = (await fullRes.json()) as { preview: boolean; questions: Array<{ id: string }> };
     assert.equal(fullBody.preview, false);
     assert.equal(fullBody.questions.length, 10);
+  });
+
+  it("enforces unique UTR + email duplicate checks (red/green) and admin payment approval", async () => {
+    const paymentsRoute = await import("@/app/api/payments/route");
+    const adminPaymentsRoute = await import("@/app/api/admin/payments/route");
+
+    // 1. Mismatched email -> 409 red EMAIL_MISMATCH
+    const mismatchRes = await cookieContext.run("expired-pack-token", () =>
+      paymentsRoute.POST(
+        new NextRequest("https://examodia.vercel.app/api/payments", {
+          method: "POST",
+          headers: { origin: "https://examodia.vercel.app" },
+          body: JSON.stringify({
+            email: "someone-else@examodia.in",
+            payerName: "Expired",
+            transactionRef: "432198765432",
+          }),
+        }),
+      ),
+    );
+    assert.equal(mismatchRes.status, 409);
+    const mismatchBody = (await mismatchRes.json()) as { status: string; code: string };
+    assert.equal(mismatchBody.status, "red");
+    assert.equal(mismatchBody.code, "EMAIL_MISMATCH");
+
+    // 2. Valid unique UTR + matching email -> 201 green PENDING
+    const okRes = await cookieContext.run("expired-pack-token", () =>
+      paymentsRoute.POST(
+        new NextRequest("https://examodia.vercel.app/api/payments", {
+          method: "POST",
+          headers: { origin: "https://examodia.vercel.app" },
+          body: JSON.stringify({
+            email: "expired@examodia.in",
+            payerName: "Expired Student",
+            transactionRef: "4321 9876 5432",
+          }),
+        }),
+      ),
+    );
+    assert.equal(okRes.status, 201);
+    const okBody = (await okRes.json()) as { status: string; request: { id: string; transactionRef: string; amountInr: number; planDays: number } };
+    assert.equal(okBody.status, "green");
+    assert.equal(okBody.request.transactionRef, "432198765432");
+    assert.equal(okBody.request.amountInr, 99);
+    assert.equal(okBody.request.planDays, 180);
+
+    // 3. Same email trying second claim while pending -> 409 red ALREADY_PENDING
+    const pendingRes = await cookieContext.run("expired-pack-token", () =>
+      paymentsRoute.POST(
+        new NextRequest("https://examodia.vercel.app/api/payments", {
+          method: "POST",
+          headers: { origin: "https://examodia.vercel.app" },
+          body: JSON.stringify({
+            email: "expired@examodia.in",
+            payerName: "Expired Student",
+            transactionRef: "999988887777",
+          }),
+        }),
+      ),
+    );
+    assert.equal(pendingRes.status, 409);
+    assert.equal(((await pendingRes.json()) as { code: string }).code, "ALREADY_PENDING");
+
+    // 4. Another student trying to reuse same UTR -> 409 red DUPLICATE_UTR
+    const dupUtrRes = await cookieContext.run("expired-pack-token-2", () =>
+      paymentsRoute.POST(
+        new NextRequest("https://examodia.vercel.app/api/payments", {
+          method: "POST",
+          headers: { origin: "https://examodia.vercel.app" },
+          body: JSON.stringify({
+            email: "expired2@examodia.in",
+            payerName: "Cheater",
+            transactionRef: "432198765432",
+          }),
+        }),
+      ),
+    );
+    assert.equal(dupUtrRes.status, 409);
+    assert.equal(((await dupUtrRes.json()) as { code: string }).code, "DUPLICATE_UTR");
+
+    // 5. Admin with MFA approves payment -> activates 180-day pack
+    const approveRes = await cookieContext.run("admin-token", () =>
+      adminPaymentsRoute.POST(
+        new NextRequest("https://examodia.vercel.app/api/admin/payments", {
+          method: "POST",
+          headers: { origin: "https://examodia.vercel.app" },
+          body: JSON.stringify({ action: "approve", requestId: okBody.request.id }),
+        }),
+      ),
+    );
+    assert.equal(approveRes.status, 200);
+    assert.equal(users.get("student-expired")?.hasPack, true);
   });
 });

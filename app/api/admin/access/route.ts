@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiOriginIsSame, readJsonLimited, requireRecentAdminMfa } from "@/lib/auth";
+import { grantStudentAccessTx } from "@/lib/access-grants";
 import { getAppBaseUrl, sendPackApprovedEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 
@@ -50,34 +51,14 @@ export async function POST(request: NextRequest) {
 
   if (parsed.data.action === "grant") {
     const grantDays = parsed.data.days;
-    const { created: grant, extended } = await prisma.$transaction(async (tx) => {
-      const existing = await tx.accessGrant.findFirst({
-        where: { studentId: student.id, status: "ACTIVE", expiresAt: { gt: now } },
-        orderBy: { expiresAt: "desc" },
-        select: { id: true, expiresAt: true },
-      });
-      const baseDate = existing && existing.expiresAt > now ? existing.expiresAt : now;
-      const newExpiresAt = new Date(baseDate.getTime() + grantDays * 86_400_000);
-      await tx.accessGrant.updateMany({ where: { studentId: student.id, status: "ACTIVE" }, data: { status: "REVOKED" } });
-      const created = await tx.accessGrant.create({
-        data: { studentId: student.id, startsAt: now, expiresAt: newExpiresAt, changedById: auth.actor.id },
-      });
-      await tx.auditEvent.create({
-        data: {
-          actorId: auth.actor.id,
-          action: existing ? "ACCESS_EXTENDED" : "ACCESS_GRANTED",
-          entityType: "AccessGrant",
-          entityId: created.id,
-          details: {
-            studentId: student.id,
-            daysAdded: grantDays,
-            extendedFrom: existing?.expiresAt.toISOString() ?? null,
-            expiresAt: created.expiresAt.toISOString(),
-          },
-        },
-      });
-      return { created, extended: Boolean(existing) };
-    });
+    const { created: grant, extended } = await prisma.$transaction((tx) =>
+      grantStudentAccessTx(tx, {
+        studentId: student.id,
+        adminId: auth.actor.id,
+        days: grantDays,
+        now,
+      }),
+    );
 
     const emailResult = await sendPackApprovedEmail({
       to: student.email,

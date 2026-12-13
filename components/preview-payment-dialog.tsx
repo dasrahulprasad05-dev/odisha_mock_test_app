@@ -45,8 +45,8 @@ export default function PreviewPaymentDialog({
       <div className="app-notice" style={{ marginTop: 12, marginBottom: 0 }}>
         <span>
           {isSignedIn
-            ? "Proceed to payment and share your transaction details in Support for admin approval."
-            : "Sign in or create your student account first, then proceed to payment in Support for admin approval."}
+            ? "Scan the UPI QR / copy UPI ID on the Payment page and submit your 12-digit UTR for approval."
+            : "Sign in or create your student account, then pay via UPI on the Payment page and submit your 12-digit UTR."}
         </span>
       </div>
       <div className="dialog-actions">
@@ -54,7 +54,7 @@ export default function PreviewPaymentDialog({
           Keep viewing Q1–Q{previewLimit}
         </button>
         {isSignedIn ? (
-          <Link className="btn btn-primary" href="/support">
+          <Link className="btn btn-primary" href="/payment">
             Proceed to Payment ↗
           </Link>
         ) : (

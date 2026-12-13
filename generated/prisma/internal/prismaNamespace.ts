@@ -1701,6 +1701,8 @@ export const AccessRequestScalarFieldEnum = {
   studentId: 'studentId',
   payerName: 'payerName',
   transactionRef: 'transactionRef',
+  amountInr: 'amountInr',
+  planDays: 'planDays',
   note: 'note',
   status: 'status',
   reviewedById: 'reviewedById',

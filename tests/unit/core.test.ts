@@ -11,6 +11,7 @@ import {
   verifyTotp,
 } from "@/lib/auth";
 import { addDaysPlain, buildStarterSchedule, dayDiffPlain, isValidPlainDate } from "@/lib/planner-dates";
+import { buildUpiUri, isValidUtr, normalizeUtr } from "@/lib/payments";
 import { getOrSetCached, invalidateTestCache } from "@/lib/server-cache";
 import { chapterNoFromSlug, fullPaperDefaults, summarizeGradedReview } from "@/lib/test-engine";
 
@@ -299,5 +300,24 @@ describe("staged Physics JSON data integrity", () => {
       assert.equal(q.prompt.includes("\ufffd"), false);
       assert.equal(q.prompt.includes("\u0000"), false);
     }
+  });
+});
+
+describe("payment UTR validation & UPI URI", () => {
+  it("normalizes UTR strings and rejects invalid short references", () => {
+    assert.equal(normalizeUtr(" 4321-9876 5432 "), "432198765432");
+    assert.equal(isValidUtr(normalizeUtr("432198765432")), true);
+    assert.equal(isValidUtr(normalizeUtr("hdfcr520261213123")), true);
+    assert.equal(isValidUtr(normalizeUtr("12345")), false);
+    assert.equal(isValidUtr(normalizeUtr("bad@utr#")), false);
+
+    const uri = buildUpiUri(
+      { upiId: "examodia@ybl", merchantName: "Exam Odia", priceInr: 99, planDays: 180, hasCustomQrImage: false, configured: true },
+      "6M Pack",
+    );
+    assert.ok(uri.startsWith("upi://pay?"));
+    assert.ok(uri.includes("pa=examodia%40ybl"));
+    assert.ok(uri.includes("am=99"));
+    assert.ok(uri.includes("cu=INR"));
   });
 });

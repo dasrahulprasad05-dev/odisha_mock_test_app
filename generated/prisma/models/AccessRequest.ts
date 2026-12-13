@@ -20,8 +20,20 @@ export type AccessRequestModel = runtime.Types.Result.DefaultSelection<Prisma.$A
 
 export type AggregateAccessRequest = {
   _count: AccessRequestCountAggregateOutputType | null
+  _avg: AccessRequestAvgAggregateOutputType | null
+  _sum: AccessRequestSumAggregateOutputType | null
   _min: AccessRequestMinAggregateOutputType | null
   _max: AccessRequestMaxAggregateOutputType | null
+}
+
+export type AccessRequestAvgAggregateOutputType = {
+  amountInr: number | null
+  planDays: number | null
+}
+
+export type AccessRequestSumAggregateOutputType = {
+  amountInr: number | null
+  planDays: number | null
 }
 
 export type AccessRequestMinAggregateOutputType = {
@@ -29,6 +41,8 @@ export type AccessRequestMinAggregateOutputType = {
   studentId: string | null
   payerName: string | null
   transactionRef: string | null
+  amountInr: number | null
+  planDays: number | null
   note: string | null
   status: $Enums.RequestStatus | null
   reviewedById: string | null
@@ -41,6 +55,8 @@ export type AccessRequestMaxAggregateOutputType = {
   studentId: string | null
   payerName: string | null
   transactionRef: string | null
+  amountInr: number | null
+  planDays: number | null
   note: string | null
   status: $Enums.RequestStatus | null
   reviewedById: string | null
@@ -53,6 +69,8 @@ export type AccessRequestCountAggregateOutputType = {
   studentId: number
   payerName: number
   transactionRef: number
+  amountInr: number
+  planDays: number
   note: number
   status: number
   reviewedById: number
@@ -62,11 +80,23 @@ export type AccessRequestCountAggregateOutputType = {
 }
 
 
+export type AccessRequestAvgAggregateInputType = {
+  amountInr?: true
+  planDays?: true
+}
+
+export type AccessRequestSumAggregateInputType = {
+  amountInr?: true
+  planDays?: true
+}
+
 export type AccessRequestMinAggregateInputType = {
   id?: true
   studentId?: true
   payerName?: true
   transactionRef?: true
+  amountInr?: true
+  planDays?: true
   note?: true
   status?: true
   reviewedById?: true
@@ -79,6 +109,8 @@ export type AccessRequestMaxAggregateInputType = {
   studentId?: true
   payerName?: true
   transactionRef?: true
+  amountInr?: true
+  planDays?: true
   note?: true
   status?: true
   reviewedById?: true
@@ -91,6 +123,8 @@ export type AccessRequestCountAggregateInputType = {
   studentId?: true
   payerName?: true
   transactionRef?: true
+  amountInr?: true
+  planDays?: true
   note?: true
   status?: true
   reviewedById?: true
@@ -137,6 +171,18 @@ export type AccessRequestAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AccessRequestAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AccessRequestSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AccessRequestMinAggregateInputType
@@ -167,6 +213,8 @@ export type AccessRequestGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: AccessRequestCountAggregateInputType | true
+  _avg?: AccessRequestAvgAggregateInputType
+  _sum?: AccessRequestSumAggregateInputType
   _min?: AccessRequestMinAggregateInputType
   _max?: AccessRequestMaxAggregateInputType
 }
@@ -176,12 +224,16 @@ export type AccessRequestGroupByOutputType = {
   studentId: string
   payerName: string
   transactionRef: string
+  amountInr: number
+  planDays: number
   note: string | null
   status: $Enums.RequestStatus
   reviewedById: string | null
   reviewedAt: Date | null
   createdAt: Date
   _count: AccessRequestCountAggregateOutputType | null
+  _avg: AccessRequestAvgAggregateOutputType | null
+  _sum: AccessRequestSumAggregateOutputType | null
   _min: AccessRequestMinAggregateOutputType | null
   _max: AccessRequestMaxAggregateOutputType | null
 }
@@ -209,6 +261,8 @@ export type AccessRequestWhereInput = {
   studentId?: Prisma.StringFilter<"AccessRequest"> | string
   payerName?: Prisma.StringFilter<"AccessRequest"> | string
   transactionRef?: Prisma.StringFilter<"AccessRequest"> | string
+  amountInr?: Prisma.IntFilter<"AccessRequest"> | number
+  planDays?: Prisma.IntFilter<"AccessRequest"> | number
   note?: Prisma.StringNullableFilter<"AccessRequest"> | string | null
   status?: Prisma.EnumRequestStatusFilter<"AccessRequest"> | $Enums.RequestStatus
   reviewedById?: Prisma.StringNullableFilter<"AccessRequest"> | string | null
@@ -224,6 +278,8 @@ export type AccessRequestOrderByWithRelationInput = {
   studentId?: Prisma.SortOrder
   payerName?: Prisma.SortOrder
   transactionRef?: Prisma.SortOrder
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -236,12 +292,14 @@ export type AccessRequestOrderByWithRelationInput = {
 
 export type AccessRequestWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  transactionRef?: string
   AND?: Prisma.AccessRequestWhereInput | Prisma.AccessRequestWhereInput[]
   OR?: Prisma.AccessRequestWhereInput[]
   NOT?: Prisma.AccessRequestWhereInput | Prisma.AccessRequestWhereInput[]
   studentId?: Prisma.StringFilter<"AccessRequest"> | string
   payerName?: Prisma.StringFilter<"AccessRequest"> | string
-  transactionRef?: Prisma.StringFilter<"AccessRequest"> | string
+  amountInr?: Prisma.IntFilter<"AccessRequest"> | number
+  planDays?: Prisma.IntFilter<"AccessRequest"> | number
   note?: Prisma.StringNullableFilter<"AccessRequest"> | string | null
   status?: Prisma.EnumRequestStatusFilter<"AccessRequest"> | $Enums.RequestStatus
   reviewedById?: Prisma.StringNullableFilter<"AccessRequest"> | string | null
@@ -250,21 +308,25 @@ export type AccessRequestWhereUniqueInput = Prisma.AtLeast<{
   student?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   grant?: Prisma.XOR<Prisma.AccessGrantNullableScalarRelationFilter, Prisma.AccessGrantWhereInput> | null
-}, "id">
+}, "id" | "transactionRef">
 
 export type AccessRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   payerName?: Prisma.SortOrder
   transactionRef?: Prisma.SortOrder
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AccessRequestCountOrderByAggregateInput
+  _avg?: Prisma.AccessRequestAvgOrderByAggregateInput
   _max?: Prisma.AccessRequestMaxOrderByAggregateInput
   _min?: Prisma.AccessRequestMinOrderByAggregateInput
+  _sum?: Prisma.AccessRequestSumOrderByAggregateInput
 }
 
 export type AccessRequestScalarWhereWithAggregatesInput = {
@@ -275,6 +337,8 @@ export type AccessRequestScalarWhereWithAggregatesInput = {
   studentId?: Prisma.StringWithAggregatesFilter<"AccessRequest"> | string
   payerName?: Prisma.StringWithAggregatesFilter<"AccessRequest"> | string
   transactionRef?: Prisma.StringWithAggregatesFilter<"AccessRequest"> | string
+  amountInr?: Prisma.IntWithAggregatesFilter<"AccessRequest"> | number
+  planDays?: Prisma.IntWithAggregatesFilter<"AccessRequest"> | number
   note?: Prisma.StringNullableWithAggregatesFilter<"AccessRequest"> | string | null
   status?: Prisma.EnumRequestStatusWithAggregatesFilter<"AccessRequest"> | $Enums.RequestStatus
   reviewedById?: Prisma.StringNullableWithAggregatesFilter<"AccessRequest"> | string | null
@@ -286,6 +350,8 @@ export type AccessRequestCreateInput = {
   id?: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedAt?: Date | string | null
@@ -300,6 +366,8 @@ export type AccessRequestUncheckedCreateInput = {
   studentId: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedById?: string | null
@@ -312,6 +380,8 @@ export type AccessRequestUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -326,6 +396,8 @@ export type AccessRequestUncheckedUpdateInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -339,6 +411,8 @@ export type AccessRequestCreateManyInput = {
   studentId: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedById?: string | null
@@ -350,6 +424,8 @@ export type AccessRequestUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -361,6 +437,8 @@ export type AccessRequestUncheckedUpdateManyInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -383,6 +461,8 @@ export type AccessRequestCountOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   payerName?: Prisma.SortOrder
   transactionRef?: Prisma.SortOrder
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
   note?: Prisma.SortOrder
   status?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
@@ -390,11 +470,18 @@ export type AccessRequestCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
+export type AccessRequestAvgOrderByAggregateInput = {
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
+}
+
 export type AccessRequestMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   payerName?: Prisma.SortOrder
   transactionRef?: Prisma.SortOrder
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
   note?: Prisma.SortOrder
   status?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
@@ -407,11 +494,18 @@ export type AccessRequestMinOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   payerName?: Prisma.SortOrder
   transactionRef?: Prisma.SortOrder
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
   note?: Prisma.SortOrder
   status?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type AccessRequestSumOrderByAggregateInput = {
+  amountInr?: Prisma.SortOrder
+  planDays?: Prisma.SortOrder
 }
 
 export type AccessRequestNullableScalarRelationFilter = {
@@ -527,6 +621,8 @@ export type AccessRequestCreateWithoutStudentInput = {
   id?: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedAt?: Date | string | null
@@ -539,6 +635,8 @@ export type AccessRequestUncheckedCreateWithoutStudentInput = {
   id?: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedById?: string | null
@@ -561,6 +659,8 @@ export type AccessRequestCreateWithoutReviewedByInput = {
   id?: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedAt?: Date | string | null
@@ -574,6 +674,8 @@ export type AccessRequestUncheckedCreateWithoutReviewedByInput = {
   studentId: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedAt?: Date | string | null
@@ -615,6 +717,8 @@ export type AccessRequestScalarWhereInput = {
   studentId?: Prisma.StringFilter<"AccessRequest"> | string
   payerName?: Prisma.StringFilter<"AccessRequest"> | string
   transactionRef?: Prisma.StringFilter<"AccessRequest"> | string
+  amountInr?: Prisma.IntFilter<"AccessRequest"> | number
+  planDays?: Prisma.IntFilter<"AccessRequest"> | number
   note?: Prisma.StringNullableFilter<"AccessRequest"> | string | null
   status?: Prisma.EnumRequestStatusFilter<"AccessRequest"> | $Enums.RequestStatus
   reviewedById?: Prisma.StringNullableFilter<"AccessRequest"> | string | null
@@ -642,6 +746,8 @@ export type AccessRequestCreateWithoutGrantInput = {
   id?: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedAt?: Date | string | null
@@ -655,6 +761,8 @@ export type AccessRequestUncheckedCreateWithoutGrantInput = {
   studentId: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedById?: string | null
@@ -682,6 +790,8 @@ export type AccessRequestUpdateWithoutGrantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -695,6 +805,8 @@ export type AccessRequestUncheckedUpdateWithoutGrantInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -706,6 +818,8 @@ export type AccessRequestCreateManyStudentInput = {
   id?: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedById?: string | null
@@ -718,6 +832,8 @@ export type AccessRequestCreateManyReviewedByInput = {
   studentId: string
   payerName: string
   transactionRef: string
+  amountInr?: number
+  planDays?: number
   note?: string | null
   status?: $Enums.RequestStatus
   reviewedAt?: Date | string | null
@@ -728,6 +844,8 @@ export type AccessRequestUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -740,6 +858,8 @@ export type AccessRequestUncheckedUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -752,6 +872,8 @@ export type AccessRequestUncheckedUpdateManyWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -763,6 +885,8 @@ export type AccessRequestUpdateWithoutReviewedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -776,6 +900,8 @@ export type AccessRequestUncheckedUpdateWithoutReviewedByInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -788,6 +914,8 @@ export type AccessRequestUncheckedUpdateManyWithoutReviewedByInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   payerName?: Prisma.StringFieldUpdateOperationsInput | string
   transactionRef?: Prisma.StringFieldUpdateOperationsInput | string
+  amountInr?: Prisma.IntFieldUpdateOperationsInput | number
+  planDays?: Prisma.IntFieldUpdateOperationsInput | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRequestStatusFieldUpdateOperationsInput | $Enums.RequestStatus
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -801,6 +929,8 @@ export type AccessRequestSelect<ExtArgs extends runtime.Types.Extensions.Interna
   studentId?: boolean
   payerName?: boolean
   transactionRef?: boolean
+  amountInr?: boolean
+  planDays?: boolean
   note?: boolean
   status?: boolean
   reviewedById?: boolean
@@ -816,6 +946,8 @@ export type AccessRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   studentId?: boolean
   payerName?: boolean
   transactionRef?: boolean
+  amountInr?: boolean
+  planDays?: boolean
   note?: boolean
   status?: boolean
   reviewedById?: boolean
@@ -830,6 +962,8 @@ export type AccessRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   studentId?: boolean
   payerName?: boolean
   transactionRef?: boolean
+  amountInr?: boolean
+  planDays?: boolean
   note?: boolean
   status?: boolean
   reviewedById?: boolean
@@ -844,6 +978,8 @@ export type AccessRequestSelectScalar = {
   studentId?: boolean
   payerName?: boolean
   transactionRef?: boolean
+  amountInr?: boolean
+  planDays?: boolean
   note?: boolean
   status?: boolean
   reviewedById?: boolean
@@ -851,7 +987,7 @@ export type AccessRequestSelectScalar = {
   createdAt?: boolean
 }
 
-export type AccessRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "payerName" | "transactionRef" | "note" | "status" | "reviewedById" | "reviewedAt" | "createdAt", ExtArgs["result"]["accessRequest"]>
+export type AccessRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "payerName" | "transactionRef" | "amountInr" | "planDays" | "note" | "status" | "reviewedById" | "reviewedAt" | "createdAt", ExtArgs["result"]["accessRequest"]>
 export type AccessRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.AccessRequest$reviewedByArgs<ExtArgs>
@@ -878,6 +1014,8 @@ export type $AccessRequestPayload<ExtArgs extends runtime.Types.Extensions.Inter
     studentId: string
     payerName: string
     transactionRef: string
+    amountInr: number
+    planDays: number
     note: string | null
     status: $Enums.RequestStatus
     reviewedById: string | null
@@ -1313,6 +1451,8 @@ export interface AccessRequestFieldRefs {
   readonly studentId: Prisma.FieldRef<"AccessRequest", 'String'>
   readonly payerName: Prisma.FieldRef<"AccessRequest", 'String'>
   readonly transactionRef: Prisma.FieldRef<"AccessRequest", 'String'>
+  readonly amountInr: Prisma.FieldRef<"AccessRequest", 'Int'>
+  readonly planDays: Prisma.FieldRef<"AccessRequest", 'Int'>
   readonly note: Prisma.FieldRef<"AccessRequest", 'String'>
   readonly status: Prisma.FieldRef<"AccessRequest", 'RequestStatus'>
   readonly reviewedById: Prisma.FieldRef<"AccessRequest", 'String'>

@@ -96,7 +96,9 @@ model AccessRequest {
   id                 String        @id @default(cuid())
   studentId          String
   payerName          String
-  transactionRef     String
+  transactionRef     String        @unique
+  amountInr          Int           @default(99)
+  planDays           Int           @default(180)
   note               String?       @db.VarChar(1000)
   status             RequestStatus @default(PENDING)
   reviewedById       String?
