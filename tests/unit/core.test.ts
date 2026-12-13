@@ -11,7 +11,7 @@ import {
   verifyTotp,
 } from "@/lib/auth";
 import { addDaysPlain, buildStarterSchedule, dayDiffPlain, isValidPlainDate } from "@/lib/planner-dates";
-import { buildUpiUri, isValidUtr, normalizeUtr } from "@/lib/payments";
+import { buildUpiUri, getPaymentConfig, isValidUtr, normalizeUtr } from "@/lib/payments";
 import { getOrSetCached, invalidateTestCache } from "@/lib/server-cache";
 import { chapterNoFromSlug, fullPaperDefaults, summarizeGradedReview } from "@/lib/test-engine";
 
@@ -319,5 +319,11 @@ describe("payment UTR validation & UPI URI", () => {
     assert.ok(uri.includes("pa=examodia%40ybl"));
     assert.ok(uri.includes("am=99"));
     assert.ok(uri.includes("cu=INR"));
+
+    const cfg = getPaymentConfig();
+    assert.equal(cfg.upiId, "9040786464@axl");
+    assert.equal(cfg.priceInr, 99);
+    assert.equal(cfg.planDays, 180);
+    assert.equal(cfg.hasCustomQrImage, true);
   });
 });

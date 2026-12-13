@@ -41,12 +41,14 @@ export default function PaymentCenter() {
   const [plan, setPlan] = useState<PlanInfo>({
     priceInr: 99,
     planDays: 180,
-    merchantName: "Exam Odia",
-    upiId: "",
-    hasQr: false,
+    merchantName: "Rahul Prasad Das",
+    upiId: "9040786464@axl",
+    hasQr: true,
   });
   const [user, setUser] = useState<PaymentUser | null>(null);
   const [requests, setRequests] = useState<PaymentRequestRow[]>([]);
+  const [termsChecked, setTermsChecked] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [email, setEmail] = useState("");
   const [payerName, setPayerName] = useState("");
   const [utr, setUtr] = useState("");
@@ -149,9 +151,104 @@ export default function PaymentCenter() {
   }
 
   const pendingReq = requests.find((r) => r.status === "PENDING");
+  const bypassTermsGate = Boolean(user?.packActive || pendingReq);
 
   if (loading) {
     return <div className="panel-card empty-box">Loading payment options…</div>;
+  }
+
+  if (!termsAccepted && !bypassTermsGate) {
+    return (
+      <section
+        className="panel-card payment-terms-card odia-text"
+        data-no-translate
+        aria-labelledby="payment-terms-odia-heading"
+      >
+        <div className="payment-plan-strip">
+          <div>
+            <div className="kicker">ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ · ₹{plan.priceInr} / ୬ ମାସ</div>
+            <h2 id="payment-terms-odia-heading" className="terms-odia-title">
+              ପେମେଣ୍ଟ ପୂର୍ବରୁ ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ ପଢ଼ନ୍ତୁ ଏବଂ ସମ୍ମତି ଦିଅନ୍ତୁ
+            </h2>
+            <p className="terms-odia-lead">
+              <strong>
+                ₹{plan.priceInr} (୬ ମାସ / {plan.planDays} ଦିନ) ପେମେଣ୍ଟ ପୃଷ୍ଠା ଖୋଲିବା ପୂର୍ବରୁ ନିମ୍ନଲିଖିତ ସମସ୍ତ ନିୟମକୁ ଭଲ ଭାବରେ ପଢ଼ନ୍ତୁ:
+              </strong>
+            </p>
+          </div>
+          <div className="payment-price-badge">
+            <b>₹{plan.priceInr}</b>
+            <span>୬ ମାସ ({plan.planDays}d)</span>
+          </div>
+        </div>
+
+        <ol className="terms-odia-list">
+          <li>
+            <strong>
+              କଠୋର ଚେତାବନୀ — ଡୁପ୍ଲିକେଟ୍ UPI ID / UTR ବା ଇମେଲ୍ ମନା: ଆପଣ ପୂର୍ବରୁ ବ୍ୟବହାର କରିସାରିଥିବା ସେହି ଏକା UPI ID, UTR ନମ୍ବର କିମ୍ବା ଇମେଲ୍ ପୁନର୍ବାର ବ୍ୟବହାର କରନ୍ତୁ ନାହିଁ। ଯଦି କେହି ଏପରି ଡୁପ୍ଲିକେଟ୍ ବା ନକଲି ତଥ୍ୟ ଦେଇ ଧରାପଡ଼ନ୍ତି, ତେବେ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ସବୁଦିନ ପାଇଁ (Permanently) ବ୍ଲକ୍ କରାଯିବ।
+            </strong>
+          </li>
+          <li>
+            <strong>
+              ଥରେ ପେମେଣ୍ଟ ହୋଇଗଲେ ଫେରସ୍ତ (Refund) ହେବ ନାହିଁ: ଥରେ ₹{plan.priceInr} ପେମେଣ୍ଟ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଗଲେ, ତାହା କୌଣସି ପରିସ୍ଥିତିରେ ଫେରସ୍ତ (Reversible / Refund) ହେବ ନାହିଁ। ପେମେଣ୍ଟ କରିବା ପୂର୍ବରୁ ରାଶି ଓ ବିବରଣୀ ସଠିକ୍ ଭାବେ ଯାଞ୍ଚ କରନ୍ତୁ।
+            </strong>
+          </li>
+          <li>
+            <strong>
+              ଶୃଙ୍ଖଳା ବଜାୟ ରଖନ୍ତୁ: ଆପ୍ ଭିତରେ ସଚ୍ଚୋଟତା ଓ ଶୃଙ୍ଖଳା ବଜାୟ ରଖନ୍ତୁ। କୌଣସି ଅଶୋଭନୀୟ ଆଚରଣ, ପ୍ରଶ୍ନପତ୍ରର ଅପବ୍ୟବହାର କିମ୍ବା ଅନ୍ୟ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ବିଭ୍ରାନ୍ତ କଲେ ଆକାଉଣ୍ଟ ତୁରନ୍ତ ବନ୍ଦ କରାଯିବ।
+            </strong>
+          </li>
+          <li>
+            <strong>
+              ଗୋଟିଏ ପେମେଣ୍ଟ — ଗୋଟିଏ ଛାତ୍ର ଆକାଉଣ୍ଟ: ₹{plan.priceInr} ପ୍ୟାକ୍ କେବଳ ଗୋଟିଏ ପଞ୍ଜୀକୃତ ଛାତ୍ର ଇମେଲ୍ ପାଇଁ ଲାଗୁ ହେବ। ନିଜର ଆକାଉଣ୍ଟ ପାସୱାର୍ଡ ଅନ୍ୟ କାହା ସହିତ ସେୟାର କରନ୍ତୁ ନାହିଁ।
+            </strong>
+          </li>
+          <li>
+            <strong>
+              ସଠିକ୍ ୧୨-ଅଙ୍କ UTR ନମ୍ବର ପ୍ରଦାନ କରନ୍ତୁ: ପେମେଣ୍ଟ କରିବା ପରେ PhonePe / GPay / Paytm ରସିଦରୁ ସଠିକ୍ ୧୨-ଅଙ୍କ UTR ନମ୍ବର ଏବଂ ନିଜର ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଠିକଣା ଦିଅନ୍ତୁ। ଭୁଲ୍ UTR ଦେଲେ ଆକ୍ଟିଭେସନ୍ ହେବ ନାହିଁ।
+            </strong>
+          </li>
+          <li>
+            <strong>
+              ୬ ମାସ ସମ୍ପୂର୍ଣ୍ଣ ମକ୍ ଟେଷ୍ଟ୍ ଆକ୍ସେସ୍: ଆଡମିନ୍ ଯାଞ୍ଚ ପରେ ଆପଣ ୬ ମାସ ({plan.planDays} ଦିନ) ପାଇଁ ସମସ୍ତ ଅଧ୍ୟାୟ-ୱାରି (Reasoning, English, Odia, Math, Computer, GK, Physics) ଏବଂ Paper 1 + Paper 2 ମକ୍ ଟେଷ୍ଟ୍ ଦେଇପାରିବେ।
+            </strong>
+          </li>
+          <li>
+            <strong>
+              ଟେକ୍ନିକାଲ୍ ସହାୟତା: କୌଣସି ଟେକ୍ନିକାଲ୍ ସମସ୍ୟା, ପେମେଣ୍ଟ କିମ୍ବା ଆକାଉଣ୍ଟ ସମ୍ବନ୍ଧୀୟ ସହାୟତା ପାଇଁ ଆପ୍ ଭିତରେ ଥିବା ସପୋର୍ଟ (Support) ସେକ୍ସନ୍ କିମ୍ବା ଆମ Instagram ରେ ମେସେଜ୍ କରନ୍ତୁ।
+            </strong>
+          </li>
+        </ol>
+
+        <label className="terms-accept-row" htmlFor="accept-payment-terms">
+          <input
+            id="accept-payment-terms"
+            type="checkbox"
+            checked={termsChecked}
+            onChange={(event) => setTermsChecked(event.target.checked)}
+          />
+          <span>
+            <strong>
+              ମୁଁ ଉପରୋକ୍ତ ସମସ୍ତ ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ ପଢ଼ିଛି, ଶୃଙ୍ଖଳା ବଜାୟ ରଖିବି ଏବଂ ଡୁପ୍ଲିକେଟ୍ UPI/UTR ବା ଇମେଲ୍ ବ୍ୟବହାର କରିବି ନାହିଁ ବୋଲି ସମ୍ମତି ଦେଉଛି।
+            </strong>
+          </span>
+        </label>
+
+        <div className="terms-actions-row">
+          <button
+            type="button"
+            className="btn btn-primary payment-terms-btn"
+            disabled={!termsChecked}
+            onClick={() => setTermsAccepted(true)}
+          >
+            ସମ୍ମତି ଦିଅନ୍ତୁ ଓ ₹{plan.priceInr} ପେମେଣ୍ଟ ଖୋଲନ୍ତୁ ↗
+          </button>
+          <Link className="btn btn-secondary" href="/support">
+            Support ରେ ମେସେଜ୍ କରନ୍ତୁ
+          </Link>
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -161,13 +258,13 @@ export default function PaymentCenter() {
           <div>
             <div className="kicker">ALL-ACCESS MOCK TEST PACK</div>
             <h2 id="payment-methods-heading">
-              Pay ₹{plan.priceInr} for {Math.round(plan.planDays / 30)} Months ({plan.planDays} Days)
+              Pay ₹{plan.priceInr} for 6 Months ({plan.planDays} Days)
             </h2>
             <p>Unlocks all 7 chapter-wise subjects (22,800+ MCQs), answer review &amp; Paper 1 + Paper 2 full mocks.</p>
           </div>
           <div className="payment-price-badge">
             <b>₹{plan.priceInr}</b>
-            <span>{plan.planDays} days</span>
+            <span>6 Months</span>
           </div>
         </div>
 
@@ -177,26 +274,23 @@ export default function PaymentCenter() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/api/payments/qr"
-                alt={`UPI QR scanner to pay ₹${plan.priceInr} to ${plan.merchantName}`}
-                width={220}
-                height={220}
+                alt={`PhonePe UPI QR scanner to pay ₹${plan.priceInr} to ${plan.merchantName}`}
+                width={260}
+                height={429}
                 fetchPriority="high"
-                className="download-qr-img"
+                className="payment-qr-card-img"
               />
             </div>
           ) : (
             <div className="app-notice is-alert" role="status" style={{ marginBottom: 0 }}>
-              <span>
-                Merchant UPI scanner is not configured yet. Admin: set <code>PAYMENT_UPI_ID</code> in <code>.env</code> or add{" "}
-                <code>public/payment-qr.png</code>.
-              </span>
+              <span>Payment scanner is not available yet. Contact Support for assistance.</span>
             </div>
           )}
 
           {plan.upiId && (
             <div className="payment-upi-row">
               <div>
-                <small>Merchant UPI ID</small>
+                <small>UPI ID ({plan.merchantName})</small>
                 <code>{plan.upiId}</code>
               </div>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyUpiId()}>
@@ -207,23 +301,30 @@ export default function PaymentCenter() {
         </div>
 
         <div className="payment-methods-box">
-          <h3>3 Ways to Pay (₹0 Extra Fee)</h3>
+          <h3>3 Ways to Pay ₹{plan.priceInr} (₹0 Extra Fee)</h3>
           <ol className="payment-methods-list">
             <li>
-              <strong>Scan with another phone:</strong> Open PhonePe, GPay, Paytm, or BHIM on a second phone and scan the QR code above for ₹{plan.priceInr}.
+              <strong>Scan with another phone:</strong> Open PhonePe, GPay, Paytm, or BHIM on another phone and scan the QR code above for ₹{plan.priceInr}.
             </li>
             <li>
-              <strong>Copy UPI ID and pay:</strong> Tap <em>Copy UPI ID</em> above, open your UPI app → <em>To UPI ID</em>, paste it, and pay ₹{plan.priceInr}.
+              <strong>Copy UPI ID and pay:</strong> Tap <em>Copy UPI ID</em> above (<code>{plan.upiId}</code>), open your UPI app → <em>To UPI ID</em>, paste it, and pay ₹{plan.priceInr}.
             </li>
             <li>
-              <strong>Download scanner and pay from gallery:</strong> Save the QR image below, open your UPI app → <em>Scan from Gallery</em>, select it, and pay ₹{plan.priceInr}.
+              <strong>Download scanner and pay from gallery:</strong> Tap Download below, open your UPI app → <em>Scan from Gallery</em>, select the downloaded QR, and pay ₹{plan.priceInr}.
             </li>
           </ol>
-          {plan.hasQr && (
-            <a className="btn btn-secondary btn-sm payment-download-btn" href="/api/payments/qr?download=1" download="ExamOdia-UPI-QR.png">
-              ⬇ Download Scanner Image (.png)
-            </a>
-          )}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+            {plan.hasQr && (
+              <a className="btn btn-secondary btn-sm" href="/api/payments/qr?download=1" download="ExamOdia-UPI-QR.png">
+                ⬇ Download Scanner (.png)
+              </a>
+            )}
+            {!bypassTermsGate && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTermsAccepted(false)}>
+                View Odia Terms
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -254,7 +355,7 @@ export default function PaymentCenter() {
             <div>
               <b>Sign in first to link payment to your account</b>
               <p style={{ margin: "4px 0 0" }}>
-                Sign in or create your student account before submitting your UTR so your pack activates automatically on approval.
+                Sign in or create your student account before submitting your UTR so your 6-month pack activates automatically on approval.
               </p>
               <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                 <Link className="btn btn-primary btn-sm" href="/login">
