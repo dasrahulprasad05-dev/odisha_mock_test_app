@@ -28,7 +28,7 @@ const SUBJECTS = [
   { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,700 Qs · 9 chapters", desc: "Analogy, Classification, Series, Coding-Decoding, Blood Relations, Direction Sense, Order & Ranking, Pattern Completion, and Figure Analogy with detailed PDF solutions." },
   { href: "/english", badge: "Ab", name: "English", count: "3,900 Qs · 13 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, subject-verb agreement, active/passive voice, direct/indirect speech, sentence correction, rearrangement, and comprehension." },
   { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
-  { href: "/odia", badge: "ଓ", name: "Odia", count: "3,000 Qs · 10 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ, ବିଶେଷଣ, ସର୍ବନାମ, ପ୍ରତିଶବ୍ଦ, ବିପରୀତାର୍ଥକ, ସମୋଚ୍ଚାରିତ ଭିନ୍ନାର୍ଥକ, ଅନେକାର୍ଥବୋଧକ ଓ କାରକ-ବିଭକ୍ତି।" },
+  { href: "/odia", badge: "ଓ", name: "Odia", count: "6,300 Qs · 21 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ-ସର୍ବନାମ, ପ୍ରତିଶବ୍ଦ-ବିପରୀତ, କାରକ, ଅବ୍ୟୟ, ଉପସର୍ଗ, କ୍ରିୟା, ଣତ୍ୱ-ଷତ୍ୱ, ସନ୍ଧି, କୃଦନ୍ତ, ତଦ୍ଧିତ, ପଦ ପରିବର୍ତ୍ତନ, ବାକ୍ୟ, ଉକ୍ତି ଓ ବାଚ୍ୟ।" },
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
   { href: "/gk", badge: "◈", name: "GK", count: "2,500 Qs · 5 chapters", desc: "Economy, General Science, Geography, History, and Indian Polity — 500 MCQs per chapter with full PDF explanations." },
   { href: "/physics", badge: "⚛", name: "Physics", count: "3,000 Qs · 10 chapters", desc: "Electrostatics, Current Electricity, Magnetism, EMI & AC, Optics, Dual Nature, Atoms & Nuclei, Semiconductor Electronics, EM Waves, and Oscillations & Waves." },
@@ -108,7 +108,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            30,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, Physics, and Computer (Communication Constable) plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            34,100+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, Physics, and Computer (Communication Constable) plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -138,7 +138,7 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>30.8k+</b>
+            <b>34.1k+</b>
             <span>8 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>

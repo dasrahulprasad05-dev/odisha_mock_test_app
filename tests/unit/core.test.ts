@@ -64,6 +64,9 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Odia", "odia-11-abyaya"), 11);
     assert.equal(chapterNoFromSlug("Odia", "odia-15-sandhi"), 15);
     assert.equal(chapterNoFromSlug("Odia", "odia-17-krudanta"), 17);
+    assert.equal(chapterNoFromSlug("Odia", "odia-18-taddhita"), 18);
+    assert.equal(chapterNoFromSlug("Odia", "odia-20-bakya"), 20);
+    assert.equal(chapterNoFromSlug("Odia", "odia-22-kriyara-bachya"), 22);
   });
 });
 
@@ -383,6 +386,40 @@ describe("staged Computer (Communication Constable) JSON data integrity", () => 
       assert.ok(q.explanation.trim().length > 0);
       assert.equal(q.options.length, 4);
       assert.equal(q.options.filter((o) => o.isCorrect).length, 1);
+      assert.equal(q.prompt.includes("\ufffd"), false);
+      assert.equal(q.prompt.includes("\u0000"), false);
+    }
+  });
+});
+
+describe("staged Odia JSON data integrity", () => {
+  it("validates staged Odia chapters 1-15 and 17-22 if generated locally", () => {
+    const filePath = path.join(process.cwd(), "private-data", "imports", "odia-ousssc", "questions.json");
+    if (!fs.existsSync(filePath)) return;
+
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as {
+      chapters: Array<{ chapterNo: number; chapter: string }>;
+      questions: Array<{
+        id: string;
+        chapterNo: number;
+        position: number;
+        prompt: string;
+        answer: string;
+        explanation: string;
+        options: Array<{ label: string; text: string }>;
+      }>;
+    };
+
+    assert.deepEqual(
+      parsed.chapters.map((c) => c.chapterNo),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22],
+    );
+    assert.equal(parsed.questions.length, 6300);
+    for (const q of parsed.questions) {
+      assert.ok(q.prompt.trim().length > 0);
+      assert.ok(q.explanation.trim().length > 0);
+      assert.ok(q.options.length === 3 || q.options.length === 4);
+      assert.ok(q.options.some((o) => o.label === q.answer));
       assert.equal(q.prompt.includes("\ufffd"), false);
       assert.equal(q.prompt.includes("\u0000"), false);
     }

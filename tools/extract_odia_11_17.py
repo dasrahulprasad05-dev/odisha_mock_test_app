@@ -1,4 +1,4 @@
-"""Extract, normalize, pronunciation/spelling-validate, and merge Odia Chapters 11-15 & 17 PDFs."""
+"""Extract, normalize, pronunciation/spelling-validate, and merge Odia Chapters 11-15 & 17-22 PDFs."""
 
 import argparse
 import json
@@ -28,6 +28,11 @@ CHAPTER_CONFIGS = [
     ("ch14", 14, "ଣତ୍ୱ ବିଧି ଓ ଷତ୍ୱ ବିଧି", "Odia_Ch14_Natwa_Shatwa_Bidhi_300MCQ.pdf", "type_cards"),
     ("ch15", 15, "ସନ୍ଧି", "Odia_Ch15_Sandhi_300MCQ.pdf", "type_nso"),
     ("ch17", 17, "କୃଦନ୍ତ", "Odia_Ch17_Krudanta_300MCQ.pdf", "type_cards"),
+    ("ch18", 18, "ତଦ୍ଧିତ", "Odia_Ch18_Taddhita_300MCQ.pdf", "type_cards"),
+    ("ch19", 19, "ପଦ ପରିବର୍ତ୍ତନ", "Odia_Ch19_Pada_Paribartana_300MCQ.pdf", "type_nso"),
+    ("ch20", 20, "ବାକ୍ୟ", "Odia_Ch20_Bakya_300MCQ.pdf", "type_nso"),
+    ("ch21", 21, "ପ୍ରତ୍ୟକ୍ଷୋକ୍ତି ଓ ପରୋକ୍ଷୋକ୍ତି", "Odia_Ch21_Pratyakshokti_Parokshokti_300MCQ.pdf", "type_nso"),
+    ("ch22", 22, "କ୍ରିୟାର ବାଚ୍ୟ", "Odia_Ch22_Kriyara_Bachya_300MCQ.pdf", "type_cards"),
 ]
 
 # Audited overrides for NotoSansOriya subset CIDs shared across Ch13 & Ch15 PDFs.
@@ -73,6 +78,25 @@ NSO_CID_OVERRIDE = {
     0x363: "କ୍ର",
     0x36F: "ଢ଼",
     0x377: "ତ",
+    # Additional audited CIDs shared across Ch19-21 NotoSansOriya subsets
+    0x6C: "ଘ୍ର",
+    0x73: "ଟ୍ର",
+    0x7A: "ଦ୍ର",
+    0xA2: "ପ",
+    0x11F: "ଣ୍ଡ",
+    0x126: "ତ୍ତ୍ୱ",
+    0x128: "ତ୍ଥ",
+    0x168: "ଷ୍ଟ୍ର",
+    0x16A: "ଷ୍ଣ",
+    0x170: "ସ୍ତ୍ର",
+    0x176: "ସ୍ମ",
+    0x180: "ହୃ",
+    0x19F: "!",
+    0x1CA: "“",
+    0x1CB: "”",
+    0x34E: "ଭ୍ର",
+    0x368: "୯",
+    0x378: "ତ୍କ",
 }
 
 C_SET = r"[\u0b15-\u0b39\u0b5c\u0b5d\u0b5f\u0b71]"
@@ -90,12 +114,20 @@ ODIA_PRONUNCIATION_FIXES = [
     ("ଅନ୍ୱେଷଣ", "ଅନ୍ୱେଷଣ"),
     ("ସତ୍ଚରିତ୍ର", "ସତ୍ଚରିତ୍ର"),
     ("ଶରତ୍ଚନ୍ଦ୍ର", "ଶରତ୍ଚନ୍ଦ୍ର"),
+    ("ଅନ୍ଧତ୍ବ", "ଅନ୍ଧତ୍ୱ"),
+    ("ବୀରତ୍ବ", "ବୀରତ୍ୱ"),
+    ("ତା ବା ତ୍ବ", "ତା ବା ତ୍ୱ"),
+    ("ଗିାଲା", "ଗାଇଲା"),
 ]
 
 
 def normalize_odia_common(s: str) -> str:
-    """Clean invisible junk, precompose nukta consonants (ଡ଼/ଢ଼), and collapse spaces cleanly."""
+    """Clean invisible junk, precompose nukta consonants (ଡ଼/ଢ଼), fix vowel/chandrabindu order, and collapse spaces."""
     s = s.replace("\ufffe", "").replace("\uffff", "").replace("\x00", "").replace("\u25cc", "")
+    # Collapse doubled Odia vowel signs (e.g. Ch21 distractor i-matra artifacts)
+    s = re.sub(r"([\u0b3e-\u0b4c])\1+", r"\1", s)
+    # Place chandrabindu after vowel sign (e.g. ମଁୁ -> ମୁଁ) so Android/Windows fonts render cleanly
+    s = re.sub(r"\u0b01([\u0b3e-\u0b4c])", "\\1\u0b01", s)
     # Decomposed nukta cleanup (both direct and separated by vowel sign)
     s = s.replace("\u0b21\u0b47\u0b3c", "\u0b5c\u0b47").replace("\u0b22\u0b47\u0b3c", "\u0b5d\u0b47")
     s = s.replace("\u0b21\u0b3c", "\u0b5c").replace("\u0b22\u0b3c", "\u0b5d")
@@ -336,9 +368,22 @@ def parse_type_cards(pdf_path: Path):
             W, H, tokens = extract_page_tokens_from_open(pdf.pages[pi], doc[pi], min_top=30.0, max_top=790.0)
             col_mid = W / 2.0
             tokens = split_fused_badge_token(tokens, col2_min=col_mid)
+            # Remove full-width header/part banners across the entire page before splitting columns
+            page_rows = defaultdict(list)
+            for t in tokens:
+                yk = next((k for k in page_rows if abs(k - t["top"]) <= 6.0), None)
+                page_rows[t["top"] if yk is None else yk].append(t)
+            full_banner_ys = [
+                yk for yk, rtoks in page_rows.items()
+                if re.search(
+                    r"(?:^ଭାଗ\s+[AB]\s*·|^Part\s+[AB]\b|Questions\s+\d{1,3}\s*[–-])",
+                    " ".join(x["text"] for x in sorted(rtoks, key=lambda x: x["x0"])),
+                )
+            ]
+            tokens = [t for t in tokens if not any(abs(t["top"] - by) <= 7.0 for by in full_banner_ys)]
             for col_idx, col_filter in enumerate([lambda x: x < col_mid, lambda x: x >= col_mid]):
                 ctokens = [t for t in tokens if col_filter(t["x0"])]
-                # Remove section banner rows (e.g. 'ଭାଗ B · ...' or '... Q 151 – 170') within this column only
+                # Remove column-scoped section sub-banners (e.g. 'ନିୟମ ଓ ଧାରଣା ... Q 1 – 28')
                 col_rows = defaultdict(list)
                 for t in ctokens:
                     yk = next((k for k in col_rows if abs(k - t["top"]) <= 6.0), None)
@@ -567,7 +612,7 @@ def parse_type_nso(pdf_path: Path, nso_map, non_nso_maps):
                 # Markers A, B, C, D sit at x ~ 95 (col0) or x ~ 456 (col1)
                 mmin, mmax = (90.0, 112.0) if col_idx == 0 else (430.0, 472.0)
                 markers = [s for s in bwords if s["text"] in ("A", "B", "C", "D") and mmin <= s["x0"] <= mmax]
-                if len(markers) != 4:
+                if len(markers) not in (3, 4):
                     raise ValueError(f"{pdf_path.name} p{pi+1} Q{bw['text']} col{col_idx}: markers={markers}, bwords={bwords}")
                 opt_top = min(m["top"] for m in markers) - 8.0
                 prompt_words = [s for s in bwords if s["top"] < opt_top]
@@ -640,7 +685,7 @@ def audit_chapter(tag: str, kind: str, parsed_q, ans_pairs, exps):
         q = parsed_q[qn]
         e = exps[qn]
         opts = q["options"]
-        if len(set(opts.values())) != 4 or any(not v for v in opts.values()):
+        if len(opts) not in (3, 4) or len(set(opts.values())) != len(opts) or any(not v for v in opts.values()):
             bad_opts.append((qn, opts))
         ans_l = ans_pairs[qn]
         # For type_orange & type_nso we have isolated ans_text; type_cards explains why directly without repeating option text
@@ -701,7 +746,7 @@ def main():
                 "prompt": pq[qn]["prompt"],
                 "answer": ak[qn],
                 "explanation": exps[qn]["exp"],
-                "options": [{"label": lbl, "text": pq[qn]["options"][lbl]} for lbl in "ABCD"],
+                "options": [{"label": lbl, "text": pq[qn]["options"][lbl]} for lbl in "ABCD" if lbl in pq[qn]["options"]],
             })
         kept_chapters.append({"chapterNo": ch_no, "chapter": title, "total": len(new_qs), "sourceFile": fname})
         kept_questions.extend(new_qs)
