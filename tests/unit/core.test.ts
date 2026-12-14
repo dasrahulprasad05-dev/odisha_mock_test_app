@@ -245,6 +245,45 @@ describe("staged Paper 1 Mixed JSON data integrity", () => {
   });
 });
 
+describe("staged Paper 2 Mixed JSON data integrity", () => {
+  it("validates staged Paper 2 mixed tests if generated locally", () => {
+    const filePath = path.join(process.cwd(), "private-data", "imports", "paper2-mixed", "tests.json");
+    if (!fs.existsSync(filePath)) return;
+
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as {
+      tests: Array<{
+        slug: string;
+        durationMins: number;
+        totalMarks: number;
+        negativeMarks: number;
+        questions: Array<{
+          position: number;
+          prompt: string;
+          explanation: string;
+          marks: number;
+          options: Array<{ label: string; text: string; isCorrect: boolean }>;
+        }>;
+      }>;
+    };
+
+    assert.equal(parsed.tests.length, 5);
+    for (const test of parsed.tests) {
+      assert.ok(test.slug.startsWith("paper-2-mixed-"));
+      assert.equal(test.durationMins, 120);
+      assert.equal(test.totalMarks, 300);
+      assert.equal(test.negativeMarks, 0.25);
+      assert.equal(test.questions.length, 100);
+      for (const q of test.questions) {
+        assert.ok(q.prompt.trim().length > 0);
+        assert.ok(q.explanation.trim().length > 0);
+        assert.equal(q.marks, 3);
+        assert.equal(q.options.length, 4);
+        assert.equal(q.options.filter((o) => o.isCorrect).length, 1);
+      }
+    }
+  });
+});
+
 describe("staged Reasoning JSON data integrity", () => {
   it("validates staged Reasoning chapters 1-11 and visual PNG assets if generated locally", () => {
     const filePath = path.join(process.cwd(), "private-data", "imports", "reasoning-ousssc", "questions.json");
