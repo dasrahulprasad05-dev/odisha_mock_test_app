@@ -360,7 +360,7 @@ describe("staged Physics JSON data integrity", () => {
 });
 
 describe("staged Computer (Communication Constable) JSON data integrity", () => {
-  it("validates staged CS Communication Constable chapters 1-4 and 7-12 if generated locally", () => {
+  it("validates staged CS Communication Constable chapters 1-12 if generated locally", () => {
     const filePath = path.join(process.cwd(), "private-data", "imports", "computer-comm", "questions.json");
     if (!fs.existsSync(filePath)) return;
 
@@ -378,9 +378,9 @@ describe("staged Computer (Communication Constable) JSON data integrity", () => 
 
     assert.deepEqual(
       parsed.chapters.map((c) => c.chapterNo),
-      [1, 2, 3, 4, 7, 8, 9, 10, 11, 12],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     );
-    assert.equal(parsed.questions.length, 3000);
+    assert.equal(parsed.questions.length, 3600);
     for (const q of parsed.questions) {
       assert.ok(q.prompt.trim().length > 0);
       assert.ok(q.explanation.trim().length > 0);

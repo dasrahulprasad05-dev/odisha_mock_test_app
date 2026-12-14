@@ -47,6 +47,16 @@ CHAPTER_SPECS = [
         "layout": "series12",
     },
     {
+        "chapterNo": 5,
+        "chapter": "Programming Fundamentals (C and Python)",
+        "pdf": PDF_DIR / "CS_Ch05_Programming_Fundamentals_300_MCQ.pdf",
+    },
+    {
+        "chapterNo": 6,
+        "chapter": "Algorithms and Flowcharts",
+        "pdf": PDF_DIR / "CS_Ch06_Algorithms_and_Flowcharts_300_MCQ.pdf",
+    },
+    {
         "chapterNo": 7,
         "chapter": "Problem Solving Techniques",
         "pdf": PDF_DIR / "CS_Ch07_Problem_Solving_Techniques_300_MCQ.pdf",
@@ -620,7 +630,7 @@ def main() -> None:
     out_path.write_text(
         json.dumps(
             {
-                "source": "Odisha Police Communication Constable Computer Science PDFs (Chapters 1-4, 7-12)",
+                "source": "Odisha Police Communication Constable Computer Science PDFs (Chapters 1-12)",
                 "chapters": chapters_out,
                 "questions": questions_out,
             },
