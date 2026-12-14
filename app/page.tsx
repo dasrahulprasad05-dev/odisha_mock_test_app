@@ -32,7 +32,7 @@ const SUBJECTS = [
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
   { href: "/gk", badge: "◈", name: "GK", count: "2,500 Qs · 5 chapters", desc: "Economy, General Science, Geography, History, and Indian Polity — 500 MCQs per chapter with full PDF explanations." },
   { href: "/physics", badge: "⚛", name: "Physics", count: "3,000 Qs · 10 chapters", desc: "Electrostatics, Current Electricity, Magnetism, EMI & AC, Optics, Dual Nature, Atoms & Nuclei, Semiconductor Electronics, EM Waves, and Oscillations & Waves." },
-  { href: "/computer-comm", badge: "⌨", name: "Computer (Communication Constable)", count: "1,200 Qs · 4 chapters", desc: "Class 12 Computer Science for Communication Constable: Problem Solving Techniques, Data Structures (Arrays, Stacks & Queues), Database Concepts & SQL, and Computer Networks & Internet." },
+  { href: "/computer-comm", badge: "⌨", name: "Computer (Communication Constable)", count: "1,800 Qs · 6 chapters", desc: "Problem Solving, Data Structures, Database & SQL, Computer Networks, Cyber Security, and Digital Communication Systems." },
 ];
 
 let cachedOverview: { userId: string; attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -108,7 +108,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            29,000+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, Physics, and Computer (Communication Constable) plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            29,600+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, Physics, and Computer (Communication Constable) plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">

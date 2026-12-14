@@ -42,6 +42,16 @@ CHAPTER_SPECS = [
         "chapter": "Computer Networks and Internet",
         "pdf": PDF_DIR / "CS_Ch10_Computer_Networks_300_MCQ.pdf",
     },
+    {
+        "chapterNo": 11,
+        "chapter": "Cyber Security and Information Security",
+        "pdf": PDF_DIR / "CS_Ch11_Cyber_Security_300_MCQ.pdf",
+    },
+    {
+        "chapterNo": 12,
+        "chapter": "Digital Communication Systems",
+        "pdf": PDF_DIR / "CS_Ch12_Digital_Communication_300_MCQ.pdf",
+    },
 ]
 
 EXPECTED_PER_CHAPTER = 300
@@ -343,7 +353,7 @@ def main() -> None:
     out_path.write_text(
         json.dumps(
             {
-                "source": "Odisha Police Communication Constable Computer Science PDFs (Chapters 7-10)",
+                "source": "Odisha Police Communication Constable Computer Science PDFs (Chapters 7-12)",
                 "chapters": chapters_out,
                 "questions": questions_out,
             },

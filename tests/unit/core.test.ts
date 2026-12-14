@@ -56,6 +56,8 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Physics", "physics-ch10-oscillations-and-waves"), 10);
     assert.equal(chapterNoFromSlug("Computer (Communication Constable)", "computer-comm-ch07-problem-solving-techniques"), 7);
     assert.equal(chapterNoFromSlug("Computer (Communication Constable)", "computer-comm-ch10-computer-networks-and-internet"), 10);
+    assert.equal(chapterNoFromSlug("Computer (Communication Constable)", "computer-comm-ch11-cyber-security-and-information-security"), 11);
+    assert.equal(chapterNoFromSlug("Computer (Communication Constable)", "computer-comm-ch12-digital-communication-systems"), 12);
     assert.equal(chapterNoFromSlug("Odia", "odia-10-karaka-bibhakti"), 10);
     assert.equal(chapterNoFromSlug("Odia", "odia-11-abyaya"), 11);
     assert.equal(chapterNoFromSlug("Odia", "odia-15-sandhi"), 15);
@@ -371,9 +373,9 @@ describe("staged Computer (Communication Constable) JSON data integrity", () => 
 
     assert.deepEqual(
       parsed.chapters.map((c) => c.chapterNo),
-      [7, 8, 9, 10],
+      [7, 8, 9, 10, 11, 12],
     );
-    assert.equal(parsed.questions.length, 1200);
+    assert.equal(parsed.questions.length, 1800);
     for (const q of parsed.questions) {
       assert.ok(q.prompt.trim().length > 0);
       assert.ok(q.explanation.trim().length > 0);
