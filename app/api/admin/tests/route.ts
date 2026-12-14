@@ -38,12 +38,39 @@ const UpdateTestSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("publish-subject"),
-    subject: z.enum(["English", "Math", "Odia", "Reasoning", "Computer", "GK", "Physics", "Paper 1", "Paper 2", "ALL"]),
+    subject: z.enum([
+      "English",
+      "Math",
+      "Odia",
+      "Reasoning",
+      "Computer",
+      "GK",
+      "Physics",
+      "Computer (Communication Constable)",
+      "Paper 1",
+      "Paper 2",
+      "ALL",
+    ]),
     status: z.enum(["DRAFT", "PUBLISHED"]),
   }),
   z.object({
     action: z.literal("publish-pending"),
-    subject: z.enum(["English", "Math", "Odia", "Reasoning", "Computer", "GK", "Physics", "Paper 1", "Paper 2", "ALL"]).optional().default("ALL"),
+    subject: z
+      .enum([
+        "English",
+        "Math",
+        "Odia",
+        "Reasoning",
+        "Computer",
+        "GK",
+        "Physics",
+        "Computer (Communication Constable)",
+        "Paper 1",
+        "Paper 2",
+        "ALL",
+      ])
+      .optional()
+      .default("ALL"),
     testIds: z.array(z.string().cuid()).max(250).optional(),
   }),
 ]);

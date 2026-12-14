@@ -54,6 +54,8 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Physics", "physics-ch03-magnetic-effects-of-current-and-magnetism"), 3);
     assert.equal(chapterNoFromSlug("Physics", "physics-ch09-em-waves-and-communication-systems"), 9);
     assert.equal(chapterNoFromSlug("Physics", "physics-ch10-oscillations-and-waves"), 10);
+    assert.equal(chapterNoFromSlug("Computer (Communication Constable)", "computer-comm-ch07-problem-solving-techniques"), 7);
+    assert.equal(chapterNoFromSlug("Computer (Communication Constable)", "computer-comm-ch10-computer-networks-and-internet"), 10);
     assert.equal(chapterNoFromSlug("Odia", "odia-10-karaka-bibhakti"), 10);
     assert.equal(chapterNoFromSlug("Odia", "odia-11-abyaya"), 11);
     assert.equal(chapterNoFromSlug("Odia", "odia-15-sandhi"), 15);
@@ -339,6 +341,39 @@ describe("staged Physics JSON data integrity", () => {
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     );
     assert.equal(parsed.questions.length, 3000);
+    for (const q of parsed.questions) {
+      assert.ok(q.prompt.trim().length > 0);
+      assert.ok(q.explanation.trim().length > 0);
+      assert.equal(q.options.length, 4);
+      assert.equal(q.options.filter((o) => o.isCorrect).length, 1);
+      assert.equal(q.prompt.includes("\ufffd"), false);
+      assert.equal(q.prompt.includes("\u0000"), false);
+    }
+  });
+});
+
+describe("staged Computer (Communication Constable) JSON data integrity", () => {
+  it("validates staged CS Communication Constable chapters 7-10 if generated locally", () => {
+    const filePath = path.join(process.cwd(), "private-data", "imports", "computer-comm", "questions.json");
+    if (!fs.existsSync(filePath)) return;
+
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as {
+      chapters: Array<{ chapterNo: number; chapter: string }>;
+      questions: Array<{
+        id: string;
+        chapterNo: number;
+        position: number;
+        prompt: string;
+        explanation: string;
+        options: Array<{ label: string; text: string; isCorrect: boolean }>;
+      }>;
+    };
+
+    assert.deepEqual(
+      parsed.chapters.map((c) => c.chapterNo),
+      [7, 8, 9, 10],
+    );
+    assert.equal(parsed.questions.length, 1200);
     for (const q of parsed.questions) {
       assert.ok(q.prompt.trim().length > 0);
       assert.ok(q.explanation.trim().length > 0);

@@ -277,7 +277,7 @@ export default function PaymentCenter() {
           </li>
           <li>
             <strong>
-              ୬ ମାସ ସମ୍ପୂର୍ଣ୍ଣ ମକ୍ ଟେଷ୍ଟ୍ ଆକ୍ସେସ୍: ଆଡମିନ୍ ଯାଞ୍ଚ ପରେ ଆପଣ ୬ ମାସ ({plan.planDays} ଦିନ) ପାଇଁ ସମସ୍ତ ଅଧ୍ୟାୟ-ୱାରି (Reasoning, English, Odia, Math, Computer, GK, Physics) ଏବଂ Paper 1 + Paper 2 ମକ୍ ଟେଷ୍ଟ୍ ଦେଇପାରିବେ।
+              ୬ ମାସ ସମ୍ପୂର୍ଣ୍ଣ ମକ୍ ଟେଷ୍ଟ୍ ଆକ୍ସେସ୍: ଆଡମିନ୍ ଯାଞ୍ଚ ପରେ ଆପଣ ୬ ମାସ ({plan.planDays} ଦିନ) ପାଇଁ ସମସ୍ତ ଅଧ୍ୟାୟ-ୱାରି (Reasoning, English, Odia, Math, Computer, GK, Physics, Computer (Communication Constable)) ଏବଂ Paper 1 + Paper 2 ମକ୍ ଟେଷ୍ଟ୍ ଦେଇପାରିବେ।
             </strong>
           </li>
           <li>

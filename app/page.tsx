@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
+import { subjectRoute } from "@/lib/subjects";
 
 type AttemptRow = {
   id: string;
@@ -31,6 +32,7 @@ const SUBJECTS = [
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
   { href: "/gk", badge: "◈", name: "GK", count: "2,500 Qs · 5 chapters", desc: "Economy, General Science, Geography, History, and Indian Polity — 500 MCQs per chapter with full PDF explanations." },
   { href: "/physics", badge: "⚛", name: "Physics", count: "3,000 Qs · 10 chapters", desc: "Electrostatics, Current Electricity, Magnetism, EMI & AC, Optics, Dual Nature, Atoms & Nuclei, Semiconductor Electronics, EM Waves, and Oscillations & Waves." },
+  { href: "/computer-comm", badge: "⌨", name: "Computer (Communication Constable)", count: "1,200 Qs · 4 chapters", desc: "Class 12 Computer Science for Communication Constable: Problem Solving Techniques, Data Structures (Arrays, Stacks & Queues), Database Concepts & SQL, and Computer Networks & Internet." },
 ];
 
 let cachedOverview: { userId: string; attempts: AttemptRow[]; inProgress: ActiveAttemptRow[] } | null = null;
@@ -106,7 +108,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            27,800+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, and Physics plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            29,000+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, Physics, and Computer (Communication Constable) plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -137,7 +139,7 @@ export default function OverviewPage() {
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
             <b>27.8k+</b>
-            <span>7 SUBJECTS · EXPLAINED</span>
+            <span>8 SUBJECTS · EXPLAINED</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>
         </div>
@@ -153,13 +155,7 @@ export default function OverviewPage() {
           </div>
           <Link
             className="btn btn-primary btn-sm"
-            href={
-              activeInProgress[0].subject === "Paper 1"
-                ? "/paper-1"
-                : activeInProgress[0].subject === "Paper 2"
-                  ? "/paper-2"
-                  : `/${activeInProgress[0].subject.toLowerCase()}`
-            }
+            href={subjectRoute(activeInProgress[0].subject)}
           >
             Open {activeInProgress[0].subject} ↗
           </Link>
@@ -287,7 +283,7 @@ export default function OverviewPage() {
               </article>
             ))
           ) : (
-            <div className="empty-box">Complete a mock test in Reasoning, English, Math, Odia, Computer, GK, or Physics to track your progress here.</div>
+            <div className="empty-box">Complete a mock test in Reasoning, English, Math, Odia, Computer, GK, Physics, or Computer (Communication Constable) to track your progress here.</div>
           )}
         </div>
       </section>

@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 import { getActor, getPackSummary } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { CHAPTER_SUBJECTS, subjectRoute } from "@/lib/subjects";
 import { chapterNoFromSlug, type SubjectName } from "@/lib/test-engine";
 
 export const dynamic = "force-dynamic";
 
-const CHAPTER_SUBJECTS: SubjectName[] = ["Reasoning", "English", "Math", "Odia", "Computer", "GK", "Physics"];
-
 function testHref(subject: string, category: string, slug: string): string {
-  if (subject === "Paper 1") return "/paper-1";
-  if (subject === "Paper 2") return "/paper-2";
-  const base = `/${subject.toLowerCase()}`;
+  if (subject === "Paper 1" || subject === "Paper 2") return subjectRoute(subject);
+  const base = subjectRoute(subject);
   if (category === "CHAPTER_WISE") {
     const chNo = chapterNoFromSlug(subject as SubjectName, slug);
     if (chNo) return `${base}?chapter=${chNo}`;
@@ -197,7 +195,7 @@ export async function GET() {
     const stats = sumAccuracy(subAttempted);
     return {
       subject,
-      href: `/${subject.toLowerCase()}`,
+      href: subjectRoute(subject),
       availableTests: subAll.length,
       attemptedTests: subAttempted.length,
       averageScorePercent: avgScore(subAttempted),

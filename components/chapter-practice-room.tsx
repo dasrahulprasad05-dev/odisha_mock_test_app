@@ -73,8 +73,16 @@ type ActiveAttemptRow = {
 };
 
 export type ChapterSubjectConfig = {
-  nav: "reasoning" | "english" | "math" | "odia" | "computer" | "gk" | "physics";
-  subject: "Reasoning" | "English" | "Math" | "Odia" | "Computer" | "GK" | "Physics";
+  nav: "reasoning" | "english" | "math" | "odia" | "computer" | "gk" | "physics" | "computer-comm";
+  subject:
+    | "Reasoning"
+    | "English"
+    | "Math"
+    | "Odia"
+    | "Computer"
+    | "GK"
+    | "Physics"
+    | "Computer (Communication Constable)";
   apiBase: string;
   totalBadgeCount: string;
   bookLabel: string;

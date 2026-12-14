@@ -506,7 +506,7 @@ export default function StudentDashboardPage() {
                 </button>
               </div>
               <div className="filter-pills is-compact" role="group" aria-label="Filter by subject">
-                {(["ALL", "Reasoning", "English", "Math", "Odia", "Computer", "GK", "Physics"] as const).map((sub) => (
+                {(["ALL", "Reasoning", "English", "Math", "Odia", "Computer", "GK", "Physics", "Computer (Communication Constable)"] as const).map((sub) => (
                   <button
                     key={sub}
                     type="button"

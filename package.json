@@ -21,6 +21,7 @@
     "db:seed:computer": "tsx tools/seed_computer_import.ts",
     "db:seed:gk": "tsx tools/seed_gk_import.ts",
     "db:seed:physics": "tsx tools/seed_physics_import.ts",
+    "db:seed:computer:comm": "tsx tools/seed_computer_comm_import.ts",
     "db:seed:daily": "tsx tools/seed_daily_mocks.ts",
     "db:seed:paper1:mixed": "tsx tools/seed_paper1_mixed.ts",
     "db:seed:paper2:mixed": "tsx tools/seed_paper2_mixed.ts",

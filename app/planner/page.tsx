@@ -38,6 +38,7 @@ const SUBJECT_TAGS = [
   "Computer",
   "GK",
   "Physics",
+  "Computer (Communication Constable)",
   "Paper 1",
   "Paper 2",
   "Revision",

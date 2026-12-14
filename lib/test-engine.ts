@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getOrSetCached } from "@/lib/server-cache";
 
+import type { ChapterSubjectName } from "@/lib/subjects";
+
 const PUBLISHED_CATALOG_TTL_MS = 120_000;
 const PUBLISHED_QUESTIONS_TTL_MS = 300_000;
 
-export type SubjectName = "English" | "Math" | "Odia" | "Reasoning" | "Computer" | "GK" | "Physics";
+export type SubjectName = ChapterSubjectName;
 export type FullPaperSubject = "Paper 1" | "Paper 2";
 
 export function fullPaperDefaults(paper: FullPaperSubject) {
@@ -135,6 +137,10 @@ export function chapterNoFromSlug(subject: SubjectName, slug: string): number | 
   if (subject === "Computer") {
     if (COMPUTER_SLUG_CHAPTER[slug]) return COMPUTER_SLUG_CHAPTER[slug];
     const match = slug.match(/^computer-ch(\d+)-/);
+    return match ? Number(match[1]) : null;
+  }
+  if (subject === "Computer (Communication Constable)") {
+    const match = slug.match(/^computer-comm-ch(\d+)-/);
     return match ? Number(match[1]) : null;
   }
   return null;

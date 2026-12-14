@@ -18,6 +18,7 @@ export type NavSection =
   | "computer"
   | "gk"
   | "physics"
+  | "computer-comm"
   | "paper-1"
   | "paper-2"
   | "payment"
@@ -124,6 +125,9 @@ export default function StudyShell({
           </Link>
           <Link className={`app-nav-link ${currentNav === "physics" ? "active" : ""}`} href="/physics" prefetch onClick={() => handleNavClick("physics")}>
             <span className="app-nav-icon">⚛</span>Physics
+          </Link>
+          <Link className={`app-nav-link ${currentNav === "computer-comm" ? "active" : ""}`} href="/computer-comm" prefetch onClick={() => handleNavClick("computer-comm")}>
+            <span className="app-nav-icon">⌨</span>Computer (Communication Constable)
           </Link>
           <div className="app-nav-label" style={{ marginTop: 10 }}>FULL-LENGTH MOCKS</div>
           <Link className={`app-nav-link ${currentNav === "paper-1" ? "active" : ""}`} href="/paper-1" prefetch onClick={() => handleNavClick("paper-1")}>
