@@ -279,7 +279,12 @@ def extract_test(test_no: int) -> dict:
 
 def main() -> None:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tests = [extract_test(n) for n in range(1, 6)]
+    test_nums = sorted(
+        int(m.group(1))
+        for p in PDF_DIR.glob("paper2_mixed_*.pdf")
+        if (m := re.search(r"paper2_mixed_(\d+)\.pdf$", p.name))
+    )
+    tests = [extract_test(n) for n in test_nums]
     OUT_PATH.write_text(json.dumps({"tests": tests}, ensure_ascii=False, indent=2), encoding="utf-8")
     total_q = sum(len(t["questions"]) for t in tests)
     print(f"Extracted {len(tests)} Paper 2 Mixed tests ({total_q} questions) -> {OUT_PATH}")
