@@ -196,7 +196,7 @@ export default function StudentDashboardPage() {
       loaded={sessionLoaded}
       onSignOut={() => void signOut()}
       noteTitle="Full-Length Mocks Ready"
-      noteBody="Attempt 100-question Paper 1 (+1 / -0.25) and Paper 2 (+3 / -0.75) to benchmark accuracy."
+      noteBody="Attempt 100-question Paper 1 (+1 / -0.25) and Paper 2 (+3 / -0.25) to benchmark accuracy."
       noteHref="/paper-1"
       noteLabel="Open Paper 1 ↗"
     >
@@ -358,7 +358,7 @@ export default function StudentDashboardPage() {
                 <h2>
                   Paper 1 &amp; Paper 2 ({data.summary.fullLength.attemptedCount} / {data.summary.fullLength.totalAvailable} attempted)
                 </h2>
-                <p>Paper 1: 100 marks (+1 / -0.25) · Paper 2: 300 marks (+3 / -0.75) · 120 minutes.</p>
+                <p>Paper 1: 100 marks (+1 / -0.25) · Paper 2: 300 marks (+3 / -0.25) · 120 minutes.</p>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
                 <Link className="btn btn-secondary btn-sm" href="/paper-1">

@@ -215,7 +215,7 @@ export async function GET() {
   } else {
     if (overallStats.accuracyPercent < 65) {
       recommendations.push(
-        `Your overall accuracy is ${overallStats.accuracyPercent}% (${overallStats.wrong} wrong answers). Slow down on doubtful questions—in Paper 1 & Paper 2, guessing triggers -0.25 / -0.75 negative marking.`,
+        `Your overall accuracy is ${overallStats.accuracyPercent}% (${overallStats.wrong} wrong answers). Slow down on doubtful questions—in Paper 1 & Paper 2, guessing triggers -0.25 negative marking.`,
       );
     } else if (overallStats.accuracyPercent < 80) {
       recommendations.push(

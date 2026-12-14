@@ -217,9 +217,9 @@ export default function OverviewPage() {
               <span className="chapter-tag">100 Qs · 300 Marks · 120 min</span>
             </div>
             <h3>Paper 2 Full-Length Mock</h3>
-            <p>+3 marks per correct answer, -0.75 negative marking per wrong pick, and 0 for unattempted questions.</p>
+            <p>+3 marks per correct answer, -0.25 negative marking per wrong pick, and 0 for unattempted questions.</p>
             <div className="chapter-tile-foot">
-              <span>+3 / -0.75 scheme</span>
+              <span>+3 / -0.25 scheme</span>
               <span className="chapter-tile-cta">Open Paper 2 ↗</span>
             </div>
           </Link>

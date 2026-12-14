@@ -438,7 +438,7 @@ DAYS = [
         "paper2": {
             "slug": "paper-2-day-01-communication-special",
             "title": "Day 1 — Communication Special (Physics + CS)",
-            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Electrostatics) & Computer Science Class 12 (Data Representation & Number Systems).",
+            "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Electrostatics) & Computer Science Class 12 (Data Representation & Number Systems).",
             "pages": list(range(8, 14)),  # 1-based pages 8..13
             "solutionPages": list(range(19, 22)),  # 1-based pages 19..21
             "sections": [
@@ -471,7 +471,7 @@ DAYS = [
         "paper2": {
             "slug": "paper-2-day-02-communication-special",
             "title": "Day 2 — Communication Special (Physics + CS)",
-            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Current Electricity) & Computer Science Class 12 (Operating Systems).",
+            "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Current Electricity) & Computer Science Class 12 (Operating Systems).",
             "pages": list(range(8, 14)),
             "solutionPages": list(range(19, 22)),
             "sections": [
@@ -504,7 +504,7 @@ DAYS = [
         "paper2": {
             "slug": "paper-2-day-03-communication-special",
             "title": "Day 3 — Communication Special (Physics + CS)",
-            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Magnetic Effects of Current & Magnetism) & Computer Science Class 12 (Algorithms, Flowcharts & Problem Solving).",
+            "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Magnetic Effects of Current & Magnetism) & Computer Science Class 12 (Algorithms, Flowcharts & Problem Solving).",
             "pages": list(range(9, 15)),
             "solutionPages": list(range(20, 23)),
             "sections": [
@@ -537,7 +537,7 @@ DAYS = [
         "paper2": {
             "slug": "paper-2-day-04-communication-special",
             "title": "Day 4 — Communication Special (Physics + CS)",
-            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Electromagnetic Induction & AC) & Computer Science Class 12 (Database Concepts: Tables, Keys, Queries).",
+            "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Electromagnetic Induction & AC) & Computer Science Class 12 (Database Concepts: Tables, Keys, Queries).",
             "pages": list(range(8, 14)),
             "solutionPages": list(range(19, 22)),
             "sections": [
@@ -570,7 +570,7 @@ DAYS = [
         "paper2": {
             "slug": "paper-2-day-05-communication-special",
             "title": "Day 5 — Communication Special (Physics + CS)",
-            "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Ray Optics & Wave Optics) & Computer Science Class 12 (Data Structures: Arrays, Stacks, Queues).",
+            "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Ray Optics & Wave Optics) & Computer Science Class 12 (Data Structures: Arrays, Stacks, Queues).",
             "pages": list(range(9, 15)),
             "solutionPages": list(range(20, 23)),
             "sections": [
@@ -686,7 +686,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-06-communication-special",
                 "title": "Day 6 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Dual Nature of Radiation & Matter) & Computer Science Class 12 (Computer Networks & Internet).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Dual Nature of Radiation & Matter) & Computer Science Class 12 (Computer Networks & Internet).",
                 "pages": list(range(9, 15)),
                 "solutionPages": list(range(20, 23)),
                 "sections": [
@@ -720,7 +720,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-07-communication-special",
                 "title": "Day 7 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Atoms & Nuclei) & Computer Science Class 12 (Programming Fundamentals in C & Python).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Atoms & Nuclei) & Computer Science Class 12 (Programming Fundamentals in C & Python).",
                 "pages": list(range(10, 19)),
                 "solutionPages": list(range(26, 31)),
                 "sections": [
@@ -755,7 +755,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-08-communication-special",
                 "title": "Day 8 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Semiconductor Electronics) & Computer Science Class 12 (Cyber & Information Security).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Semiconductor Electronics) & Computer Science Class 12 (Cyber & Information Security).",
                 "pages": list(range(10, 18)),
                 "solutionPages": list(range(25, 30)),
                 "sections": [
@@ -789,7 +789,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-09-communication-special",
                 "title": "Day 9 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (EM Waves & Communication Systems) & Computer Science Class 12 (Computer Organisation & Architecture).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (EM Waves & Communication Systems) & Computer Science Class 12 (Computer Organisation & Architecture).",
                 "pages": list(range(10, 18)),
                 "solutionPages": list(range(25, 30)),
                 "sections": [
@@ -823,7 +823,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-10-communication-special",
                 "title": "Day 10 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 11–12 (Oscillations & Waves) & Computer Science Class 12 (Web Technologies & HTML).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 11–12 (Oscillations & Waves) & Computer Science Class 12 (Web Technologies & HTML).",
                 "pages": list(range(10, 18)),
                 "solutionPages": list(range(25, 30)),
                 "sections": [
@@ -858,7 +858,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-11-communication-special",
                 "title": "Day 11 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Revision: Electrostatics, Current & Magnetism) & Computer Science Class 12 (Digital Communication Systems).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Revision: Electrostatics, Current & Magnetism) & Computer Science Class 12 (Digital Communication Systems).",
                 "pages": list(range(10, 18)),
                 "solutionPages": list(range(25, 30)),
                 "sections": [
@@ -892,7 +892,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-12-communication-special",
                 "title": "Day 12 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Revision: Optics, EMI & AC) & Computer Science Class 12 (Hardware & Software).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Revision: Optics, EMI & AC) & Computer Science Class 12 (Hardware & Software).",
                 "pages": list(range(10, 18)),
                 "solutionPages": list(range(25, 30)),
                 "sections": [
@@ -960,7 +960,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-13-communication-special",
                 "title": "Day 13 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Modern Physics Revision: Dual Nature, Atoms & Nuclei, Semiconductor Electronics) & Computer Science Class 12 (Computer Fundamentals & Boolean Algebra).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Modern Physics Revision: Dual Nature, Atoms & Nuclei, Semiconductor Electronics) & Computer Science Class 12 (Computer Fundamentals & Boolean Algebra).",
                 "pages": list(range(8, 12)),
                 "solutionPages": list(range(16, 19)),
                 "sections": [
@@ -996,7 +996,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-14-communication-special",
                 "title": "Day 14 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 12 (Mixed Revision: Electrostatics to EM Waves) & Computer Science Class 12 (Searching & Sorting Algorithms).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 12 (Mixed Revision: Electrostatics to EM Waves) & Computer Science Class 12 (Searching & Sorting Algorithms).",
                 "pages": list(range(7, 11)),
                 "solutionPages": list(range(15, 18)),
                 "sections": [
@@ -1035,7 +1035,7 @@ DAYS.extend(
             "paper2": {
                 "slug": "paper-2-day-15-communication-special",
                 "title": "Day 15 — Communication Special (Physics + CS)",
-                "description": "100 Qs · 300 Marks · +3 / -0.75 · 120 min · Physics Class 11–12 (Mechanics, Gravitation, Properties of Matter, Heat & Thermodynamics) & Computer Science (DOS/Linux Commands, SDLC & Testing).",
+                "description": "100 Qs · 300 Marks · +3 / -0.25 · 120 min · Physics Class 11–12 (Mechanics, Gravitation, Properties of Matter, Heat & Thermodynamics) & Computer Science (DOS/Linux Commands, SDLC & Testing).",
                 "pages": list(range(8, 13)),
                 "solutionPages": list(range(17, 20)),
                 "sections": [
@@ -2655,7 +2655,7 @@ def extract_paper(
         "subject": f"Paper {paper_no}",
         "durationMins": 120,
         "totalMarks": 100 if paper_no == 1 else 300,
-        "negativeMarks": 0.25 if paper_no == 1 else 0.75,
+        "negativeMarks": 0.25,
         "sections": [name for _, _, name in cfg["sections"]],
         "questions": items,
     }

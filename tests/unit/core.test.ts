@@ -37,7 +37,7 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
       totalQuestions: 100,
       totalMarks: 300,
       marksPerQuestion: 3,
-      negativeMarks: 0.75,
+      negativeMarks: 0.25,
       durationMins: 120,
     });
   });
@@ -85,12 +85,12 @@ describe("summarizeGradedReview", () => {
     assert.equal(summary.sectionBreakdown[1]?.netMarks, -0.5);
   });
 
-  it("scores Paper 2 (+3 / -0.75 / 0) and handles all-unattempted safely", () => {
+  it("scores Paper 2 (+3 / -0.25 / 0) and handles all-unattempted safely", () => {
     const items = [
       { section: "Physics", marks: 3, selected: null, correct: false },
       { section: "Physics", marks: 3, selected: null, correct: false },
     ];
-    const blank = summarizeGradedReview(items, 0.75, 6);
+    const blank = summarizeGradedReview(items, 0.25, 6);
     assert.equal(blank.netScore, 0);
     assert.equal(blank.accuracyPercent, 0);
     assert.equal(blank.scorePercent, 0);
@@ -100,12 +100,12 @@ describe("summarizeGradedReview", () => {
         { section: "Physics", marks: 3, selected: "A", correct: true },
         { section: "Physics", marks: 3, selected: "B", correct: false },
       ],
-      0.75,
+      0.25,
       6,
     );
     assert.equal(mixed.positiveMarks, 3);
-    assert.equal(mixed.penaltyMarks, 0.75);
-    assert.equal(mixed.netScore, 2.25);
+    assert.equal(mixed.penaltyMarks, 0.25);
+    assert.equal(mixed.netScore, 2.75);
     assert.equal(mixed.accuracyPercent, 50);
   });
 });

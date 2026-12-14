@@ -22,7 +22,7 @@ export function fullPaperDefaults(paper: FullPaperSubject) {
         totalQuestions: 100,
         totalMarks: 300,
         marksPerQuestion: 3,
-        negativeMarks: 0.75,
+        negativeMarks: 0.25,
         durationMins: 120,
       };
 }

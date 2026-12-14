@@ -109,7 +109,7 @@ export function buildStarterSchedule(dailyHours: number, totalDays: number): Sta
         tasks.push({
           dayNumber: day,
           timeSlot: "10:30 AM – 12:30 PM",
-          title: "Full-Length Paper 2 Mock (120 min · +3 / -0.75)",
+          title: "Full-Length Paper 2 Mock (120 min · +3 / -0.25)",
           subject: "Paper 2",
           position: pos++,
         });
