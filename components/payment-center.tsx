@@ -327,7 +327,7 @@ export default function PaymentCenter() {
             <h2 id="payment-methods-heading">
               Pay ₹{plan.priceInr} for 6 Months ({plan.planDays} Days)
             </h2>
-            <p>Unlocks all 7 chapter-wise subjects (22,800+ MCQs), answer review &amp; Paper 1 + Paper 2 full mocks.</p>
+            <p>Unlocks all 8 chapter-wise subjects (34,700+ MCQs), answer review &amp; Paper 1 + Paper 2 full mocks after admin approval.</p>
           </div>
           <div className="payment-price-badge">
             <b>₹{plan.priceInr}</b>
@@ -468,7 +468,7 @@ export default function PaymentCenter() {
           <div className="app-notice is-good" style={{ marginTop: 14 }}>
             <span>
               ✓ Payment claim submitted! UTR <code>{pendingReq.transactionRef}</code> (₹{pendingReq.amountInr}) is{" "}
-              <b>pending admin approval</b>. Please do not pay again.
+              <b>pending admin approval</b>. All mock tests remain locked until an administrator approves your payment — please do not pay again.
             </span>
           </div>
         ) : (
