@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
+import PreviewPaymentDialog from "@/components/preview-payment-dialog";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
 
@@ -241,6 +242,7 @@ export default function FullPaperRoom({
   const [resettingId, setResettingId] = useState("");
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [lockedModalInfo, setLockedModalInfo] = useState<{ title: string; total: number } | null>(null);
   const [notice, setNotice] = useState("");
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
   const [activeTab, setActiveTab] = useState<"primary" | "mixed">(initialTab);
@@ -304,7 +306,17 @@ export default function FullPaperRoom({
         if (resume) params.set("resume", "1");
         const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, { cache: "no-store" });
         const data = (await response.json()) as TestPack & { error?: string };
-        if (!response.ok) throw new Error(data.error ?? "This mock test could not be started.");
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            const target = tests.find((t) => t.slug === slug);
+            setLockedModalInfo({
+              title: target ? formatFullPaperTitle(target.slug, target.title) : config.paper,
+              total: target?.questionCount ?? 100,
+            });
+            return;
+          }
+          throw new Error(data.error ?? "This mock test could not be started.");
+        }
         autoSubmittedRef.current = false;
         setPack(data);
         setResult(null);
@@ -322,7 +334,7 @@ export default function FullPaperRoom({
         setWorking(false);
       }
     },
-    [config.apiBase, defaultSeconds],
+    [config.apiBase, config.paper, defaultSeconds, tests],
   );
 
   const resetTestHistory = useCallback(
@@ -466,14 +478,16 @@ export default function FullPaperRoom({
     return () => window.removeEventListener("keydown", onKey);
   }, [confirmSubmit, current, pack, result, selectOption, toggleMarkForReview, totalQuestions]);
 
+  const hasFullAccess = Boolean(user && (user.role === "ADMIN" || user.pack.active));
+
   function handleStartClick(slug: string) {
-    if (working) return;
-    if (!user) {
-      setNotice("Please sign in to take a full-length mock test.");
-      return;
-    }
-    if (user.role === "STUDENT" && !user.pack.active) {
-      setNotice("Your test pack is not active yet. Send a message in Support to request activation.");
+    if (working || !sessionLoaded) return;
+    if (!hasFullAccess) {
+      const target = tests.find((t) => t.slug === slug);
+      setLockedModalInfo({
+        title: target ? formatFullPaperTitle(target.slug, target.title) : config.paper,
+        total: target?.questionCount ?? 100,
+      });
       return;
     }
     void startTest(slug, false);
@@ -545,7 +559,7 @@ export default function FullPaperRoom({
       {sessionLoaded && !user && !pack && (
         <div className="app-banner is-warning">
           <div className="app-banner-copy">
-            <b>Sign in required to attempt {config.paper} mocks</b>
+            <b>🔒 All {config.paper} mock tests locked · Sign in &amp; pay ₹99 to unlock</b>
             <span>
               Create a free student account or sign in to save your score and accuracy. <Link href="/login">Sign in</Link> ·{" "}
               <Link href="/register">Register</Link>
@@ -557,7 +571,7 @@ export default function FullPaperRoom({
       {sessionLoaded && user?.role === "STUDENT" && !user.pack.active && !pack && (
         <div className="app-banner is-warning">
           <div className="app-banner-copy">
-            <b>Pack activation needed</b>
+            <b>🔒 Pack activation required · All questions locked</b>
             <span>
               Pay ₹99 for 6 months on the <Link href="/payment">Payment page</Link> and submit your 12-digit UTR to unlock Paper 1 &amp; Paper 2 mocks.
             </span>
@@ -1140,6 +1154,7 @@ export default function FullPaperRoom({
                       </span>
                       <span className="chapter-tag">
                         {test.questionCount} Qs · {test.totalMarks} Marks · {test.durationMins} min
+                        {!hasFullAccess ? " · 🔒 Locked" : ""}
                         {test.status === "DRAFT" ? " · DRAFT" : ""}
                       </span>
                     </div>
@@ -1164,7 +1179,11 @@ export default function FullPaperRoom({
                         disabled={working}
                         onClick={() => handleStartClick(test.slug)}
                       >
-                        {test.latestAttempt ? "Retake mock ↗" : "Start mock ↗"}
+                        {!hasFullAccess
+                          ? `Unlock & Pay 🔒`
+                          : test.latestAttempt
+                            ? "Retake mock ↗"
+                            : "Start mock ↗"}
                       </button>
                       {test.activeAttempt && (
                         <button
@@ -1223,6 +1242,14 @@ export default function FullPaperRoom({
         working={working}
         onClose={() => setConfirmSubmit(false)}
         onConfirm={() => void submitTest()}
+      />
+
+      <PreviewPaymentDialog
+        open={Boolean(lockedModalInfo)}
+        chapterTitle={lockedModalInfo?.title ?? config.paper}
+        fullTotal={lockedModalInfo?.total ?? 100}
+        isSignedIn={Boolean(user)}
+        onClose={() => setLockedModalInfo(null)}
       />
     </StudyShell>
   );

@@ -28,9 +28,6 @@ type Question = {
   media?: QuestionMedia[];
 };
 type TestPack = {
-  preview?: boolean;
-  previewLimit?: number;
-  totalQuestions?: number;
   attemptId: string;
   chapterNo: number;
   title: string;
@@ -182,7 +179,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   const [working, setWorking] = useState(false);
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
-  const [paymentPromptOpen, setPaymentPromptOpen] = useState(false);
+  const [lockedModalInfo, setLockedModalInfo] = useState<{ title: string; total: number } | null>(null);
   const [notice, setNotice] = useState("");
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
   const [search, setSearch] = useState("");
@@ -304,7 +301,17 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         if (resume) params.set("resume", "1");
         const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, { cache: "no-store" });
         const data = (await response.json()) as TestPack & { error?: string };
-        if (!response.ok) throw new Error(data.error ?? "This chapter could not be opened.");
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            const ch = activeChapters.find((item) => item.chapterNo === chapterNo);
+            setLockedModalInfo({
+              title: ch?.chapter ?? config.subject,
+              total: ch?.total ?? 0,
+            });
+            return;
+          }
+          throw new Error(data.error ?? "This chapter could not be opened.");
+        }
         autoSubmittedRef.current = false;
         setPack(data);
         setResult(null);
@@ -312,7 +319,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         setQuestionIndex(0);
         setSecondsLeft(data.secondsLeft ?? durationSeconds);
         setConfirmSubmit(false);
-        setPaymentPromptOpen(false);
+        setLockedModalInfo(null);
         setReviewFilter("all");
         const url = new URL(window.location.href);
         url.searchParams.set("chapter", String(chapterNo));
@@ -324,16 +331,11 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         setWorking(false);
       }
     },
-    [config.apiBase],
+    [activeChapters, config.apiBase, config.subject],
   );
 
   const submitTest = useCallback(async () => {
     if (!pack || result || working) return;
-    if (pack.preview) {
-      setConfirmSubmit(false);
-      setPaymentPromptOpen(true);
-      return;
-    }
     pendingSavesRef.current.forEach((timerId) => window.clearTimeout(timerId));
     pendingSavesRef.current.clear();
     setSavingAnswer(false);
@@ -365,7 +367,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   }, [config.apiBase, pack, refreshHistory, result, working]);
 
   useEffect(() => {
-    if (!pack || pack.preview || result) return;
+    if (!pack || result) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((previous) => (previous <= 1 ? 0 : previous - 1));
     }, 1000);
@@ -373,19 +375,26 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   }, [pack, result]);
 
   useEffect(() => {
-    if (!pack || pack.preview || result || secondsLeft > 0 || autoSubmittedRef.current) return;
+    if (!pack || result || secondsLeft > 0 || autoSubmittedRef.current) return;
     autoSubmittedRef.current = true;
     void submitTest();
   }, [pack, result, secondsLeft, submitTest]);
 
+  const hasFullAccess = Boolean(user && (user.role === "ADMIN" || user.pack.active));
+
   useEffect(() => {
     if (deepLinkedChapterRef.current || !sessionLoaded || pack || result || !activeChapters.length) return;
     const requested = Number(new URLSearchParams(window.location.search).get("chapter"));
-    if (Number.isInteger(requested) && activeChapters.some((ch) => ch.chapterNo === requested)) {
+    const match = activeChapters.find((ch) => ch.chapterNo === requested);
+    if (Number.isInteger(requested) && match) {
       deepLinkedChapterRef.current = true;
+      if (!hasFullAccess) {
+        void Promise.resolve().then(() => setLockedModalInfo({ title: match.chapter, total: match.total }));
+        return;
+      }
       void Promise.resolve().then(() => startTest(requested, 13500, false));
     }
-  }, [activeChapters, pack, result, sessionLoaded, startTest]);
+  }, [activeChapters, hasFullAccess, pack, result, sessionLoaded, startTest]);
 
   const selectOption = useCallback(
     (questionId: string, label: string) => {
@@ -395,10 +404,6 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         answersRef.current = next;
         return next;
       });
-      if (pack.preview) {
-        setSavingAnswer(false);
-        return;
-      }
       const prevTimer = pendingSavesRef.current.get(questionId);
       if (prevTimer) window.clearTimeout(prevTimer);
       setSavingAnswer(true);
@@ -421,12 +426,9 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
 
   const current = pack?.questions[questionIndex];
   const totalQuestions = pack?.questions.length ?? 0;
-  const isPreview = Boolean(pack?.preview);
-  const fullTotalQuestions = pack?.totalQuestions ?? totalQuestions;
-  const hasFullAccess = Boolean(user && (user.role === "ADMIN" || user.pack.active));
 
   useEffect(() => {
-    if (!pack || result || confirmSubmit || paymentPromptOpen) return;
+    if (!pack || result || confirmSubmit || lockedModalInfo) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const tag = (event.target as HTMLElement | null)?.tagName;
@@ -436,11 +438,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         setQuestionIndex((value) => Math.max(0, value - 1));
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        if (isPreview && questionIndex >= totalQuestions - 1) {
-          setPaymentPromptOpen(true);
-        } else {
-          setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1));
-        }
+        setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1));
       } else if (current) {
         const keyMap: Record<string, string> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
         const mapped = keyMap[event.key.toLowerCase()];
@@ -451,12 +449,16 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [confirmSubmit, current, isPreview, pack, paymentPromptOpen, questionIndex, result, selectOption, totalQuestions]);
+  }, [confirmSubmit, current, lockedModalInfo, pack, questionIndex, result, selectOption, totalQuestions]);
 
   function handleChapterClick(chapterNo: number) {
-    if (working) return;
+    if (working || !sessionLoaded) return;
     if (!hasFullAccess) {
-      void startTest(chapterNo, 13500, false);
+      const ch = activeChapters.find((item) => item.chapterNo === chapterNo);
+      setLockedModalInfo({
+        title: ch?.chapter ?? config.subject,
+        total: ch?.total ?? 0,
+      });
       return;
     }
     setTimerChapter(chapterNo);
@@ -480,7 +482,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     setPack(null);
     setResult(null);
     setConfirmSubmit(false);
-    setPaymentPromptOpen(false);
+    setLockedModalInfo(null);
     setNotice("");
     const url = new URL(window.location.href);
     url.searchParams.delete("chapter");
@@ -515,10 +517,10 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       {sessionLoaded && !user && !pack && (
         <div className="app-banner is-warning">
           <div className="app-banner-copy">
-            <b>Free 5-question preview open · Sign in to unlock all {config.totalBadgeCount} MCQs</b>
+            <b>🔒 All {config.totalBadgeCount} MCQs locked · Sign in &amp; pay ₹99 to unlock</b>
             <span>
-              Click any chapter below to try the first 5 questions. To submit tests and unlock full access,{" "}
-              <Link href="/login">Sign in</Link> or <Link href="/register">Register</Link> and activate your pack.
+              Click any chapter below to view lock details. To unlock all chapter-wise, Paper 1 &amp; Paper 2 mock tests,{" "}
+              <Link href="/login">Sign in</Link> or <Link href="/register">Register</Link> and complete ₹99 payment.
             </span>
           </div>
         </div>
@@ -527,10 +529,9 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       {sessionLoaded && user?.role === "STUDENT" && !user.pack.active && !pack && (
         <div className="app-banner is-warning">
           <div className="app-banner-copy">
-            <b>Free 5-question preview enabled · Activate pack for full tests</b>
+            <b>🔒 Pack activation required · All questions locked</b>
             <span>
-              Try the first 5 questions of any chapter right away. Proceed to payment and submit your 12-digit UTR on the{" "}
-              <Link href="/payment">Payment page</Link> to unlock full tests, submissions, and Paper 1 &amp; Paper 2 mocks.
+              Proceed to the <Link href="/payment">Payment page</Link>, pay ₹99 for 6 months, and submit your 12-digit UTR to unlock all mock tests.
             </span>
           </div>
           <Link className="btn btn-primary btn-sm" href="/payment">
@@ -693,53 +694,28 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
             <div>
               <button
                 className="btn btn-ghost btn-sm"
-                onClick={() => (isPreview ? exitTest() : setConfirmSubmit(true))}
+                onClick={() => setConfirmSubmit(true)}
               >
-                {isPreview ? "← Exit preview" : "← Exit test"}
+                ← Exit test
               </button>
               <h1>{pack.title}</h1>
               <div className="test-submeta">
-                {isPreview ? (
-                  <>
-                    <span>
-                      Free preview: Q1–Q{totalQuestions} of {fullTotalQuestions}
-                    </span>
-                    <span>·</span>
-                    <span className="save-badge">Submission locked until activation</span>
-                  </>
-                ) : (
-                  <>
-                    <span>{totalQuestions} questions</span>
-                    <span>·</span>
-                    <span>{Math.ceil(pack.durationMinutes)} min</span>
-                    <span className="save-badge">{savingAnswer ? "Saving…" : "Saved ✓"}</span>
-                  </>
-                )}
+                <span>{totalQuestions} questions</span>
+                <span>·</span>
+                <span>{Math.ceil(pack.durationMinutes)} min</span>
+                <span className="save-badge">{savingAnswer ? "Saving…" : "Saved ✓"}</span>
               </div>
             </div>
-            {isPreview ? (
-              <div className="timer-box">
-                <small>FREE PREVIEW</small>
-                <b>
-                  {totalQuestions} / {fullTotalQuestions} Qs
-                </b>
-              </div>
-            ) : (
-              <div className={`timer-box ${secondsLeft < 300 ? "is-low" : ""}`}>
-                <small>TIME LEFT</small>
-                <b>{clock(secondsLeft)}</b>
-              </div>
-            )}
+            <div className={`timer-box ${secondsLeft < 300 ? "is-low" : ""}`}>
+              <small>TIME LEFT</small>
+              <b>{clock(secondsLeft)}</b>
+            </div>
           </div>
 
           <div className="time-bar">
             <i
               style={{
-                width: `${
-                  isPreview
-                    ? Math.min(100, ((questionIndex + 1) / Math.max(1, totalQuestions)) * 100)
-                    : Math.max(0, (secondsLeft / (pack.durationMinutes * 60)) * 100)
-                }%`,
+                width: `${Math.max(0, (secondsLeft / (pack.durationMinutes * 60)) * 100)}%`,
               }}
             />
           </div>
@@ -801,7 +777,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
               <article key={current.id} className={`question-card ${odiaClass}`}>
               <div className="question-card-meta">
                 <span>
-                  QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {isPreview ? `${fullTotalQuestions} (PREVIEW 1–${totalQuestions})` : totalQuestions}
+                  QUESTION {String(questionIndex + 1).padStart(3, "0")} OF {totalQuestions}
                 </span>
                 <span>{answers[current.id] ? "ANSWER SELECTED" : "NOT ANSWERED"}</span>
               </div>
@@ -835,16 +811,6 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                   </button>
                 ))}
               </div>
-              {isPreview && questionIndex === totalQuestions - 1 && (
-                <div className="app-notice preview-lock-strip" role="status">
-                  <span>
-                    End of free 5-question preview ({fullTotalQuestions - totalQuestions} more questions and answer review unlock after payment).
-                  </span>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setPaymentPromptOpen(true)}>
-                    Proceed to Payment ↗
-                  </button>
-                </div>
-              )}
               <div className="question-footer">
                 <span className="kbd-hint">Keys: A–D to answer · ← / → to navigate</span>
                 <div className="question-footer-nav">
@@ -859,17 +825,11 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                     className="btn btn-primary"
                     onClick={() =>
                       questionIndex === totalQuestions - 1
-                        ? isPreview
-                          ? setPaymentPromptOpen(true)
-                          : setConfirmSubmit(true)
+                        ? setConfirmSubmit(true)
                         : setQuestionIndex((value) => Math.min(totalQuestions - 1, value + 1))
                     }
                   >
-                    {questionIndex === totalQuestions - 1
-                      ? isPreview
-                        ? "Proceed to Payment ↗"
-                        : "Finish test"
-                      : "Next question →"}
+                    {questionIndex === totalQuestions - 1 ? "Finish test" : "Next question →"}
                   </button>
                 </div>
               </div>
@@ -878,12 +838,12 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
 
             <aside className="palette-card">
               <div className="palette-head">
-                <b>{isPreview ? "Preview map" : "Question map"}</b>
+                <b>Question map</b>
                 <button
                   className="btn btn-ghost btn-sm"
-                  onClick={() => (isPreview ? setPaymentPromptOpen(true) : setConfirmSubmit(true))}
+                  onClick={() => setConfirmSubmit(true)}
                 >
-                  {isPreview ? "Unlock full" : "Submit"}
+                  Submit
                 </button>
               </div>
               <div className="palette-legend">
@@ -905,22 +865,6 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                     {index + 1}
                   </button>
                 ))}
-                {isPreview &&
-                  Array.from({ length: Math.min(10, Math.max(0, fullTotalQuestions - totalQuestions)) }, (_, idx) => {
-                    const lockedNo = totalQuestions + idx + 1;
-                    return (
-                      <button
-                        key={lockedNo}
-                        type="button"
-                        className="palette-btn is-locked"
-                        onClick={() => setPaymentPromptOpen(true)}
-                        aria-label={`Question ${lockedNo} locked — proceed to payment`}
-                        title="Proceed to payment to unlock remaining questions"
-                      >
-                        🔒
-                      </button>
-                    );
-                  })}
               </div>
               <div className="palette-stats">
                 <div>
@@ -928,20 +872,20 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                   <b>{Object.keys(answers).length}</b>
                 </div>
                 <div>
-                  <small>{isPreview ? "Preview" : "Remaining"}</small>
-                  <b>{isPreview ? totalQuestions : totalQuestions - Object.keys(answers).length}</b>
+                  <small>Remaining</small>
+                  <b>{totalQuestions - Object.keys(answers).length}</b>
                 </div>
                 <div>
                   <small>Total</small>
-                  <b>{fullTotalQuestions}</b>
+                  <b>{totalQuestions}</b>
                 </div>
               </div>
               <button
                 className="btn btn-primary"
-                onClick={() => (isPreview ? setPaymentPromptOpen(true) : setConfirmSubmit(true))}
+                onClick={() => setConfirmSubmit(true)}
                 style={{ width: "100%" }}
               >
-                {isPreview ? "Proceed to Payment ↗" : "Submit test ↗"}
+                Submit test ↗
               </button>
             </aside>
           </div>
@@ -1045,9 +989,9 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                     <h3>{chapter.chapter}</h3>
                     <p>{config.chapterDescriptions[chapter.chapterNo] ?? ""}</p>
                     <div className="chapter-tile-foot">
-                      <span>{hasFullAccess ? "◷ Custom timer · Autosave" : "✦ First 5 Qs free preview"}</span>
+                      <span>{hasFullAccess ? "◷ Custom timer · Autosave" : `🔒 All ${chapter.total} Qs locked`}</span>
                       <span className="chapter-tile-cta">
-                        {working ? "Opening…" : hasFullAccess ? "Start test ↗" : "Preview 5 Qs ↗"}
+                        {working ? "Opening…" : hasFullAccess ? "Start test ↗" : "Unlock & Pay 🔒"}
                       </span>
                     </div>
                   </article>
@@ -1108,7 +1052,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       )}
 
       <ConfirmSubmitDialog
-        open={confirmSubmit && Boolean(pack) && !isPreview}
+        open={confirmSubmit && Boolean(pack)}
         answered={Object.keys(answers).length}
         total={totalQuestions}
         working={working}
@@ -1117,13 +1061,11 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       />
 
       <PreviewPaymentDialog
-        open={paymentPromptOpen && Boolean(pack) && isPreview}
-        chapterTitle={pack?.title ?? config.subject}
-        answered={Object.keys(answers).length}
-        previewLimit={totalQuestions}
-        fullTotal={fullTotalQuestions}
+        open={Boolean(lockedModalInfo)}
+        chapterTitle={lockedModalInfo?.title ?? config.subject}
+        fullTotal={lockedModalInfo?.total ?? 0}
         isSignedIn={Boolean(user)}
-        onClose={() => setPaymentPromptOpen(false)}
+        onClose={() => setLockedModalInfo(null)}
       />
 
       <TimerSetupDialog

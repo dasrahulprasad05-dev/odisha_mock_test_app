@@ -795,41 +795,33 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     assert.equal(cachedRes.status, 304);
     assert.equal(stats.assetFindFirst, 1);
 
-    // 4. Guest requesting non-preview full-mock asset is rejected with 401
+    // 4. Guest or unapproved student requesting asset is rejected (401 / 403)
     const guestAssetRes = await assetRoute.GET(okReq, { params: Promise.resolve({ path: validKey }) });
     assert.equal(guestAssetRes.status, 401);
+
+    const unapprovedAssetRes = await cookieContext.run("expired-pack-token", () =>
+      assetRoute.GET(okReq, { params: Promise.resolve({ path: validKey }) }),
+    );
+    assert.equal(unapprovedAssetRes.status, 403);
   });
 
-  it("allows 5-question chapter-wise preview without submit while keeping Paper 1 & 2 locked", async () => {
+  it("locks all chapter-wise and Paper 1/2 questions for guests (401) and unapproved students (403)", async () => {
     const { handleChapterQuestions, handleChapterSubmit } = await import("@/lib/chapter-api");
     const { handleFullPaperQuestions } = await import("@/lib/full-mock-api");
     const attemptsBefore = memAttempts.size;
 
-    // 1. Guest visitor gets 5-question preview of Math Ch 1 without creating DB attempts
+    // 1. Guest visitor is blocked from Math Ch 1 without creating DB attempts
     const guestReq = new NextRequest("https://examodia.vercel.app/api/math/questions?chapter=1");
     const guestRes = await handleChapterQuestions(guestReq, "Math", [1]);
-    assert.equal(guestRes.status, 200);
-    const guestBody = (await guestRes.json()) as {
-      preview: boolean;
-      previewLimit: number;
-      totalQuestions: number;
-      questions: Array<{ id: string }>;
-    };
-    assert.equal(guestBody.preview, true);
-    assert.equal(guestBody.previewLimit, 5);
-    assert.equal(guestBody.totalQuestions, 10);
-    assert.equal(guestBody.questions.length, 5);
+    assert.equal(guestRes.status, 401);
     assert.equal(memAttempts.size, attemptsBefore);
 
-    // 2. Unapproved student gets 5-question preview of chapter test, NOT submit
+    // 2. Unapproved student is locked out of all chapter questions and submit (403)
     const unapprovedReq = new NextRequest("https://examodia.vercel.app/api/math/questions?chapter=1");
     const unapprovedRes = await cookieContext.run("expired-pack-token", () =>
       handleChapterQuestions(unapprovedReq, "Math", [1]),
     );
-    assert.equal(unapprovedRes.status, 200);
-    const unapprovedBody = (await unapprovedRes.json()) as { preview: boolean; questions: Array<{ id: string }> };
-    assert.equal(unapprovedBody.preview, true);
-    assert.equal(unapprovedBody.questions.length, 5);
+    assert.equal(unapprovedRes.status, 403);
     assert.equal(memAttempts.size, attemptsBefore);
 
     const submitBlockedReq = new NextRequest("https://examodia.vercel.app/api/math/submit", {
@@ -838,8 +830,8 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
       body: JSON.stringify({
         attemptId: makeCuidLike("p", 99),
         chapterNo: 1,
-        questionIds: unapprovedBody.questions.map((q) => q.id),
-        answers: { [unapprovedBody.questions[0].id]: "B" },
+        questionIds: ["math-ch01-q001"],
+        answers: { "math-ch01-q001": "B" },
       }),
     });
     const submitBlockedRes = await cookieContext.run("expired-pack-token", () =>
@@ -847,7 +839,7 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     );
     assert.equal(submitBlockedRes.status, 403);
 
-    // 3. Paper 1 & Paper 2 full-length mocks stay strictly locked for guests & unapproved students
+    // 3. Paper 1 & Paper 2 full-length mocks also stay strictly locked for guests & unapproved students
     const paper1GuestRes = await handleFullPaperQuestions(
       new NextRequest("https://examodia.vercel.app/api/paper-1/questions?slug=paper-1-mixed-06"),
       "Paper 1",

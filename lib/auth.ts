@@ -43,7 +43,7 @@ export async function requireStudentPack() {
   const auth = await requireActor();
   if (auth.response) return auth;
   if (!(await actorHasActivePack(auth.actor))) {
-    return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Contact the administrator through Support." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+    return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Pay ₹99 on the Payment page to unlock all mock tests." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
   }
   return auth;
 }
