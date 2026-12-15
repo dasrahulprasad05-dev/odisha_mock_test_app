@@ -1,4 +1,4 @@
-"""Extract Paper 2 Mixed Chapter Mock Tests (01-15) into staged JSON."""
+"""Extract Paper 2 Mixed Chapter Mock Tests (01-20) into staged JSON."""
 
 from __future__ import annotations
 
@@ -265,10 +265,10 @@ def extract_test(test_no: int) -> dict:
 
     return {
         "slug": f"paper-2-mixed-{test_no:02d}",
-        "title": f"Mixed Mock Test – {test_no:02d}",
+        "title": f"Mock Test {test_no}",
         "description": (
             "100 Qs · 300 Marks · +3 / -0.25 · 120 min · "
-            "Physics (+2 Science) & Computer Science Mixed Chapter Mock Test."
+            f"Physics (+2 Science) & Computer Science Mock Test {test_no}."
         ),
         "durationMins": 120,
         "totalMarks": 300,

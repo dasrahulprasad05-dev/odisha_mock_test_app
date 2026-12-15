@@ -134,6 +134,33 @@ function formatScore(value: number) {
   return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, "");
 }
 
+function formatFullPaperTitle(slug: string, title: string) {
+  const slugMatch = slug.match(/^paper-[12]-mixed-0*(\d+)$/);
+  if (slugMatch) {
+    return `Mock Test ${Number(slugMatch[1])}`;
+  }
+  const mixedMatch = title.match(/^Mixed\s+(?:Chapter\s+)?Mock\s+Test\s*[–—-]?\s*0*(\d+)$/i);
+  if (mixedMatch) {
+    return `Mock Test ${Number(mixedMatch[1])}`;
+  }
+  return title;
+}
+
+function formatFullPaperDescription(slug: string, description: string | null, config: FullPaperConfig, test: FullPaperTestMeta) {
+  const raw =
+    description ??
+    `Full-length ${config.paper} mock test with +${test.marksPerQuestion} mark per correct answer and -${test.negativeMarks} negative marking.`;
+  const slugMatch = slug.match(/^paper-[12]-mixed-0*(\d+)$/);
+  if (!slugMatch) {
+    return raw;
+  }
+  const num = Number(slugMatch[1]);
+  return raw
+    .replace(/Mixed\s+Chapter\s+Mock\s+Test\s*0*\d+/gi, `Mock Test ${num}`)
+    .replace(/Mixed\s+Chapter\s+Mock\s+Test/gi, `Mock Test ${num}`)
+    .replace(/Mixed\s+Mock\s+Test\s*[–—-]?\s*0*\d+/gi, `Mock Test ${num}`);
+}
+
 function clock(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
@@ -548,7 +575,7 @@ export default function FullPaperRoom({
           </button>
           <div className="result-hero">
             <div>
-              <div className="kicker">FULL MOCK COMPLETE · {pack.title}</div>
+              <div className="kicker">FULL MOCK COMPLETE · {formatFullPaperTitle(pack.slug, pack.title)}</div>
               <h1>
                 Score: {formatScore(result.netScore)} / {result.maxMarks} marks
               </h1>
@@ -778,7 +805,7 @@ export default function FullPaperRoom({
               <button className="btn btn-ghost btn-sm" onClick={() => setConfirmSubmit(true)}>
                 ← Exit test
               </button>
-              <h1>{pack.title}</h1>
+              <h1>{formatFullPaperTitle(pack.slug, pack.title)}</h1>
               <div className="test-submeta">
                 <span>{totalQuestions} Qs</span>
                 <span>·</span>
@@ -1116,11 +1143,8 @@ export default function FullPaperRoom({
                         {test.status === "DRAFT" ? " · DRAFT" : ""}
                       </span>
                     </div>
-                    <h3>{test.title}</h3>
-                    <p>
-                      {test.description ??
-                        `Full-length ${config.paper} mock test with +${test.marksPerQuestion} mark per correct answer and -${test.negativeMarks} negative marking.`}
-                    </p>
+                    <h3>{formatFullPaperTitle(test.slug, test.title)}</h3>
+                    <p>{formatFullPaperDescription(test.slug, test.description, config, test)}</p>
                     {test.latestAttempt && (
                       <div className="app-banner" style={{ margin: "10px 0 12px", padding: "10px 12px" }}>
                         <div className="app-banner-copy">

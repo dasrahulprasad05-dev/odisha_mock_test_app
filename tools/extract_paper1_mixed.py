@@ -804,9 +804,9 @@ def parse_mock(mock_num: int, series: int) -> dict:
 
     return {
         "slug": slug,
-        "title": f"Mixed Mock Test – {mock_num:02d}",
+        "title": f"Mock Test {mock_num}",
         "description": (
-            f"Odisha Police Constable Mixed Chapter Mock Test {mock_num:02d}: 100 bilingual MCQs "
+            f"Odisha Police Constable Mock Test {mock_num}: 100 bilingual MCQs "
             "(Odia, English, GK, Arithmetic/Quantitative Aptitude, Reasoning, and Computer) · +1 / -0.25 · 120 mins."
         ),
         "durationMins": 120,
