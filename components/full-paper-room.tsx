@@ -301,10 +301,15 @@ export default function FullPaperRoom({
     async (slug: string, resume = false) => {
       setWorking(true);
       setNotice("");
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
       try {
         const params = new URLSearchParams({ slug });
         if (resume) params.set("resume", "1");
-        const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, { cache: "no-store" });
+        const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
         const data = (await response.json()) as TestPack & { error?: string };
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
@@ -329,8 +334,13 @@ export default function FullPaperRoom({
         setReviewFilter("all");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
-        setNotice(error instanceof Error ? error.message : "This mock test could not be started.");
+        if (error instanceof DOMException && error.name === "AbortError") {
+          setNotice("Opening the mock test timed out on your connection. Please tap again.");
+        } else {
+          setNotice(error instanceof Error ? error.message : "This mock test could not be started.");
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         setWorking(false);
       }
     },
@@ -481,8 +491,8 @@ export default function FullPaperRoom({
   const hasFullAccess = Boolean(user && (user.role === "ADMIN" || user.pack.active));
 
   function handleStartClick(slug: string) {
-    if (working || !sessionLoaded) return;
-    if (!hasFullAccess) {
+    if (working) return;
+    if (sessionLoaded && !hasFullAccess) {
       const target = tests.find((t) => t.slug === slug);
       setLockedModalInfo({
         title: target ? formatFullPaperTitle(target.slug, target.title) : config.paper,
@@ -1179,11 +1189,13 @@ export default function FullPaperRoom({
                         disabled={working}
                         onClick={() => handleStartClick(test.slug)}
                       >
-                        {!hasFullAccess
-                          ? `Unlock & Pay 🔒`
-                          : test.latestAttempt
-                            ? "Retake mock ↗"
-                            : "Start mock ↗"}
+                        {working
+                          ? "Opening…"
+                          : !hasFullAccess
+                            ? "Unlock & Pay 🔒"
+                            : test.latestAttempt
+                              ? "Retake mock ↗"
+                              : "Start mock ↗"}
                       </button>
                       {test.activeAttempt && (
                         <button

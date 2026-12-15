@@ -38,7 +38,9 @@ export function useSession() {
     if (fresh) return;
 
     let cancelled = false;
-    fetch("/api/auth/session", { cache: "no-store" })
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8_000);
+    fetch("/api/auth/session", { cache: "no-store", signal: controller.signal })
       .then((response) => response.json())
       .then((data: { user: SessionUser | null }) => {
         cachedUser = data.user;
@@ -50,9 +52,14 @@ export function useSession() {
       })
       .catch(() => {
         if (!cancelled) setLoaded(true);
+      })
+      .finally(() => {
+        window.clearTimeout(timer);
       });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
     };
   }, []);
 

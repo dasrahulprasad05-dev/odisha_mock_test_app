@@ -11,7 +11,11 @@ export function useLightDismissDialog(
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
-      dialog.showModal();
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute("open", "");
+      }
     } else if (!open && dialog.open) {
       dialog.close();
     }

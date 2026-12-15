@@ -295,11 +295,16 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     async (chapterNo: number, durationSeconds = 13500, resume = false) => {
       setWorking(true);
       setNotice("");
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
       try {
         const params = new URLSearchParams({ chapter: String(chapterNo) });
         if (!resume) params.set("durationSeconds", String(durationSeconds));
         if (resume) params.set("resume", "1");
-        const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, { cache: "no-store" });
+        const response = await fetch(`${config.apiBase}/questions?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
         const data = (await response.json()) as TestPack & { error?: string };
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
@@ -326,8 +331,13 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         window.history.replaceState(null, "", url);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
-        setNotice(error instanceof Error ? error.message : "This chapter could not be opened.");
+        if (error instanceof DOMException && error.name === "AbortError") {
+          setNotice("Opening this chapter timed out on your connection. Please tap again.");
+        } else {
+          setNotice(error instanceof Error ? error.message : "This chapter could not be opened.");
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         setWorking(false);
       }
     },
@@ -452,13 +462,17 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   }, [confirmSubmit, current, lockedModalInfo, pack, questionIndex, result, selectOption, totalQuestions]);
 
   function handleChapterClick(chapterNo: number) {
-    if (working || !sessionLoaded) return;
-    if (!hasFullAccess) {
+    if (working) return;
+    if (sessionLoaded && !hasFullAccess) {
       const ch = activeChapters.find((item) => item.chapterNo === chapterNo);
       setLockedModalInfo({
         title: ch?.chapter ?? config.subject,
         total: ch?.total ?? 0,
       });
+      return;
+    }
+    if (!sessionLoaded) {
+      void startTest(chapterNo, 13500, false);
       return;
     }
     setTimerChapter(chapterNo);

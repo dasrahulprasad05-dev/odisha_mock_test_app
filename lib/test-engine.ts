@@ -446,15 +446,13 @@ export async function startOrResumeAttempt(params: {
   }
 
   const durationSeconds = requestedDurationSeconds ?? defaultDurationSeconds;
-  const created = await prisma.$transaction(async (tx) => {
-    await tx.attempt.updateMany({
-      where: { studentId, testId, status: "IN_PROGRESS" },
-      data: { status: "EXPIRED" },
-    });
-    return tx.attempt.create({
-      data: { studentId, testId, status: "IN_PROGRESS", durationSeconds },
-      select: { id: true },
-    });
+  await prisma.attempt.updateMany({
+    where: { studentId, testId, status: "IN_PROGRESS" },
+    data: { status: "EXPIRED" },
+  });
+  const created = await prisma.attempt.create({
+    data: { studentId, testId, status: "IN_PROGRESS", durationSeconds },
+    select: { id: true },
   });
 
   return {
