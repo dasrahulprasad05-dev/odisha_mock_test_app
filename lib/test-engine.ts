@@ -246,6 +246,25 @@ async function fetchFullPaperCatalog(paper: FullPaperSubject, includeDrafts: boo
   };
 }
 
+export async function loadTestOptionMap(testId: string): Promise<Map<string, string>> {
+  return getOrSetCached(`option-map:${testId}`, PUBLISHED_QUESTIONS_TTL_MS, async () => {
+    const questions = await prisma.question.findMany({
+      where: { testId },
+      select: {
+        id: true,
+        options: { select: { id: true, label: true } },
+      },
+    });
+    const map = new Map<string, string>();
+    for (const q of questions) {
+      for (const opt of q.options) {
+        map.set(`${q.id}:${opt.label}`, opt.id);
+      }
+    }
+    return map;
+  });
+}
+
 export async function loadFullPaperQuestions(
   paper: FullPaperSubject,
   slug: string,
@@ -576,24 +595,49 @@ export async function gradeAndSubmitAttempt(params: {
     return { error: "This test attempt has expired. Start a new attempt to continue.", status: 409 as const };
   }
 
-  const questions = await prisma.question.findMany({
-    where: { id: { in: questionIds } },
-    select: {
-      id: true,
-      test: { select: { slug: true } },
-      position: true,
-      section: true,
-      prompt: true,
-      focusWord: true,
-      explanation: true,
-      isOriginal: true,
-      marks: true,
-      options: { orderBy: { label: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
-      media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
-    },
-  });
+  const cachedQuestions = await getOrSetCached(
+    `grading-questions:${attempt.test.id}`,
+    PUBLISHED_QUESTIONS_TTL_MS,
+    () =>
+      prisma.question.findMany({
+        where: { testId: attempt.test.id },
+        select: {
+          id: true,
+          test: { select: { slug: true } },
+          position: true,
+          section: true,
+          prompt: true,
+          focusWord: true,
+          explanation: true,
+          isOriginal: true,
+          marks: true,
+          options: { orderBy: { label: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
+          media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
+        },
+      }),
+  );
 
-  const byId = new Map(questions.map((q) => [q.id, q]));
+  let byId = new Map(cachedQuestions.map((q) => [q.id, q]));
+  if (questionIds.some((id) => !byId.has(id))) {
+    // Fallback query handles freshly modified tests or subset test mocks
+    const directQuestions = await prisma.question.findMany({
+      where: { id: { in: questionIds }, testId: attempt.test.id },
+      select: {
+        id: true,
+        test: { select: { slug: true } },
+        position: true,
+        section: true,
+        prompt: true,
+        focusWord: true,
+        explanation: true,
+        isOriginal: true,
+        marks: true,
+        options: { orderBy: { label: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
+        media: { orderBy: { position: "asc" }, select: { storageKey: true, altText: true } },
+      },
+    });
+    byId = new Map(directQuestions.map((q) => [q.id, q]));
+  }
   if (questionIds.some((id) => !byId.has(id))) {
     return { error: "This test submission contains invalid questions.", status: 400 as const };
   }
@@ -611,7 +655,8 @@ export async function gradeAndSubmitAttempt(params: {
     }
   }
 
-  const allDefaultMarks = questions.every((q) => q.marks === 1);
+  const submittedQuestions = questionIds.map((id) => byId.get(id)!);
+  const allDefaultMarks = submittedQuestions.every((q) => q.marks === 1);
   const uniformMarksPerQuestion =
     allDefaultMarks && attempt.test.totalMarks > 0 && questionIds.length > 0 && attempt.test.totalMarks !== questionIds.length
       ? Number((attempt.test.totalMarks / questionIds.length).toFixed(2))

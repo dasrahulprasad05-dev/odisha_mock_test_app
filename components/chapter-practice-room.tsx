@@ -184,7 +184,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [paymentPromptOpen, setPaymentPromptOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "empty">("all");
+  const [reviewFilter, setReviewFilter] = useState<"hidden" | "all" | "wrong" | "empty">("hidden");
   const [search, setSearch] = useState("");
   const [timerChapter, setTimerChapter] = useState<number | null>(null);
   const [passageExpanded, setPassageExpanded] = useState(true);
@@ -318,7 +318,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
         setSecondsLeft(data.secondsLeft ?? durationSeconds);
         setConfirmSubmit(false);
         setPaymentPromptOpen(false);
-        setReviewFilter("all");
+        setReviewFilter("hidden");
         const url = new URL(window.location.href);
         url.searchParams.set("chapter", String(chapterNo));
         window.history.replaceState(null, "", url);
@@ -349,10 +349,13 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     setSavingAnswer(false);
     setWorking(true);
     setConfirmSubmit(false);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 25_000);
     try {
       const response = await fetch(`${config.apiBase}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           attemptId: pack.attemptId,
           chapterNo: pack.chapterNo,
@@ -363,13 +366,18 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
       const data = (await response.json()) as Result & { error?: string };
       if (!response.ok) throw new Error(data.error ?? "Answers could not be checked.");
       setResult(data);
-      setReviewFilter("all");
+      setReviewFilter("hidden");
       void refreshHistory();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       autoSubmittedRef.current = false;
-      setNotice(error instanceof Error ? error.message : "Answers could not be checked.");
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setNotice("Submitting took too long on your connection. Please tap Submit again.");
+      } else {
+        setNotice(error instanceof Error ? error.message : "Answers could not be checked.");
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setWorking(false);
     }
   }, [config.apiBase, pack, refreshHistory, result, working]);
@@ -425,7 +433,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           .finally(() => {
             if (pendingSavesRef.current.size === 0) setSavingAnswer(false);
           });
-      }, 300);
+      }, 400);
       pendingSavesRef.current.set(questionId, timerId);
     },
     [pack, result],
@@ -478,7 +486,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     [activeChapters, search],
   );
   const visibleReview = useMemo(() => {
-    if (!result) return [];
+    if (!result || reviewFilter === "hidden") return [];
     if (reviewFilter === "wrong") return result.review.filter((question) => question.selected && !question.correct);
     if (reviewFilter === "empty") return result.review.filter((question) => !question.selected);
     return result.review;
@@ -492,6 +500,7 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
     setResult(null);
     setConfirmSubmit(false);
     setPaymentPromptOpen(false);
+    setReviewFilter("hidden");
     setNotice("");
     const url = new URL(window.location.href);
     url.searchParams.delete("chapter");
@@ -603,19 +612,62 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
             </button>
           </div>
 
-          <div className="filter-pills" role="group" aria-label="Filter answers">
-            {(["all", "wrong", "empty"] as const).map((filter) => (
-              <button key={filter} className={reviewFilter === filter ? "active" : ""} onClick={() => setReviewFilter(filter)}>
-                {filter === "all"
-                  ? `All (${result.total})`
-                  : filter === "wrong"
-                    ? `Wrong (${result.incorrectCount})`
-                    : `Unanswered (${result.unansweredCount})`}
-              </button>
-            ))}
-          </div>
+          {reviewFilter === "hidden" ? (
+            <div className="review-choice-card" role="region" aria-label="Choose answers to review">
+              <div className="kicker">CHOOSE WHAT TO REVIEW</div>
+              <h3>How would you like to view the answers?</h3>
+              <p>
+                Answers are hidden until you choose. Review only the questions you got wrong ({result.incorrectCount}) or open all {result.total} questions with explanations.
+              </p>
+              <div className="review-choice-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setReviewFilter("wrong")}
+                >
+                  Show only wrong answers ({result.incorrectCount})
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setReviewFilter("all")}
+                >
+                  Show all answers ({result.total})
+                </button>
+                {result.unansweredCount > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => setReviewFilter("empty")}
+                  >
+                    Unanswered ({result.unansweredCount})
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="filter-pills" role="group" aria-label="Filter answers">
+                {(["wrong", "empty", "all"] as const).map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    className={reviewFilter === filter ? "active" : ""}
+                    onClick={() => setReviewFilter(filter)}
+                  >
+                    {filter === "all"
+                      ? `All (${result.total})`
+                      : filter === "wrong"
+                        ? `Wrong (${result.incorrectCount})`
+                        : `Unanswered (${result.unansweredCount})`}
+                  </button>
+                ))}
+                <button type="button" onClick={() => setReviewFilter("hidden")}>
+                  Hide answers
+                </button>
+              </div>
 
-          <div className="review-list">
+              <div className="review-list">
             {visibleReview.map((question, idx) => {
               const passage = parsePassageSection(question.section);
               const prevSection = idx > 0 ? visibleReview[idx - 1]?.section : null;
@@ -691,8 +743,21 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
                 </div>
               );
             })}
-            {!visibleReview.length && <div className="panel-card empty-box">No questions in this filter.</div>}
+            {!visibleReview.length && (
+              <div className="panel-card empty-box">
+                <p style={{ margin: "0 0 10px" }}>
+                  {reviewFilter === "wrong"
+                    ? "Zero wrong answers! Every attempted question was correct."
+                    : "No questions in this filter."}
+                </p>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setReviewFilter("all")}>
+                  Show all answers ({result.total})
+                </button>
+              </div>
+            )}
           </div>
+            </>
+          )}
 
           <button className="btn btn-primary" onClick={exitTest}>
             Return to {config.subject} chapters ↗

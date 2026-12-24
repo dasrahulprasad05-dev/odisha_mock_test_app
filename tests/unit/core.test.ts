@@ -146,6 +146,22 @@ describe("server-cache singleflight & invalidation", () => {
     });
     assert.equal(loaderCalls, 2);
   });
+
+  it("retains hot keys via LRU eviction and caps cache entries", async () => {
+    const { getCacheStats } = await import("@/lib/server-cache");
+    invalidateTestCache();
+    await getOrSetCached("hot-exam-key", 60_000, async () => "ACTIVE");
+    for (let i = 0; i < 600; i++) {
+      if (i % 100 === 0) {
+        assert.equal(await getOrSetCached("hot-exam-key", 60_000, async () => "REPLACED"), "ACTIVE");
+      }
+      await getOrSetCached(`churn-${i}`, 60_000, async () => i);
+    }
+    assert.equal(await getOrSetCached("hot-exam-key", 60_000, async () => "REPLACED"), "ACTIVE");
+    const stats = getCacheStats();
+    assert.equal(stats.size, stats.maxEntries);
+    assert.ok(stats.evictions >= 100);
+  });
 });
 
 describe("auth crypto, grants, and same-origin guard", () => {
