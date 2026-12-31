@@ -26,9 +26,9 @@ type ActiveAttemptRow = {
 };
 
 const SUBJECTS = [
-  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "3,500 Qs · 11 chapters", desc: "Analogy, Classification, Series, Coding-Decoding, Blood Relations, Direction Sense, Order & Ranking, Pattern Completion, Figure Analogy, Mirror & Water Images, and Figure Classification with detailed PDF solutions." },
+  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "3,800 Qs · 12 chapters", desc: "Analogy, Classification, Series, Coding-Decoding, Blood Relations, Direction Sense, Order & Ranking, Pattern Completion, Figure Analogy, Mirror & Water Images, Figure Classification, and Analogy & Classification with detailed PDF solutions." },
   { href: "/english", badge: "Ab", name: "English", count: "3,900 Qs · 13 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, subject-verb agreement, active/passive voice, direct/indirect speech, sentence correction, rearrangement, and comprehension." },
-  { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
+  { href: "/math", badge: "∑", name: "Math", count: "3,600 Qs · 12 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss (Parts 1 & 2), ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "6,300 Qs · 21 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ-ସର୍ବନାମ, ପ୍ରତିଶବ୍ଦ-ବିପରୀତ, କାରକ, ଅବ୍ୟୟ, ଉପସର୍ଗ, କ୍ରିୟା, ଣତ୍ୱ-ଷତ୍ୱ, ସନ୍ଧି, କୃଦନ୍ତ, ତଦ୍ଧିତ, ପଦ ପରିବର୍ତ୍ତନ, ବାକ୍ୟ, ଉକ୍ତି ଓ ବାଚ୍ୟ।" },
   { href: "/computer", badge: "⌘", name: "Computer", count: "3,000 Qs · 10 chapters", desc: "Basics, hardware & software, OS, I/O devices, MS Office, Internet & E-mail, Digital Payments, Cyber Safety, Social Media, and Govt Digital Services." },
   { href: "/gk", badge: "◈", name: "GK", count: "2,500 Qs · 5 chapters", desc: "Economy, General Science, Geography, History, and Indian Polity — 500 MCQs per chapter with full PDF explanations." },

@@ -57,7 +57,6 @@ const MATH_SLUG_CHAPTER: Record<string, number> = {
   "math-time-and-work": 10,
   "math-time-speed-and-distance": 11,
   "math-data-interpretation": 12,
-  "math-analogy-and-classification": 13,
 };
 
 const COMPUTER_SLUG_CHAPTER: Record<string, number> = {
@@ -81,6 +80,7 @@ const REASONING_SLUG_CHAPTER: Record<string, number> = {
   "reasoning-blood-relations": 5,
   "reasoning-direction-sense": 6,
   "reasoning-order-and-ranking": 7,
+  "math-ch13-analogy-classification": 12,
 };
 
 const GK_SLUG_CHAPTER: Record<string, number> = {

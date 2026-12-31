@@ -7,17 +7,17 @@ export default function ReasoningPage() {
         nav: "reasoning",
         subject: "Reasoning",
         apiBase: "/api/reasoning",
-        totalBadgeCount: "3,500",
+        totalBadgeCount: "3,800",
         bookLabel: "REASONING PRACTICE",
         bookIcon: "▦",
         bookTagline: "VERBAL · NON-VERBAL · MIRROR & WATER · FIGURE CLASSIFICATION",
         heroTitleTop: "Reasoning, made",
         heroTitleEm: "clearer with practice.",
         heroSubtitle:
-          "Chapter-wise Verbal & Non-Verbal Reasoning practice with 3,500 questions, figure diagrams, answer keys and detailed explanations from your PDFs.",
+          "Chapter-wise Verbal & Non-Verbal Reasoning practice with 3,800 questions, figure diagrams, answer keys and detailed explanations from your PDFs.",
         bannerTitle: "QUESTION BANK CHECKED",
         bannerSubtitle:
-          "All 3,500 questions have answer keys and PDF explanations; diagram figures are verified crisp with zero duplicate items.",
+          "All 3,800 questions have answer keys and PDF explanations; diagram figures are verified crisp with zero duplicate items.",
         libraryTitle: "Choose a Reasoning chapter",
         librarySubtitle:
           "Chapters include 300 to 400 questions each. Set your custom timer, autosave answers, and review every explanation.",
@@ -37,6 +37,7 @@ export default function ReasoningPage() {
           9: "FA",
           10: "MW",
           11: "FC",
+          12: "A&C",
         },
         chapterDescriptions: {
           1: "Number analogies, letter analogies, word pairs, forward & reverse analogies, and relation matching.",
@@ -50,6 +51,7 @@ export default function ReasoningPage() {
           9: "Visual figure analogy pairs with rotation, mirror reflection, shading swap, side counts, dot shifts, and multi-rule transforms.",
           10: "Mirror and water images of figures, words, alphanumerics, clocks, grid patterns, and image-vs-rotation identification.",
           11: "Visual odd-one-out figure classification across sides, turns vs flips, nested shapes, dots, arms, shading, symmetry, and arrows.",
+          12: "Number, letter, word & general-knowledge analogies, plus odd-one-out classification with worked PDF solutions.",
         },
       }}
     />

@@ -34,13 +34,23 @@ async function main() {
       question.id.startsWith(`math-ch${String(chapter.chapterNo).padStart(2, "0")}-`),
     );
     const slug = `math-ch${String(chapter.chapterNo).padStart(2, "0")}-${chapter.chapter.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const isReasoningChapter = chapter.chapterNo === 13;
+    const displayChapter =
+      chapter.chapterNo === 5
+        ? "Profit and Loss (Part 1)"
+        : chapter.chapterNo === 7
+          ? "Profit and Loss (Part 2)"
+          : chapter.chapter;
+    const targetSubject = isReasoningChapter ? "Reasoning" : "Math";
     await upsertTestWithQuestions({
       slug,
-      title: `Math · ${chapter.chapter}`,
-      description: "Math chapter bank with worked PDF solutions.",
+      title: `${targetSubject} · ${displayChapter}`,
+      description: isReasoningChapter
+        ? "Verbal Reasoning chapter bank with worked PDF solutions."
+        : "Math chapter bank with worked PDF solutions.",
       exam: "Odisha Police / OSSC / OSSSC",
-      subject: "Math",
-      chapter: chapter.chapter,
+      subject: targetSubject,
+      chapter: displayChapter,
       sourceBook: bank.source,
       category: "CHAPTER_WISE",
       durationMins: 225,

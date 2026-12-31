@@ -49,6 +49,7 @@ describe("fullPaperDefaults & chapterNoFromSlug", () => {
     assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch09-figure-analogy"), 9);
     assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch10-mirror-image-and-water-image"), 10);
     assert.equal(chapterNoFromSlug("Reasoning", "reasoning-ch11-figure-classification-odd-one-out"), 11);
+    assert.equal(chapterNoFromSlug("Reasoning", "math-ch13-analogy-classification"), 12);
     assert.equal(chapterNoFromSlug("GK", "gk-ch05-polity"), 5);
     assert.equal(chapterNoFromSlug("Physics", "physics-ch01-electrostatics"), 1);
     assert.equal(chapterNoFromSlug("Physics", "physics-ch03-magnetic-effects-of-current-and-magnetism"), 3);
