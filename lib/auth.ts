@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual, createCipheriv, createDecipheriv } from "node:crypto";
 import { cookies } from "next/headers";
+import { getPaymentConfig } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -43,7 +44,8 @@ export async function requireStudentPack() {
   const auth = await requireActor();
   if (auth.response) return auth;
   if (!(await actorHasActivePack(auth.actor))) {
-    return { actor: null, response: NextResponse.json({ error: "Your test pack is not active yet. Pay ₹99 on the Payment page to unlock all mock tests." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+    const { priceInr } = getPaymentConfig();
+    return { actor: null, response: NextResponse.json({ error: `Your test pack is not active yet. Pay ₹${priceInr} on the Payment page to unlock all mock tests.` }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
   }
   return auth;
 }

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import StudyShell from "@/components/study-shell";
 import SocialLinks from "@/components/social-links";
+import LaunchOfferPopup from "@/components/launch-offer-popup";
 import { useSession } from "@/components/use-session";
+import { isLaunchOfferActive, LAUNCH_OFFER_PRICE_INR } from "@/lib/launch-offer";
 import { subjectRoute } from "@/lib/subjects";
 
 type AttemptRow = {
@@ -42,6 +44,15 @@ export default function OverviewPage() {
   const { user, loaded, signOut } = useSession();
   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
   const [inProgress, setInProgress] = useState<ActiveAttemptRow[]>([]);
+  const [posterForceOpen, setPosterForceOpen] = useState(false);
+  const [offerLive, setOfferLive] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setOfferLive(isLaunchOfferActive());
+    sync();
+    const timer = window.setInterval(sync, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const justVerified = useSyncExternalStore(
     () => () => undefined,
     () => new URLSearchParams(window.location.search).get("verified") === "1",
@@ -99,6 +110,33 @@ export default function OverviewPage() {
           <span>
             Email verified! Your student account is active and you are now signed in to Exam Odia.
           </span>
+        </div>
+      )}
+
+      <LaunchOfferPopup
+        shouldAutoShow={loaded && (!user || (user.role === "STUDENT" && !user.pack.active))}
+        forceOpen={posterForceOpen}
+        onForceOpenHandled={() => setPosterForceOpen(false)}
+      />
+
+      {offerLive && (!user || (user.role === "STUDENT" && !user.pack.active)) && (
+        <div className="launch-offer-strip" role="region" aria-label="New Year 2027 Launch Offer">
+          <div className="launch-offer-strip-copy">
+            <strong>🎉 New Year 50% OFF — Pay ₹{LAUNCH_OFFER_PRICE_INR} (Auto ₹99 after Jan 2, 12:00 AM)</strong>
+            <span>48 Hours Only · Jan 1 &amp; Jan 2 · 6 Months Full Access</span>
+          </div>
+          <div className="launch-offer-strip-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setPosterForceOpen(true)}
+            >
+              View Poster
+            </button>
+            <Link className="btn btn-primary btn-sm" href="/payment">
+              Claim ₹{LAUNCH_OFFER_PRICE_INR} ↗
+            </Link>
+          </div>
         </div>
       )}
 

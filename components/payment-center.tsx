@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import SocialLinks from "@/components/social-links";
+import { formatOfferCountdown } from "@/lib/launch-offer";
 
 type PlanInfo = {
   priceInr: number;
+  regularPriceInr: number;
+  isOfferActive: boolean;
+  offerEndsAt: string;
   planDays: number;
   merchantName: string;
   upiId: string;
@@ -64,11 +68,15 @@ export default function PaymentCenter() {
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<PlanInfo>({
     priceInr: 99,
+    regularPriceInr: 99,
+    isOfferActive: false,
+    offerEndsAt: "2027-01-03T00:00:00+05:30",
     planDays: 180,
     merchantName: "Exam Odia",
     upiId: "9040786464@axl",
     hasQr: true,
   });
+  const [countdown, setCountdown] = useState("");
   const [user, setUser] = useState<PaymentUser | null>(null);
   const [requests, setRequests] = useState<PaymentRequestRow[]>([]);
   const [termsChecked, setTermsChecked] = useState(false);
@@ -218,6 +226,38 @@ export default function PaymentCenter() {
     }
   }
 
+  useEffect(() => {
+    if (!plan.isOfferActive) return;
+    const endMs = Date.parse(plan.offerEndsAt);
+    const tick = () => {
+      const now = Date.now();
+      if (now >= endMs) {
+        setCountdown("");
+        void reloadState();
+        return;
+      }
+      setCountdown(formatOfferCountdown(now, endMs));
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [plan.isOfferActive, plan.offerEndsAt, reloadState]);
+
+  const offerBanner = plan.isOfferActive ? (
+    <div className="launch-offer-strip launch-offer-inline" role="status">
+      <div className="launch-offer-strip-copy">
+        <strong>
+          🎉 New Year 50% OFF: <span className="launch-offer-strike">₹{plan.regularPriceInr}</span> → ₹{plan.priceInr}
+        </strong>
+        <span>48 Hours Only (Jan 1 &amp; Jan 2) · Automatically resets to ₹{plan.regularPriceInr} after Jan 2, 12:00 AM IST</span>
+      </div>
+      <div className="launch-offer-countdown-pill">
+        <small>ENDS IN</small>
+        <b>{countdown || "—"}</b>
+      </div>
+    </div>
+  ) : null;
+
   const pendingReq = requests.find((r) => r.status === "PENDING");
   const bypassTermsGate = Boolean(user?.packActive || pendingReq);
 
@@ -232,6 +272,7 @@ export default function PaymentCenter() {
         data-no-translate
         aria-labelledby="payment-terms-odia-heading"
       >
+        {offerBanner}
         <div className="payment-plan-strip">
           <div>
             <div className="kicker">ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ · ₹{plan.priceInr} / ୬ ମାସ</div>
@@ -325,6 +366,7 @@ export default function PaymentCenter() {
   return (
     <div className="payment-grid">
       <section className="panel-card payment-scanner-card" aria-labelledby="payment-methods-heading">
+        {offerBanner}
         <div className="payment-plan-strip">
           <div>
             <div className="kicker">ALL-ACCESS MOCK TEST PACK</div>

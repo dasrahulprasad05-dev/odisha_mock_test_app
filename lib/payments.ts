@@ -1,21 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
 import QRCode from "qrcode";
+import { getEffectivePackPrice } from "@/lib/launch-offer";
 
 export type PaymentConfig = {
   upiId: string;
   merchantName: string;
   priceInr: number;
+  regularPriceInr: number;
+  isOfferActive: boolean;
+  offerEndsAt: string;
   planDays: number;
   hasCustomQrImage: boolean;
   configured: boolean;
 };
 
-export function getPaymentConfig(): PaymentConfig {
+export function getPaymentConfig(nowMs = Date.now()): PaymentConfig {
   const upiId = (process.env.PAYMENT_UPI_ID ?? "").trim() || "9040786464@axl";
   const merchantName = (process.env.PAYMENT_MERCHANT_NAME ?? "Exam Odia").trim() || "Exam Odia";
   const rawPrice = Number(process.env.PAYMENT_PACK_PRICE_INR ?? "99");
-  const priceInr = Number.isInteger(rawPrice) && rawPrice > 0 && rawPrice <= 100_000 ? rawPrice : 99;
+  const pricing = getEffectivePackPrice(rawPrice, nowMs);
   const rawDays = Number(process.env.PAYMENT_PACK_DAYS ?? "180");
   const planDays = Number.isInteger(rawDays) && rawDays >= 1 && rawDays <= 730 ? rawDays : 180;
   const customQrPath = path.join(process.cwd(), "public", "payment-qr.png");
@@ -24,7 +28,10 @@ export function getPaymentConfig(): PaymentConfig {
   return {
     upiId,
     merchantName,
-    priceInr,
+    priceInr: pricing.priceInr,
+    regularPriceInr: pricing.regularPriceInr,
+    isOfferActive: pricing.isOfferActive,
+    offerEndsAt: pricing.offerEndsAt,
     planDays,
     hasCustomQrImage,
     configured: Boolean(upiId || hasCustomQrImage),

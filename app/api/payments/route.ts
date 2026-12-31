@@ -29,6 +29,9 @@ export async function GET() {
 
   const plan = {
     priceInr: config.priceInr,
+    regularPriceInr: config.regularPriceInr,
+    isOfferActive: config.isOfferActive,
+    offerEndsAt: config.offerEndsAt,
     planDays: config.planDays,
     merchantName: config.merchantName,
     upiId: config.upiId,

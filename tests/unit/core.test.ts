@@ -452,7 +452,17 @@ describe("payment UTR validation & UPI URI", () => {
     assert.equal(isValidUtr(normalizeUtr("bad@utr#")), false);
 
     const uri = buildUpiUri(
-      { upiId: "examodia@ybl", merchantName: "Exam Odia", priceInr: 99, planDays: 180, hasCustomQrImage: false, configured: true },
+      {
+        upiId: "examodia@ybl",
+        merchantName: "Exam Odia",
+        priceInr: 99,
+        regularPriceInr: 99,
+        isOfferActive: false,
+        offerEndsAt: "2027-01-03T00:00:00+05:30",
+        planDays: 180,
+        hasCustomQrImage: false,
+        configured: true,
+      },
       "6M Pack",
     );
     assert.ok(uri.startsWith("upi://pay?"));
@@ -460,11 +470,20 @@ describe("payment UTR validation & UPI URI", () => {
     assert.ok(uri.includes("am=99"));
     assert.ok(uri.includes("cu=INR"));
 
-    const cfg = getPaymentConfig();
-    assert.equal(cfg.upiId, "9040786464@axl");
-    assert.equal(cfg.priceInr, 99);
-    assert.equal(cfg.planDays, 180);
-    assert.equal(cfg.hasCustomQrImage, true);
+    // During 48-hour launch window (Jan 1 & Jan 2 until 12:00 AM midnight IST) -> ₹50
+    const offerCfg = getPaymentConfig(Date.parse("2027-01-02T23:59:59+05:30"));
+    assert.equal(offerCfg.upiId, "9040786464@axl");
+    assert.equal(offerCfg.priceInr, 50);
+    assert.equal(offerCfg.regularPriceInr, 99);
+    assert.equal(offerCfg.isOfferActive, true);
+    assert.equal(offerCfg.planDays, 180);
+    assert.equal(offerCfg.hasCustomQrImage, true);
+
+    // Exactly at Jan 2 midnight (2027-01-03 00:00:00 IST) -> auto switches to ₹99
+    const afterOfferCfg = getPaymentConfig(Date.parse("2027-01-03T00:00:00+05:30"));
+    assert.equal(afterOfferCfg.priceInr, 99);
+    assert.equal(afterOfferCfg.regularPriceInr, 99);
+    assert.equal(afterOfferCfg.isOfferActive, false);
   });
 });
 

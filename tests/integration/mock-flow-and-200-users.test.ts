@@ -3,6 +3,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { before, describe, it, mock } from "node:test";
 import { NextRequest } from "next/server";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { getPaymentConfig } from "@/lib/payments";
 
 process.env.AUTH_SECRET = process.env.AUTH_SECRET ?? "integration-test-secret-key-32-chars-minimum";
 process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://user:pass@localhost:5432/testdb";
@@ -913,7 +914,7 @@ describe("integration: admin pending filter/publish, 200 concurrent students, & 
     const okBody = (await okRes.json()) as { status: string; request: { id: string; transactionRef: string; amountInr: number; planDays: number } };
     assert.equal(okBody.status, "green");
     assert.equal(okBody.request.transactionRef, "432198765432");
-    assert.equal(okBody.request.amountInr, 99);
+    assert.equal(okBody.request.amountInr, getPaymentConfig().priceInr);
     assert.equal(okBody.request.planDays, 180);
 
     // 3. Same email trying second claim while pending -> 409 red ALREADY_PENDING
