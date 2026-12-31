@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
 import PreviewPaymentDialog from "@/components/preview-payment-dialog";
+import SocialLinks from "@/components/social-links";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
 
@@ -1304,8 +1305,8 @@ export default function FullPaperRoom({
           </section>
 
           <footer className="app-footer">
-            <span>© 2026 Exam Odia</span>
-            <span>{config.paper} Full-Length Mock · Odisha Police · OSSC · OSSSC</span>
+            <span>© 2027 Exam Odia · {config.paper}</span>
+            <SocialLinks compact />
           </footer>
         </>
       )}

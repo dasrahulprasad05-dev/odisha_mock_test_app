@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import StudyShell from "@/components/study-shell";
+import SocialLinks from "@/components/social-links";
 import { useSession } from "@/components/use-session";
 import { subjectRoute } from "@/lib/subjects";
 
@@ -25,7 +26,7 @@ type ActiveAttemptRow = {
 };
 
 const SUBJECTS = [
-  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "2,700 Qs · 9 chapters", desc: "Analogy, Classification, Series, Coding-Decoding, Blood Relations, Direction Sense, Order & Ranking, Pattern Completion, and Figure Analogy with detailed PDF solutions." },
+  { href: "/reasoning", badge: "▦", name: "Reasoning", count: "3,500 Qs · 11 chapters", desc: "Analogy, Classification, Series, Coding-Decoding, Blood Relations, Direction Sense, Order & Ranking, Pattern Completion, Figure Analogy, Mirror & Water Images, and Figure Classification with detailed PDF solutions." },
   { href: "/english", badge: "Ab", name: "English", count: "3,900 Qs · 13 chapters", desc: "Vocabulary, synonyms, one-word substitution, idioms, articles, prepositions, tenses, subject-verb agreement, active/passive voice, direct/indirect speech, sentence correction, rearrangement, and comprehension." },
   { href: "/math", badge: "∑", name: "Math", count: "3,900 Qs · 13 chapters", desc: "Number system, simplification, HCF/LCM, percentages, profit & loss, ratio, simple interest, mensuration, time & work, TSD, and data interpretation." },
   { href: "/odia", badge: "ଓ", name: "Odia", count: "6,300 Qs · 21 chapters", desc: "ଶବ୍ଦ ଭେଦ, ଲିଙ୍ଗ-ବଚନ-ପୁରୁଷ, ବିଶେଷ୍ୟ-ସର୍ବନାମ, ପ୍ରତିଶବ୍ଦ-ବିପରୀତ, କାରକ, ଅବ୍ୟୟ, ଉପସର୍ଗ, କ୍ରିୟା, ଣତ୍ୱ-ଷତ୍ୱ, ସନ୍ଧି, କୃଦନ୍ତ, ତଦ୍ଧିତ, ପଦ ପରିବର୍ତ୍ତନ, ବାକ୍ୟ, ଉକ୍ତି ଓ ବାଚ୍ୟ।" },
@@ -108,7 +109,7 @@ export default function OverviewPage() {
             Practice smart, score with <em>confidence.</em>
           </h1>
           <p>
-            34,700+ curated chapter-wise MCQs across Reasoning, English, Math, Odia, Computer, GK, Physics, and Computer (Communication Constable) plus Paper 1 & Paper 2 full-length mocks—with instant autosave, keyboard shortcuts, and detailed solutions.
+            37,900+ verified MCQs (29,700 chapter-wise across 8 subjects + 8,200 full-length Paper 1 &amp; Paper 2 mocks)—with instant autosave, keyboard shortcuts, and detailed solutions.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/dashboard">
@@ -138,8 +139,8 @@ export default function OverviewPage() {
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-badge-card">
             <small>QUESTION BANK</small>
-            <b>34.7k+</b>
-            <span>8 SUBJECTS · EXPLAINED</span>
+            <b>37.9k+</b>
+            <span>177 TESTS · 8 SUBJECTS</span>
           </div>
           <div className="hero-floating-pill">Autosave Ready</div>
         </div>
@@ -288,9 +289,20 @@ export default function OverviewPage() {
         </div>
       </section>
 
+      <section className="panel-card" style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div>
+          <div className="kicker">JOIN OUR COMMUNITY</div>
+          <h2 style={{ margin: "4px 0 4px" }}>Updates, tips &amp; support</h2>
+          <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: 14 }}>
+            Follow Exam Odia on Instagram, Telegram, and WhatsApp for daily exam updates, notices, and quick help.
+          </p>
+        </div>
+        <SocialLinks />
+      </section>
+
       <footer className="app-footer">
-        <span>© 2026 Exam Odia</span>
-        <span>Mock tests for Odisha Police · OSSC · OSSSC</span>
+        <span>© 2027 Exam Odia · Odisha Police · OSSC · OSSSC</span>
+        <SocialLinks compact />
       </footer>
     </StudyShell>
   );

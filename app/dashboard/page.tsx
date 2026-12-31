@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import SocialLinks from "@/components/social-links";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
 
@@ -581,8 +582,8 @@ export default function StudentDashboardPage() {
           </section>
 
           <footer className="app-footer">
-            <span>© 2026 Exam Odia</span>
-            <span>Student Dashboard · Separate account analytics</span>
+            <span>© 2027 Exam Odia · Student Dashboard</span>
+            <SocialLinks compact />
           </footer>
         </>
       ) : null}

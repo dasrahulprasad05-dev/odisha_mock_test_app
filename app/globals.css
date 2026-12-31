@@ -2467,10 +2467,68 @@ dialog.app-dialog::backdrop {
   border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   font-size: 12px;
   color: var(--ink-soft);
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.social-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.16s var(--ease), transform 0.16s var(--ease), background 0.16s var(--ease);
+}
+
+.social-link-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.social-link-btn.is-instagram {
+  color: #c13584;
+}
+
+.social-link-btn.is-telegram {
+  color: #0088cc;
+}
+
+.social-link-btn.is-whatsapp {
+  color: #15803d;
+}
+
+.social-links.is-compact {
+  gap: 8px;
+}
+
+.social-links.is-compact .social-link-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .social-links:not(.is-compact) .social-link-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
 }
 
 .app-drawer-backdrop {

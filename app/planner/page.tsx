@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import SocialLinks from "@/components/social-links";
 import StudyShell from "@/components/study-shell";
 import { useSession } from "@/components/use-session";
 import {
@@ -973,8 +974,8 @@ export default function StudyPlannerPage() {
           )}
 
           <footer className="app-footer">
-            <span>© 2026 Exam Odia</span>
-            <span>Personal Study Timetable Planner · Synced across devices</span>
+            <span>© 2027 Exam Odia · Personal Study Planner</span>
+            <SocialLinks compact />
           </footer>
         </>
       )}

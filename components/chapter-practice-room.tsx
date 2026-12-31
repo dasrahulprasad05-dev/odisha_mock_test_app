@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConfirmSubmitDialog from "@/components/confirm-submit-dialog";
 import PreviewPaymentDialog from "@/components/preview-payment-dialog";
+import SocialLinks from "@/components/social-links";
 import StudyShell from "@/components/study-shell";
 import TimerSetupDialog from "@/components/timer-setup-dialog";
 import { useSession } from "@/components/use-session";
@@ -1177,8 +1178,8 @@ export default function ChapterPracticeRoom({ config }: { config: ChapterSubject
           </section>
 
           <footer className="app-footer">
-            <span>© 2026 Exam Odia</span>
-            <span>{config.subject} practice for Odisha Police · OSSC · OSSSC</span>
+            <span>© 2027 Exam Odia · {config.subject}</span>
+            <SocialLinks compact />
           </footer>
         </>
       )}

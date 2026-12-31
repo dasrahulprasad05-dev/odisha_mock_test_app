@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import SocialLinks from "@/components/social-links";
 
 type PlanInfo = {
   priceInr: number;
@@ -314,6 +315,9 @@ export default function PaymentCenter() {
             Support ରେ ମେସେଜ୍ କରନ୍ତୁ
           </Link>
         </div>
+        <div style={{ marginTop: 14 }}>
+          <SocialLinks compact />
+        </div>
       </section>
     );
   }
@@ -327,7 +331,7 @@ export default function PaymentCenter() {
             <h2 id="payment-methods-heading">
               Pay ₹{plan.priceInr} for 6 Months ({plan.planDays} Days)
             </h2>
-            <p>Unlocks all 8 chapter-wise subjects (34,700+ MCQs), answer review &amp; Paper 1 + Paper 2 full mocks after admin approval.</p>
+            <p>Unlocks all 8 chapter-wise subjects + Paper 1 &amp; Paper 2 full mocks (37,900 verified MCQs) after admin approval.</p>
           </div>
           <div className="payment-price-badge">
             <b>₹{plan.priceInr}</b>
